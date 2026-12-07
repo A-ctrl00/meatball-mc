@@ -5955,11 +5955,9 @@ function mcAfficheJourCourse(lg, manche) {
   const d = wcnlDate(c.Date), circuit = String(c.Circuit || '').replace(/\s*\(.*\)\s*$/, '');
   const jour = d ? `${MC_JOURS[d.getDay()].replace(/^./, x => x.toUpperCase())} ${d.getDate()} ${MC_MOIS[d.getMonth()]}` : (c.Date || '');
   const test = String(c.Manche) === '0' || /test/i.test(c.Notes || '');
-  const inscrits = (D.pilotes || []).filter(p => p.Pilote).length;
   const leader = (D.classement || []).filter(r => r.Pilote && o.num(r.Rang) === 1 && o.num(r.Total) > 0)[0];
   const faits = [
     o.num(c.Tours) ? `<div><span>🏁 Distance</span><b>${o.num(c.Tours)} tours</b></div>` : '',
-    inscrits ? `<div><span>👥 Inscrits</span><b>${inscrits} pilotes</b></div>` : '',
     c['Voiture imposée'] ? `<div><span>🚗 Voiture</span><b>${mcEsc(c['Voiture imposée'])}</b></div>`
       : (leader ? `<div><span>👑 Leader</span><b>${mcEsc(leader.Pilote)}</b><em>${o.num(leader.Total)} pts</em></div>` : ''),
   ].filter(Boolean).join('');
