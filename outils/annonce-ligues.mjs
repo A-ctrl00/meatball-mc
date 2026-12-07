@@ -3,7 +3,9 @@
 // (DISCORD_WEBHOOK_WCNL, DISCORD_WEBHOOK_GTA) :
 //   - podium de chaque manche dès la fin de la course (résultats envoyés, manche « Courue » ou plus) ;
 //   - top 3 du championnat après chaque manche officielle ;
-//   - annonce de chaque nouvelle news de la ligue (articles du site marqués data-ligue) avec son lien.
+//   - annonce de chaque nouvelle news de la ligue (articles du site marqués data-ligue) avec son lien ;
+//   - affiche « jour de course » 3 heures avant le départ de chaque manche (heure de Paris du CALENDRIER,
+//     18h sans heure), avec la voiture de profil d'un pilote de la ligue tirée au hasard (mcAfficheJourCourse).
 // Les affiches sont rendues par le site (mcAffichePodium, mcAfficheClassement) puis photographiées.
 // Au premier passage d'une ligue, tout ce qui existe déjà est noté sans rien poster.
 // Courses test : jamais publiées automatiquement. Lancement à la main (input « affiches_tests ») pour publier
@@ -45,6 +47,14 @@ function blocs(rows) {
   });
   return out;
 }
+const AVANCE_JOUR = 3 * 60; // affiche du jour de course : 3 heures avant le départ
+const HEURE_DEFAUT = '18:00'; // sans heure de départ dans le CALENDRIER
+function maintenantParis() {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map(x => [x.type, x.value]));
+  return { jour: `${p.day}/${p.month}/${p.year}`, minutes: +p.hour * 60 + +p.minute };
+}
+const enMinutes = h => { const m = String(h || '').trim().match(/^(\d{1,2})[:h](\d{2})/); return m ? +m[1] * 60 + +m[2] : null; };
 const slug = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80);
 const decoder = t => t.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&#(\d+);/g, (m, d) => String.fromCodePoint(+d)).replace(/\s+/g, ' ').trim();
 
@@ -64,6 +74,7 @@ async function main() {
 
   const travail = []; // { l, type, cle, manche, test, texte }
   let change = false;
+  const { jour, minutes: mtn } = maintenantParis();
   for (const l of actives) {
     let b;
     try { b = blocs(lireCsv(await (await fetch(l.csv + '&v=' + Date.now())).text())); }
@@ -78,6 +89,16 @@ async function main() {
     const derniere = officielles[officielles.length - 1];
     if (derniere) items.push({ type: 'classement', cle: `classement|${derniere.Manche}|${derniere.Date}`,
       texte: `🏆 **${l.nom} : le top 3 du championnat après la manche ${derniere.Manche}**\n<${SITE}#${l.lg}-stats>` });
+    // jour de course : fenêtre de 3 h avant le départ (jamais après le départ)
+    cal.filter(c => c.Date === jour && c.Manche && !['Courue', 'Provisoire', 'En commission', 'Officiel', 'Annulée', 'Reportée'].includes(c.Statut))
+      .forEach(c => {
+        const dep = enMinutes(c.Heure), envoi = dep != null ? dep - AVANCE_JOUR : enMinutes(HEURE_DEFAUT), limite = dep != null ? dep : 24 * 60;
+        if (mtn < envoi || mtn >= limite) return;
+        const circuit = String(c.Circuit || '').replace(/\s*\(.*\)\s*$/, '');
+        items.push({ type: 'jour', cle: `jour|${c.Manche}|${c.Date}`, manche: c.Manche,
+          texte: `🏁 **${l.nom} : c'est jour de course !** ${String(c.Manche) === '0' ? 'Course test' : `Manche ${c.Manche}`}${circuit ? `, ${circuit}` : ''}`
+            + (c.Heure ? `, départ à ${String(c.Heure).replace(':', 'h')} (heure de Paris)` : '') + `\n<${SITE}#${l.lg}>` });
+      });
     newsDuSite(html, l.lg).forEach(n => items.push({ type: 'news', cle: `news|${n.id}`,
       texte: `📰 **Nouvelle news ${l.nom} : ${n.titre}**\n<${SITE}#${l.lg}-news>` }));
     let e = etat[l.lg];
@@ -123,13 +144,13 @@ async function main() {
         await page.waitForTimeout(1500); ouverte[t.l.lg] = true;
       }
       const ok = await page.evaluate(({ lg, type, manche, test }) => {
-        const h = type === 'classement' ? mcAfficheClassement(lg) : mcAffichePodium(lg, manche, test);
+        const h = type === 'classement' ? mcAfficheClassement(lg) : type === 'jour' ? mcAfficheJourCourse(lg, manche) : mcAffichePodium(lg, manche, test);
         if (!h) return false;
         let x = document.getElementById('mcAfficheLigue');
         if (!x) { x = document.createElement('div'); x.id = 'mcAfficheLigue'; x.style.cssText = 'position:absolute;left:0;top:0;z-index:99999'; document.body.prepend(x); }
         x.innerHTML = h; return true;
       }, { lg: t.l.lg, type: t.type, manche: t.manche, test: !!t.test });
-      if (!ok) { console.log('Affiche impossible (moins de 3 pilotes ?) :', t.cle); if (!t.test) e.vus.push(t.cle); continue; }
+      if (!ok) { console.log('Affiche impossible (moins de 3 pilotes ou manche absente du site ?) :', t.cle); if (!t.test) e.vus.push(t.cle); continue; }
       await page.waitForFunction(() => [...document.querySelectorAll('#mcAfficheLigue img')].every(i => i.complete), null, { timeout: 20000 }).catch(() => {});
       await page.waitForTimeout(800);
       image = await page.locator('#mcAfficheLigue .mc-aff').screenshot();

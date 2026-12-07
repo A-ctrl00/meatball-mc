@@ -66,7 +66,7 @@ jobs:
           cd outils && npm init -y >/dev/null && npm i -s playwright@1.47.2 >/dev/null
           node annonce-course.mjs ../etat/annonces.json
 
-      # Affiches des ligues partenaires (WCNL, GTA) : podium, top 3 du championnat, news
+      # Affiches des ligues partenaires (WCNL, GTA) : jour de course (3 h avant), podium, top 3 du championnat, news
       - name: Y a-t-il une affiche de ligue à poster ?
         id: verifl
         env:

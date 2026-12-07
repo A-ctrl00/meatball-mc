@@ -2070,6 +2070,21 @@
   .mc-aff-gta .marche .gta-voit .gh span:first-child { filter: drop-shadow(0 0 8px rgba(236,7,196,.5)); }
   .mc-aff-wcnl .det b.pts { color: #FFB020; }
   /* GTA : rose, magenta et orange */
+  /* affiche du jour de course : voiture de profil en bandeau, fondue sur les bords */
+  .mc-aff .jc-voit { position: relative; margin: 16px -22px 0; height: 270px; }
+  .mc-aff .jc-voit img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 58%;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 16%, #000 80%, transparent 100%), linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+    -webkit-mask-composite: source-in; mask-image: linear-gradient(180deg, transparent 0%, #000 16%, #000 80%, transparent 100%); }
+  .mc-aff .jc-qui { position: absolute; right: 30px; bottom: 10px; display: flex; align-items: center; gap: 6px; font: 800 14px 'Outfit', sans-serif;
+    padding: 5px 12px; border-radius: 99px; background: rgba(0,0,0,.6); border: 1px solid rgba(255,255,255,.18); }
+  .mc-aff .jc-qui .gta-drapeau { width: 20px; height: auto; border-radius: 3px; }
+  .mc-aff-wcnl .jc-qui b { color: #FFB020; } .mc-aff-gta .jc-qui b { color: #FF7A1A; }
+  .mc-aff .jc-soir { margin-top: 6px; }
+  .mc-aff .jc-soir b { font-size: 64px; text-transform: uppercase; }
+  .mc-aff .jc-h { font: 800 22px 'Outfit', sans-serif; letter-spacing: .04em; margin-top: 2px; }
+  .mc-aff .jc-h em { font-style: normal; }
+  .mc-aff-wcnl .jc-h em { color: #FFB020; } .mc-aff-gta .jc-h em { color: #FF7A1A; }
+  .mc-aff .jc-soir + .faits { margin-top: auto; }
   .mc-aff-gta { background: radial-gradient(90% 60% at 50% 100%, rgba(236,7,196,.32), transparent 70%), radial-gradient(60% 40% at 0% 0%, rgba(251,98,4,.2), transparent 70%), #000; }
   .mc-aff-gta .k { color: #FF4FD8; }
   .mc-aff-gta .t { background-image: linear-gradient(90deg, #FF1F8E, #FF7A1A); filter: drop-shadow(0 0 10px rgba(240,16,112,.5)); }
@@ -5930,6 +5945,33 @@ function mcAfficheClassement(lg) {
     + `<div class="det2">${o.num(r.Victoires) || 0} victoire${o.num(r.Victoires) > 1 ? 's' : ''} · ${o.num(r['Top 5']) || 0} top 5</div>`;
   const corps = `<div class="vainq"><span>En tête du championnat</span><b>${mcEsc(l[0].Pilote)}</b></div><div class="podium">${mcAffichePilote(lg, l[1], o.num(l[1].Rang), det(l[1], 1))}${mcAffichePilote(lg, l[0], o.num(l[0].Rang), det(l[0], 0))}${mcAffichePilote(lg, l[2], o.num(l[2].Rang), det(l[2], 2))}</div>`;
   return mcAfficheCadre(lg, 'Classement du championnat', 'Le top 3', faites ? `après ${faites} manche${faites > 1 ? 's' : ''}` : '', corps);
+}
+// Affiche du jour de course (postée 3 h avant le départ) : voiture de profil d'un pilote de la ligue tirée au hasard
+function mcAfficheJourCourse(lg, manche) {
+  const o = mcLigueOutils(lg), D = o.D;
+  const c = D.calendrier.find(x => String(x.Manche) === String(manche));
+  if (!c) return '';
+  const carte = lg === 'gta' ? GTA_VOITURES : WCNL_VOITURES, re = lg === 'gta' ? /gen\s*6|legacy/i : /gen\s*4|grand national/i;
+  const choix = new Map(Object.entries(carte));
+  (D.pilotes || []).forEach(p => { if (p.Pilote && !choix.has(p.Pilote)) { const i = mcVoitureCategorie(p.Pilote, re); if (i) choix.set(p.Pilote, i); } });
+  const liste = [...choix.entries()];
+  const [pil, img] = liste.length ? liste[Math.floor(Math.random() * liste.length)] : ['', ''];
+  const fiche = pil ? (o.pil(pil) || {}) : {}, num = fiche['Numéro'] || '';
+  const d = wcnlDate(c.Date), circuit = String(c.Circuit || '').replace(/\s*\(.*\)\s*$/, '');
+  const jour = d ? `${MC_JOURS[d.getDay()].replace(/^./, x => x.toUpperCase())} ${d.getDate()} ${MC_MOIS[d.getMonth()]}` : (c.Date || '');
+  const test = String(c.Manche) === '0' || /test/i.test(c.Notes || '');
+  const inscrits = (D.pilotes || []).filter(p => p.Pilote).length;
+  const leader = (D.classement || []).filter(r => r.Pilote && o.num(r.Rang) === 1 && o.num(r.Total) > 0)[0];
+  const faits = [
+    o.num(c.Tours) ? `<div><span>🏁 Distance</span><b>${o.num(c.Tours)} tours</b></div>` : '',
+    inscrits ? `<div><span>👥 Inscrits</span><b>${inscrits} pilotes</b></div>` : '',
+    c['Voiture imposée'] ? `<div><span>🚗 Voiture</span><b>${mcEsc(c['Voiture imposée'])}</b></div>`
+      : (leader ? `<div><span>👑 Leader</span><b>${mcEsc(leader.Pilote)}</b><em>${o.num(leader.Total)} pts</em></div>` : ''),
+  ].filter(Boolean).join('');
+  const corps = `<div class="jc-voit">${img ? `<img src="${img}" alt="">` : ''}${pil ? `<div class="jc-qui">${num ? `<b>#${mcEsc(num)}</b>` : ''}${o.drap(fiche.Pays)}<span>${mcEsc(pil)}</span></div>` : ''}</div>
+    <div class="vainq jc-soir"><span>C'est jour de course</span><b>Ce soir</b>${c.Heure ? `<div class="jc-h">Départ <em>${mcEsc(String(c.Heure).replace(':', 'h'))}</em></div>` : ''}</div>
+    ${faits ? `<div class="faits">${faits}</div>` : ''}`;
+  return mcAfficheCadre(lg, test ? 'Course test · Jour de course' : `Manche ${mcEsc(c.Manche)} · Jour de course`, mcEsc(circuit || o.nom), mcEsc(jour), corps);
 }
 
 // ---------- Sous-onglets ----------
