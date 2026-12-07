@@ -55,6 +55,16 @@ function maintenantParis() {
   return { jour: `${p.day}/${p.month}/${p.year}`, minutes: +p.hour * 60 + +p.minute };
 }
 const enMinutes = h => { const m = String(h || '').trim().match(/^(\d{1,2})[:h](\d{2})/); return m ? +m[1] * 60 + +m[2] : null; };
+// heure de Paris d'un jour (« 11/12/2026 », « 21:20 ») en UTC (« 20h20 »)
+function heureUTC(dateTxt, heure) {
+  const d = String(dateTxt || '').match(/^(\d{2})\/(\d{2})\/(\d{4})$/), h = String(heure || '').match(/^(\d{1,2})[:h](\d{2})/);
+  if (!d || !h) return '';
+  const naif = Date.UTC(+d[3], +d[2] - 1, +d[1], +h[1], +h[2]);
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit' }).formatToParts(new Date(naif)).map(x => [x.type, x.value]));
+  const u = new Date(naif - (Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute) - naif));
+  return String(u.getUTCHours()).padStart(2, '0') + 'h' + String(u.getUTCMinutes()).padStart(2, '0');
+}
 const slug = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80);
 const decoder = t => t.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&#(\d+);/g, (m, d) => String.fromCodePoint(+d)).replace(/\s+/g, ' ').trim();
 
@@ -97,7 +107,7 @@ async function main() {
         const circuit = String(c.Circuit || '').replace(/\s*\(.*\)\s*$/, '');
         items.push({ type: 'jour', cle: `jour|${c.Manche}|${c.Date}`, manche: c.Manche,
           texte: `🏁 **${l.nom} : c'est jour de course !** ${String(c.Manche) === '0' ? 'Course test' : `Manche ${c.Manche}`}${circuit ? `, ${circuit}` : ''}`
-            + (c.Heure ? `, départ à ${String(c.Heure).replace(':', 'h')} (heure de Paris)` : '') + `\n<${SITE}#${l.lg}>` });
+            + (c.Heure ? `, départ à ${String(c.Heure).replace(':', 'h')} heure de Paris${heureUTC(c.Date, c.Heure) ? ` (${heureUTC(c.Date, c.Heure)} UTC)` : ''}` : '') + `\n<${SITE}#${l.lg}>` });
       });
     newsDuSite(html, l.lg).forEach(n => items.push({ type: 'news', cle: `news|${n.id}`,
       texte: `📰 **Nouvelle news ${l.nom} : ${n.titre}**\n<${SITE}#${l.lg}-news>` }));

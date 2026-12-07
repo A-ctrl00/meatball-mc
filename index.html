@@ -2079,6 +2079,8 @@
   .mc-aff .jc-soir b { font-size: 64px; text-transform: uppercase; }
   .mc-aff .jc-h { font: 800 22px 'Outfit', sans-serif; letter-spacing: .04em; margin-top: 2px; }
   .mc-aff .jc-h em { font-style: normal; }
+  .mc-aff .jc-h small { font: 700 14px 'Inter', sans-serif; color: #9fb0c8; letter-spacing: 0; }
+  .mc-aff .jc-utc { font: 700 15px 'Outfit', sans-serif; color: #c9d3e2; letter-spacing: .06em; margin-top: 2px; }
   .mc-aff-wcnl .jc-h em { color: #FFB020; } .mc-aff-gta .jc-h em { color: #FF7A1A; }
   .mc-aff .jc-soir + .faits { margin-top: auto; }
   .mc-aff-gta { background: radial-gradient(90% 60% at 50% 100%, rgba(236,7,196,.32), transparent 70%), radial-gradient(60% 40% at 0% 0%, rgba(251,98,4,.2), transparent 70%), #000; }
@@ -5942,6 +5944,17 @@ function mcAfficheClassement(lg) {
   const corps = `<div class="vainq"><span>En tête du championnat</span><b>${mcEsc(l[0].Pilote)}</b></div><div class="podium">${mcAffichePilote(lg, l[1], o.num(l[1].Rang), det(l[1], 1))}${mcAffichePilote(lg, l[0], o.num(l[0].Rang), det(l[0], 0))}${mcAffichePilote(lg, l[2], o.num(l[2].Rang), det(l[2], 2))}</div>`;
   return mcAfficheCadre(lg, 'Classement du championnat', 'Le top 3', faites ? `après ${faites} manche${faites > 1 ? 's' : ''}` : '', corps);
 }
+// Heure de Paris d'un jour donné (« 11/12/2026 », « 21:20 ») convertie en UTC (« 20h20 »), heure d'été comprise
+function mcHeureUTC(dateTxt, heure) {
+  const d = String(dateTxt || '').match(/^(\d{2})\/(\d{2})\/(\d{4})$/), h = String(heure || '').match(/^(\d{1,2})[:h](\d{2})/);
+  if (!d || !h) return '';
+  const naif = Date.UTC(+d[3], +d[2] - 1, +d[1], +h[1], +h[2]);
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
+    .formatToParts(new Date(naif)).map(x => [x.type, x.value]));
+  const decalage = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute) - naif;
+  const u = new Date(naif - decalage);
+  return String(u.getUTCHours()).padStart(2, '0') + 'h' + String(u.getUTCMinutes()).padStart(2, '0');
+}
 // Affiche du jour de course (postée 3 h avant le départ) : voiture de profil d'un pilote de la ligue tirée au hasard
 function mcAfficheJourCourse(lg, manche) {
   const o = mcLigueOutils(lg), D = o.D;
@@ -5954,6 +5967,7 @@ function mcAfficheJourCourse(lg, manche) {
   const img = liste.length ? liste[Math.floor(Math.random() * liste.length)][1] : '';
   const d = wcnlDate(c.Date), circuit = String(c.Circuit || '').replace(/\s*\(.*\)\s*$/, '');
   const jour = d ? `${MC_JOURS[d.getDay()].replace(/^./, x => x.toUpperCase())} ${d.getDate()} ${MC_MOIS[d.getMonth()]}` : (c.Date || '');
+  const utc = mcHeureUTC(c.Date, c.Heure);
   const test = String(c.Manche) === '0' || /test/i.test(c.Notes || '');
   const leader = (D.classement || []).filter(r => r.Pilote && o.num(r.Rang) === 1 && o.num(r.Total) > 0)[0];
   const faits = [
@@ -5962,7 +5976,7 @@ function mcAfficheJourCourse(lg, manche) {
       : (leader ? `<div><span>👑 Leader</span><b>${mcEsc(leader.Pilote)}</b><em>${o.num(leader.Total)} pts</em></div>` : ''),
   ].filter(Boolean).join('');
   const corps = `<div class="jc-voit">${img ? `<img src="${img}" alt="">` : ''}</div>
-    <div class="vainq jc-soir"><span>C'est jour de course</span><b>Ce soir</b>${c.Heure ? `<div class="jc-h">Départ <em>${mcEsc(String(c.Heure).replace(':', 'h'))}</em></div>` : ''}</div>
+    <div class="vainq jc-soir"><span>C'est jour de course</span><b>Ce soir</b>${c.Heure ? `<div class="jc-h">Départ <em>${mcEsc(String(c.Heure).replace(':', 'h'))}</em> <small>Paris</small></div>${utc ? `<div class="jc-utc">${utc} UTC</div>` : ''}` : ''}</div>
     ${faits ? `<div class="faits">${faits}</div>` : ''}`;
   return mcAfficheCadre(lg, test ? 'Course test · Jour de course' : `Manche ${mcEsc(c.Manche)} · Jour de course`, mcEsc(circuit || o.nom), mcEsc(jour), corps);
 }
