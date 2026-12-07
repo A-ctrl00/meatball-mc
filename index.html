@@ -2075,10 +2075,6 @@
   .mc-aff .jc-voit img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 58%;
     -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 16%, #000 80%, transparent 100%), linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
     -webkit-mask-composite: source-in; mask-image: linear-gradient(180deg, transparent 0%, #000 16%, #000 80%, transparent 100%); }
-  .mc-aff .jc-qui { position: absolute; right: 30px; bottom: 10px; display: flex; align-items: center; gap: 6px; font: 800 14px 'Outfit', sans-serif;
-    padding: 5px 12px; border-radius: 99px; background: rgba(0,0,0,.6); border: 1px solid rgba(255,255,255,.18); }
-  .mc-aff .jc-qui .gta-drapeau { width: 20px; height: auto; border-radius: 3px; }
-  .mc-aff-wcnl .jc-qui b { color: #FFB020; } .mc-aff-gta .jc-qui b { color: #FF7A1A; }
   .mc-aff .jc-soir { margin-top: 6px; }
   .mc-aff .jc-soir b { font-size: 64px; text-transform: uppercase; }
   .mc-aff .jc-h { font: 800 22px 'Outfit', sans-serif; letter-spacing: .04em; margin-top: 2px; }
@@ -5955,8 +5951,7 @@ function mcAfficheJourCourse(lg, manche) {
   const choix = new Map(Object.entries(carte));
   (D.pilotes || []).forEach(p => { if (p.Pilote && !choix.has(p.Pilote)) { const i = mcVoitureCategorie(p.Pilote, re); if (i) choix.set(p.Pilote, i); } });
   const liste = [...choix.entries()];
-  const [pil, img] = liste.length ? liste[Math.floor(Math.random() * liste.length)] : ['', ''];
-  const fiche = pil ? (o.pil(pil) || {}) : {}, num = fiche['Numéro'] || '';
+  const img = liste.length ? liste[Math.floor(Math.random() * liste.length)][1] : '';
   const d = wcnlDate(c.Date), circuit = String(c.Circuit || '').replace(/\s*\(.*\)\s*$/, '');
   const jour = d ? `${MC_JOURS[d.getDay()].replace(/^./, x => x.toUpperCase())} ${d.getDate()} ${MC_MOIS[d.getMonth()]}` : (c.Date || '');
   const test = String(c.Manche) === '0' || /test/i.test(c.Notes || '');
@@ -5968,7 +5963,7 @@ function mcAfficheJourCourse(lg, manche) {
     c['Voiture imposée'] ? `<div><span>🚗 Voiture</span><b>${mcEsc(c['Voiture imposée'])}</b></div>`
       : (leader ? `<div><span>👑 Leader</span><b>${mcEsc(leader.Pilote)}</b><em>${o.num(leader.Total)} pts</em></div>` : ''),
   ].filter(Boolean).join('');
-  const corps = `<div class="jc-voit">${img ? `<img src="${img}" alt="">` : ''}${pil ? `<div class="jc-qui">${num ? `<b>#${mcEsc(num)}</b>` : ''}${o.drap(fiche.Pays)}<span>${mcEsc(pil)}</span></div>` : ''}</div>
+  const corps = `<div class="jc-voit">${img ? `<img src="${img}" alt="">` : ''}</div>
     <div class="vainq jc-soir"><span>C'est jour de course</span><b>Ce soir</b>${c.Heure ? `<div class="jc-h">Départ <em>${mcEsc(String(c.Heure).replace(':', 'h'))}</em></div>` : ''}</div>
     ${faits ? `<div class="faits">${faits}</div>` : ''}`;
   return mcAfficheCadre(lg, test ? 'Course test · Jour de course' : `Manche ${mcEsc(c.Manche)} · Jour de course`, mcEsc(circuit || o.nom), mcEsc(jour), corps);
