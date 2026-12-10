@@ -2257,6 +2257,12 @@
   .gta-pil:hover { border-color: rgba(236,7,196,.5); }
   .gta-pil .nom { font: 800 17px 'Outfit', sans-serif; margin-top: 8px; }
   .gta-pil .det { color: var(--text-dim); font-size: 13px; }
+  /* carte pilote : logo de la marque à l'extrême droite, au niveau du nom */
+  .gta-pil { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; align-items: center; }
+  .gta-pil > .gta-voit { grid-column: 1 / -1; }
+  .gta-pil > .det { margin-top: 8px; justify-self: end; }
+  .gta-pil > .det .gta-marque-logo { height: 24px; margin: 0; vertical-align: middle; }
+  .gta-pil > .det:empty { display: none; }
   .gta-voit { position: relative; aspect-ratio: 1024 / 572; border-radius: 12px; overflow: hidden; background: radial-gradient(120% 90% at 50% 100%, rgba(236,7,196,.25), transparent 60%), #08050a; display: flex; align-items: flex-end; justify-content: center; }
   .gta-voit .gh { position: absolute; inset: 6% 6% auto; display: flex; justify-content: space-between; font: 900 clamp(34px, 7vw, 58px)/.9 'Outfit', sans-serif; letter-spacing: -.03em; }
   .gta-voit .gh span { background: linear-gradient(180deg, #fff 45%, rgba(255,255,255,.72)); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 6px rgba(0,0,0,.6)); }
