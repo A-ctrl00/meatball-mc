@@ -13,7 +13,8 @@
  "gta": {
   "vus": [
    "news|annonce-officielle-on-a-decortique-la-bande-annonce-de-la-gta",
-   "news|gta-la-rumeur-devient-realite"
+   "news|gta-la-rumeur-devient-realite",
+   "jour|0|11/12/2026"
   ],
   "tests": []
  }
