@@ -5898,6 +5898,10 @@ function wcnlVoiture(p, grand) {
 
 // ---------- Affiches Discord (podium d'une course, top 3 du championnat) ----------
 // Rendues hors écran puis photographiées par le robot (outils/annonce-ligues.mjs). Mêmes affiches pour la GTA et la WCNL.
+// Langue des affiches Discord : français par défaut ; le robot met window.MC_AFF_EN = true pour la version anglaise
+function mcAffT(fr, en) { return window.MC_AFF_EN ? en : fr; }
+const MC_JOURS_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MC_MOIS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 function mcLigueOutils(lg) {
   return lg === 'gta'
     ? { D: GTA, voit: gtaVoiture, num: gtaNum, pil: gtaPilote, drap: gtaDrapeau, logo: 'assets/gta-logo.jpg', nom: 'Gen6 Thunder Association', lien: 'meatball-mc.fr/#gta' }
@@ -5923,21 +5927,21 @@ function mcAffichePodium(lg, manche, test) {
   const cal = test ? lignes[0] : (D.calendrier.find(c => c.Manche === manche) || {});
   const circuit = String(cal.Circuit || '').replace(/\s*\(.*\)\s*$/, ''), date = cal.Date || '';
   const det = r => { const d = o.num(r['Départ']), p = o.num(r.Position), g = d ? d - p : null;
-    return `<div class="det">${d ? `<span>Parti P${d}</span>` : ''}${g ? `<b class="${g > 0 ? 'plus' : 'moins'}">${g > 0 ? '+' : ''}${g} place${Math.abs(g) > 1 ? 's' : ''}</b>` : (d ? '<b>=</b>' : '')}</div>`
-      + (o.num(r['Tours en tête']) ? `<div class="det2">${o.num(r['Tours en tête'])} tour${o.num(r['Tours en tête']) > 1 ? 's' : ''} en tête</div>` : ''); };
+    return `<div class="det">${d ? `<span>${mcAffT('Parti', 'Started')} P${d}</span>` : ''}${g ? `<b class="${g > 0 ? 'plus' : 'moins'}">${g > 0 ? '+' : ''}${g} ${mcAffT('place', 'spot')}${Math.abs(g) > 1 ? 's' : ''}</b>` : (d ? '<b>=</b>' : '')}</div>`
+      + (o.num(r['Tours en tête']) ? `<div class="det2">${o.num(r['Tours en tête'])} ${mcAffT('tour', 'lap')}${o.num(r['Tours en tête']) > 1 ? 's' : ''} ${mcAffT('en tête', 'led')}</div>` : ''); };
   const [p1, p2, p3] = lignes;
   // faits marquants : meilleur tour et plus belle remontée de la course
   const mt = lignes.filter(r => o.num(r['Meilleur tour (s)']) > 0).sort((a, b) => o.num(a['Meilleur tour (s)']) - o.num(b['Meilleur tour (s)']))[0];
   const rem = lignes.map(r => ({ r, g: (o.num(r['Départ']) || 0) - o.num(r.Position) })).filter(x => o.num(x.r['Départ']) && x.g > 0).sort((a, b) => b.g - a.g)[0];
   const tete = lignes.filter(r => o.num(r['Tours en tête']) > 0).sort((a, b) => o.num(b['Tours en tête']) - o.num(a['Tours en tête']))[0];
   const faits = [
-    mt ? `<div><span>⏱️ Meilleur tour</span><b>${mcEsc(mt.Pilote)}</b><em>${String(mt['Meilleur tour (s)']).replace('.', ',')} s</em></div>` : '',
-    rem ? `<div><span>🚀 Remontée du jour</span><b>${mcEsc(rem.r.Pilote)}</b><em>+${rem.g} places</em></div>` : '',
-    tete ? `<div><span>👑 Le plus en tête</span><b>${mcEsc(tete.Pilote)}</b><em>${o.num(tete['Tours en tête'])} tours</em></div>` : '',
+    mt ? `<div><span>⏱️ ${mcAffT('Meilleur tour', 'Fastest lap')}</span><b>${mcEsc(mt.Pilote)}</b><em>${mcAffT(String(mt['Meilleur tour (s)']).replace('.', ','), String(mt['Meilleur tour (s)']).replace(',', '.'))} s</em></div>` : '',
+    rem ? `<div><span>🚀 ${mcAffT('Remontée du jour', 'Best comeback')}</span><b>${mcEsc(rem.r.Pilote)}</b><em>+${rem.g} ${mcAffT('places', 'spots')}</em></div>` : '',
+    tete ? `<div><span>👑 ${mcAffT('Le plus en tête', 'Most laps led')}</span><b>${mcEsc(tete.Pilote)}</b><em>${o.num(tete['Tours en tête'])} ${mcAffT('tours', 'laps')}</em></div>` : '',
   ].filter(Boolean).join('');
-  const corps = `<div class="vainq"><span>Victoire de</span><b>${mcEsc(p1.Pilote)}</b></div>${faits ? `<div class="faits">${faits}</div>` : ''}
+  const corps = `<div class="vainq"><span>${mcAffT('Victoire de', 'Winner')}</span><b>${mcEsc(p1.Pilote)}</b></div>${faits ? `<div class="faits">${faits}</div>` : ''}
     <div class="podium">${mcAffichePilote(lg, p2, 2, det(p2))}${mcAffichePilote(lg, p1, 1, det(p1))}${mcAffichePilote(lg, p3, 3, det(p3))}</div>`;
-  return mcAfficheCadre(lg, test ? 'Course test' : `Manche ${mcEsc(manche)} · Podium`, mcEsc(circuit || o.nom), [mcEsc(date), `${lignes.length} pilotes au départ`].filter(Boolean).join(' · '), corps);
+  return mcAfficheCadre(lg, test ? mcAffT('Course test', 'Test race') : `${mcAffT('Manche', 'Round')} ${mcEsc(manche)} · Podium`, mcEsc(circuit || o.nom), [mcEsc(date), mcAffT(`${lignes.length} pilotes au départ`, `${lignes.length} starters`)].filter(Boolean).join(' · '), corps);
 }
 // Top 3 du championnat
 function mcAfficheClassement(lg) {
@@ -5945,10 +5949,10 @@ function mcAfficheClassement(lg) {
   const l = D.classement.filter(r => r.Pilote && o.num(r.Rang)).sort((a, b) => o.num(a.Rang) - o.num(b.Rang));
   if (l.length < 3) return '';
   const faites = D.calendrier.filter(c => c.Statut === 'Officiel').length;
-  const det = (r, i) => `<div class="det"><b class="pts">${o.num(r.Total) || 0} pts</b>${i ? `<span>à ${(o.num(l[0].Total) || 0) - (o.num(r.Total) || 0)} pts</span>` : ''}</div>`
-    + `<div class="det2">${o.num(r.Victoires) || 0} victoire${o.num(r.Victoires) > 1 ? 's' : ''} · ${o.num(r['Top 5']) || 0} top 5</div>`;
-  const corps = `<div class="vainq"><span>En tête du championnat</span><b>${mcEsc(l[0].Pilote)}</b></div><div class="podium">${mcAffichePilote(lg, l[1], o.num(l[1].Rang), det(l[1], 1))}${mcAffichePilote(lg, l[0], o.num(l[0].Rang), det(l[0], 0))}${mcAffichePilote(lg, l[2], o.num(l[2].Rang), det(l[2], 2))}</div>`;
-  return mcAfficheCadre(lg, 'Classement du championnat', 'Le top 3', faites ? `après ${faites} manche${faites > 1 ? 's' : ''}` : '', corps);
+  const det = (r, i) => `<div class="det"><b class="pts">${o.num(r.Total) || 0} pts</b>${i ? `<span>${mcAffT('à', '')} ${(o.num(l[0].Total) || 0) - (o.num(r.Total) || 0)} pts${mcAffT('', ' back')}</span>` : ''}</div>`
+    + `<div class="det2">${o.num(r.Victoires) || 0} ${mcAffT('victoire', 'win')}${o.num(r.Victoires) > 1 ? 's' : ''} · ${o.num(r['Top 5']) || 0} top 5</div>`;
+  const corps = `<div class="vainq"><span>${mcAffT('En tête du championnat', 'Championship leader')}</span><b>${mcEsc(l[0].Pilote)}</b></div><div class="podium">${mcAffichePilote(lg, l[1], o.num(l[1].Rang), det(l[1], 1))}${mcAffichePilote(lg, l[0], o.num(l[0].Rang), det(l[0], 0))}${mcAffichePilote(lg, l[2], o.num(l[2].Rang), det(l[2], 2))}</div>`;
+  return mcAfficheCadre(lg, mcAffT('Classement du championnat', 'Championship standings'), 'Top 3', faites ? mcAffT(`après ${faites} manche${faites > 1 ? 's' : ''}`, `after ${faites} round${faites > 1 ? 's' : ''}`) : '', corps);
 }
 // Heure de Paris d'un jour donné (« 11/12/2026 », « 21:20 ») convertie en UTC (« 20h20 »), heure d'été comprise
 function mcHeureUTC(dateTxt, heure) {
@@ -5972,19 +5976,22 @@ function mcAfficheJourCourse(lg, manche) {
   const liste = [...choix.entries()];
   const img = liste.length ? liste[Math.floor(Math.random() * liste.length)][1] : '';
   const d = wcnlDate(c.Date), circuit = String(c.Circuit || '').replace(/\s*\(.*\)\s*$/, '');
-  const jour = d ? `${MC_JOURS[d.getDay()].replace(/^./, x => x.toUpperCase())} ${d.getDate()} ${MC_MOIS[d.getMonth()]}` : (c.Date || '');
+  const jour = d ? mcAffT(`${MC_JOURS[d.getDay()].replace(/^./, x => x.toUpperCase())} ${d.getDate()} ${MC_MOIS[d.getMonth()]}`, `${MC_JOURS_EN[d.getDay()]}, ${MC_MOIS_EN[d.getMonth()]} ${d.getDate()}`) : (c.Date || '');
   const utc = mcHeureUTC(c.Date, c.Heure);
   const test = String(c.Manche) === '0' || /test/i.test(c.Notes || '');
   const leader = (D.classement || []).filter(r => r.Pilote && o.num(r.Rang) === 1 && o.num(r.Total) > 0)[0];
   const faits = [
-    o.num(c.Tours) ? `<div><span>🏁 Distance</span><b>${o.num(c.Tours)} tours</b></div>` : '',
-    c['Voiture imposée'] ? `<div><span>🚗 Voiture</span><b>${mcEsc(c['Voiture imposée'])}</b></div>`
+    o.num(c.Tours) ? `<div><span>🏁 Distance</span><b>${o.num(c.Tours)} ${mcAffT('tours', 'laps')}</b></div>` : '',
+    c['Voiture imposée'] ? `<div><span>🚗 ${mcAffT('Voiture', 'Car')}</span><b>${mcEsc(c['Voiture imposée'])}</b></div>`
       : (leader ? `<div><span>👑 Leader</span><b>${mcEsc(leader.Pilote)}</b><em>${o.num(leader.Total)} pts</em></div>` : ''),
   ].filter(Boolean).join('');
   const corps = `<div class="jc-voit">${img ? `<img src="${img}" alt="">` : ''}</div>
-    <div class="vainq jc-soir"><span>C'est jour de course</span><b>Ce soir</b>${c.Heure ? `<div class="jc-h">Départ <em>${mcEsc(String(c.Heure).replace(':', 'h'))}</em> <small>Paris</small></div>${utc ? `<div class="jc-utc">${utc} UTC</div>` : ''}` : ''}</div>
+    <div class="vainq jc-soir"><span>${mcAffT("C'est jour de course", "It's race day")}</span><b>${mcAffT('Ce soir', 'Tonight')}</b>${c.Heure ? mcAffT(
+      `<div class="jc-h">Départ <em>${mcEsc(String(c.Heure).replace(':', 'h'))}</em> <small>Paris</small></div>${utc ? `<div class="jc-utc">${utc} UTC</div>` : ''}`,
+      utc ? `<div class="jc-h">Green flag <em>${utc.replace('h', ':')}</em> <small>UTC</small></div><div class="jc-utc">${mcEsc(String(c.Heure).replace('h', ':'))} Paris</div>`
+        : `<div class="jc-h">Green flag <em>${mcEsc(String(c.Heure).replace('h', ':'))}</em> <small>Paris</small></div>`) : ''}</div>
     ${faits ? `<div class="faits">${faits}</div>` : ''}`;
-  return mcAfficheCadre(lg, test ? 'Course test · Jour de course' : `Manche ${mcEsc(c.Manche)} · Jour de course`, mcEsc(circuit || o.nom), mcEsc(jour), corps);
+  return mcAfficheCadre(lg, test ? mcAffT('Course test · Jour de course', 'Test race · Race day') : `${mcAffT('Manche', 'Round')} ${mcEsc(c.Manche)} · ${mcAffT('Jour de course', 'Race day')}`, mcEsc(circuit || o.nom), mcEsc(jour), corps);
 }
 
 // ---------- Sous-onglets ----------

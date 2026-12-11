@@ -6,6 +6,10 @@
 //   - annonce de chaque nouvelle news de la ligue (articles du site marqués data-ligue) avec son lien ;
 //   - affiche « jour de course » 3 heures avant le départ de chaque manche (heure de Paris du CALENDRIER,
 //     18h sans heure), avec la voiture de profil d'un pilote de la ligue tirée au hasard (mcAfficheJourCourse).
+// Version anglaise : si le webhook anglais de la ligue est enregistré (DISCORD_WEBHOOK_GTA_EN, DISCORD_WEBHOOK_WCNL_EN),
+// chaque affiche et chaque annonce part aussi en anglais dans ce salon (affiche rendue avec window.MC_AFF_EN = true).
+// Clés « en|… » dans l'état. Au premier passage du webhook anglais, l'existant est noté sans rien poster, sauf l'affiche
+// du jour de course encore dans sa fenêtre (avant le départ).
 // Les affiches sont rendues par le site (mcAffichePodium, mcAfficheClassement) puis photographiées.
 // Au premier passage d'une ligue, tout ce qui existe déjà est noté sans rien poster.
 // Courses test : jamais publiées automatiquement. Lancement à la main (input « affiches_tests ») pour publier
@@ -17,9 +21,9 @@ const SITE = process.env.SITE_URL || 'https://meatball-mc.fr/';
 const ETAT = process.argv[2] || 'ligues.json';
 const TESTS = ['wcnl', 'gta'].includes(process.env.AFFICHES_TESTS) ? process.env.AFFICHES_TESTS : '';
 const LIGUES = [
-  { lg: 'wcnl', nom: 'WCNL', webhook: process.env.DISCORD_WEBHOOK_WCNL,
+  { lg: 'wcnl', nom: 'WCNL', webhook: process.env.DISCORD_WEBHOOK_WCNL, webhookEn: process.env.DISCORD_WEBHOOK_WCNL_EN,
     csv: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTE32l-uN703CE_goz-p-3EDiVTf7qqoL9dLbtCFYagBPPvuDSP2aAhP8T8xL6nEYCxoYn3_U1Pwdoe/pub?gid=900100&single=true&output=csv' },
-  { lg: 'gta', nom: 'GTA', webhook: process.env.DISCORD_WEBHOOK_GTA,
+  { lg: 'gta', nom: 'GTA', webhook: process.env.DISCORD_WEBHOOK_GTA, webhookEn: process.env.DISCORD_WEBHOOK_GTA_EN,
     csv: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vR8tVpGFti6TRshf4TQP98JAz6koL5BGEPBgCia0qXzlVoYuYfHSs4IIUsfFKnIUwh-se3f7T-F7z32/pub?gid=900100&single=true&output=csv' },
 ];
 
@@ -95,10 +99,12 @@ async function main() {
     const officielles = cal.filter(c => c.Statut === 'Officiel' && res.some(r => r.Manche === c.Manche && r.Pilote));
     const items = [];
     courues.forEach(c => items.push({ type: 'podium', cle: `podium|${c.Manche}|${c.Date}`, manche: c.Manche,
-      texte: `🏁 **${l.nom} : podium de la manche ${c.Manche}**${c.Circuit ? `, ${c.Circuit.replace(/\s*\(.*\)\s*$/, '')}` : ''}\n<${SITE}#${l.lg}-stats>` }));
+      texte: `🏁 **${l.nom} : podium de la manche ${c.Manche}**${c.Circuit ? `, ${c.Circuit.replace(/\s*\(.*\)\s*$/, '')}` : ''}\n<${SITE}#${l.lg}-stats>`,
+      texteEn: `🏁 **${l.nom}: round ${c.Manche} podium**${c.Circuit ? `, ${c.Circuit.replace(/\s*\(.*\)\s*$/, '')}` : ''}\n<${SITE}#${l.lg}-stats>` }));
     const derniere = officielles[officielles.length - 1];
     if (derniere) items.push({ type: 'classement', cle: `classement|${derniere.Manche}|${derniere.Date}`,
-      texte: `🏆 **${l.nom} : le top 3 du championnat après la manche ${derniere.Manche}**\n<${SITE}#${l.lg}-stats>` });
+      texte: `🏆 **${l.nom} : le top 3 du championnat après la manche ${derniere.Manche}**\n<${SITE}#${l.lg}-stats>`,
+      texteEn: `🏆 **${l.nom}: championship top 3 after round ${derniere.Manche}**\n<${SITE}#${l.lg}-stats>` });
     // jour de course : fenêtre de 3 h avant le départ (jamais après le départ)
     cal.filter(c => c.Date === jour && c.Manche && !['Courue', 'Provisoire', 'En commission', 'Officiel', 'Annulée', 'Reportée'].includes(c.Statut))
       .forEach(c => {
@@ -107,20 +113,35 @@ async function main() {
         const circuit = String(c.Circuit || '').replace(/\s*\(.*\)\s*$/, '');
         items.push({ type: 'jour', cle: `jour|${c.Manche}|${c.Date}`, manche: c.Manche,
           texte: `🏁 **${l.nom} : c'est jour de course !** ${String(c.Manche) === '0' ? 'Course test' : `Manche ${c.Manche}`}${circuit ? `, ${circuit}` : ''}`
-            + (c.Heure ? `, départ à ${String(c.Heure).replace(':', 'h')} heure de Paris${heureUTC(c.Date, c.Heure) ? ` (${heureUTC(c.Date, c.Heure)} UTC)` : ''}` : '') + `\n<${SITE}#${l.lg}>` });
+            + (c.Heure ? `, départ à ${String(c.Heure).replace(':', 'h')} heure de Paris${heureUTC(c.Date, c.Heure) ? ` (${heureUTC(c.Date, c.Heure)} UTC)` : ''}` : '') + `\n<${SITE}#${l.lg}>`,
+          texteEn: `🏁 **${l.nom}: it's race day!** ${String(c.Manche) === '0' ? 'Test race' : `Round ${c.Manche}`}${circuit ? `, ${circuit}` : ''}`
+            + (c.Heure ? `, green flag at ${heureUTC(c.Date, c.Heure) ? `${heureUTC(c.Date, c.Heure).replace('h', ':')} UTC (${String(c.Heure).replace('h', ':')} Paris)` : `${String(c.Heure).replace('h', ':')} Paris time`}` : '') + `\n<${SITE}#${l.lg}>` });
       });
     newsDuSite(html, l.lg).forEach(n => items.push({ type: 'news', cle: `news|${n.id}`,
-      texte: `📰 **Nouvelle news ${l.nom} : ${n.titre}**\n<${SITE}#${l.lg}-news>` }));
+      texte: `📰 **Nouvelle news ${l.nom} : ${n.titre}**\n<${SITE}#${l.lg}-news>`,
+      texteEn: `📰 **New ${l.nom} news: ${n.titre}**\n<${SITE}#${l.lg}-news>` }));
     let e = etat[l.lg];
     if (!e) {
       // premier passage : on note l'existant sans rien poster (les courses test restent à la demande)
       e = etat[l.lg] = { vus: items.map(x => x.cle), tests: [] }; change = true;
       console.log(`${l.nom} : premier passage, ${items.length} élément(s) noté(s) sans annonce.`);
     } else items.filter(x => !e.vus.includes(x.cle)).forEach(x => travail.push({ l, ...x }));
+    // version anglaise (webhook anglais enregistré) : mêmes éléments, clés « en|… »
+    if (l.webhookEn) {
+      if (!e.en) {
+        e.en = true; change = true;
+        items.filter(x => x.type !== 'jour').forEach(x => { if (!e.vus.includes('en|' + x.cle)) e.vus.push('en|' + x.cle); });
+        console.log(`${l.nom} : premier passage en anglais, l'existant est noté sans annonce.`);
+      }
+      items.filter(x => !e.vus.includes('en|' + x.cle)).forEach(x => travail.push({ l, ...x, en: true, cle: 'en|' + x.cle, texte: x.texteEn || x.texte }));
+    }
     if (TESTS === l.lg) {
       [...new Set(tests.map(r => r.Manche))].filter(m => m && !(e.tests || []).includes(`${m}|${(tests.find(r => r.Manche === m) || {}).Date}`))
         .forEach(m => travail.push({ l, type: 'test', test: true, manche: m, cle: `${m}|${(tests.find(r => r.Manche === m) || {}).Date}`,
           texte: `🧪 **${l.nom} : podium de la course test ${m}**${(tests.find(r => r.Manche === m) || {}).Circuit ? `, ${(tests.find(r => r.Manche === m) || {}).Circuit.replace(/\s*\(.*\)\s*$/, '')}` : ''}` }));
+      if (l.webhookEn) [...new Set(tests.map(r => r.Manche))].filter(m => m && !(e.tests || []).includes(`en|${m}|${(tests.find(r => r.Manche === m) || {}).Date}`))
+        .forEach(m => travail.push({ l, type: 'test', test: true, en: true, manche: m, cle: `en|${m}|${(tests.find(r => r.Manche === m) || {}).Date}`,
+          texte: `🧪 **${l.nom}: test race ${m} podium**${(tests.find(r => r.Manche === m) || {}).Circuit ? `, ${(tests.find(r => r.Manche === m) || {}).Circuit.replace(/\s*\(.*\)\s*$/, '')}` : ''}` }));
     }
   }
   console.log(`${travail.length} affiche(s) ou annonce(s) de ligue à poster`);
@@ -153,19 +174,20 @@ async function main() {
         await page.waitForFunction(lg => lg === 'gta' ? (typeof GTA !== 'undefined' && GTA.ok) : (typeof WCNL !== 'undefined' && WCNL.ok), t.l.lg, { timeout: 60000 }).catch(() => {});
         await page.waitForTimeout(1500); ouverte[t.l.lg] = true;
       }
-      const ok = await page.evaluate(({ lg, type, manche, test }) => {
+      const ok = await page.evaluate(({ lg, type, manche, test, en }) => {
+        window.MC_AFF_EN = !!en;
         const h = type === 'classement' ? mcAfficheClassement(lg) : type === 'jour' ? mcAfficheJourCourse(lg, manche) : mcAffichePodium(lg, manche, test);
         if (!h) return false;
         let x = document.getElementById('mcAfficheLigue');
         if (!x) { x = document.createElement('div'); x.id = 'mcAfficheLigue'; x.style.cssText = 'position:absolute;left:0;top:0;z-index:99999'; document.body.prepend(x); }
         x.innerHTML = h; return true;
-      }, { lg: t.l.lg, type: t.type, manche: t.manche, test: !!t.test });
+      }, { lg: t.l.lg, type: t.type, manche: t.manche, test: !!t.test, en: !!t.en });
       if (!ok) { console.log('Affiche impossible (moins de 3 pilotes ou manche absente du site ?) :', t.cle); if (!t.test) e.vus.push(t.cle); continue; }
       await page.waitForFunction(() => [...document.querySelectorAll('#mcAfficheLigue img')].every(i => i.complete), null, { timeout: 20000 }).catch(() => {});
       await page.waitForTimeout(800);
       image = await page.locator('#mcAfficheLigue .mc-aff').screenshot();
     }
-    await poster(t.l.webhook, t.texte, image, `${t.l.lg}-${t.type}.png`);
+    await poster(t.en ? t.l.webhookEn : t.l.webhook, t.texte, image, `${t.l.lg}-${t.type}${t.en ? '-en' : ''}.png`);
     if (t.test) (e.tests = e.tests || []).push(t.cle); else e.vus.push(t.cle);
     fs.writeFileSync(ETAT, JSON.stringify(etat, null, 1) + '\n');
   }

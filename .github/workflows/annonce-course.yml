@@ -74,6 +74,8 @@ jobs:
           AFFICHES_TESTS: ${{ inputs.affiches_tests || 'non' }}
           DISCORD_WEBHOOK_WCNL: ${{ secrets.DISCORD_WEBHOOK_WCNL }}
           DISCORD_WEBHOOK_GTA: ${{ secrets.DISCORD_WEBHOOK_GTA }}
+          DISCORD_WEBHOOK_GTA_EN: ${{ secrets.DISCORD_WEBHOOK_GTA_EN }}
+          DISCORD_WEBHOOK_WCNL_EN: ${{ secrets.DISCORD_WEBHOOK_WCNL_EN }}
         run: cd outils && node annonce-ligues.mjs ../etat/ligues.json
 
       - name: Installer le navigateur
@@ -93,6 +95,8 @@ jobs:
           AFFICHES_TESTS: ${{ inputs.affiches_tests || 'non' }}
           DISCORD_WEBHOOK_WCNL: ${{ secrets.DISCORD_WEBHOOK_WCNL }}
           DISCORD_WEBHOOK_GTA: ${{ secrets.DISCORD_WEBHOOK_GTA }}
+          DISCORD_WEBHOOK_GTA_EN: ${{ secrets.DISCORD_WEBHOOK_GTA_EN }}
+          DISCORD_WEBHOOK_WCNL_EN: ${{ secrets.DISCORD_WEBHOOK_WCNL_EN }}
         run: cd outils && node annonce-ligues.mjs ../etat/ligues.json
 
       - name: Enregistrer l'état
