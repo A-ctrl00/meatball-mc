@@ -5066,6 +5066,14 @@ const GTA_CALENDRIER = [
   ['2027-01-11', 'Pocono Raceway'], ['2027-01-14', 'Homestead-Miami Speedway'],
 ];
 // Rendus des voitures de la ligue (même format que « Nos voitures ») : nom du pilote → image
+// Nom de pilote tolérant : accents, majuscules, chiffres et ordre prénom/nom ignorés
+function mcCleNom(n) { return String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z ]+/g, ' ').trim().split(/\s+/).sort().join(' '); }
+function mcVoitureLigue(carte, nom) {
+  if (carte[nom]) return carte[nom];
+  const k = mcCleNom(nom);
+  for (const n in carte) if (mcCleNom(n) === k) return carte[n];
+  return '';
+}
 const GTA_VOITURES = {
   'Bertrand Fourniret': 'assets/voiture-186-fourniret-gen6-v2.jpg',
   'Kevin Charles': 'assets/voiture-79-charles-gen6.jpg',
@@ -5483,7 +5491,7 @@ function mcImgVoitureLigue(img) {
 }
 function gtaVoiture(p, grand) {
   const ini = mcInitiales(p.Pilote || ''), num = p['Numéro'] || '';
-  const img = GTA_VOITURES[p.Pilote] || mcVoitureCategorie(p.Pilote, /gen\s*6|legacy/i);
+  const img = mcVoitureLigue(GTA_VOITURES, p.Pilote) || mcVoitureCategorie(p.Pilote, /gen\s*6|legacy/i);
   return `<div class="gta-voit${grand ? ' grand' : ''}${img ? '' : ' sans-img'}"><div class="gh"><span>${mcEsc(ini)}</span><span class="o">${mcEsc(num)}</span></div>${img ? mcImgVoitureLigue(img) : `<div class="marque">${GTA_MARQUES[p.Voiture] ? gtaMarque(p.Voiture) : mcEsc(p.Voiture || '')}</div>`}</div>`;
 }
 
@@ -5922,7 +5930,7 @@ function wcnlTable(cols, rows, cls = '') {
 }
 function wcnlVoiture(p, grand) {
   const ini = mcInitiales(p.Pilote || ''), num = p['Numéro'] || '';
-  const img = WCNL_VOITURES[p.Pilote] || mcVoitureCategorie(p.Pilote, /gen\s*4|grand national/i);
+  const img = mcVoitureLigue(WCNL_VOITURES, p.Pilote) || mcVoitureCategorie(p.Pilote, /gen\s*4|grand national/i);
   return `<div class="gta-voit${grand ? ' grand' : ''}${img ? '' : ' sans-img'}"><div class="gh"><span>${mcEsc(ini)}</span><span class="o">${mcEsc(num)}</span></div>${img ? mcImgVoitureLigue(img) : `<div class="marque">${WCNL_MARQUES[p.Voiture] ? wcnlMarque(p.Voiture) : mcEsc(p.Voiture || '')}</div>`}</div>`;
 }
 
