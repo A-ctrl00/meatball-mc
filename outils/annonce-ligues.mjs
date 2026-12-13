@@ -99,12 +99,12 @@ async function main() {
     const officielles = cal.filter(c => c.Statut === 'Officiel' && res.some(r => r.Manche === c.Manche && r.Pilote));
     const items = [];
     courues.forEach(c => items.push({ type: 'podium', cle: `podium|${c.Manche}|${c.Date}`, manche: c.Manche,
-      texte: `🏁 **${l.nom} : podium de la manche ${c.Manche}**${c.Circuit ? `, ${c.Circuit.replace(/\s*\(.*\)\s*$/, '')}` : ''}\n<${SITE}#${l.lg}-stats>`,
-      texteEn: `🏁 **${l.nom}: round ${c.Manche} podium**${c.Circuit ? `, ${c.Circuit.replace(/\s*\(.*\)\s*$/, '')}` : ''}\n<${SITE}#${l.lg}-stats>` }));
+      texte: `🏁 **${l.nom} : podium ${Number(c.Manche) <= 0 ? `de la course test du ${String(c.Date).slice(0, 5)}` : `de la manche ${c.Manche}`}**${c.Circuit ? `, ${c.Circuit.replace(/\s*\(.*\)\s*$/, '')}` : ''}\n<${SITE}#${l.lg}-stats>`,
+      texteEn: `🏁 **${l.nom}: ${Number(c.Manche) <= 0 ? `test race podium (${String(c.Date).slice(0, 5)})` : `round ${c.Manche} podium`}**${c.Circuit ? `, ${c.Circuit.replace(/\s*\(.*\)\s*$/, '')}` : ''}\n<${SITE}#${l.lg}-stats>` }));
     const derniere = officielles[officielles.length - 1];
     if (derniere) items.push({ type: 'classement', cle: `classement|${derniere.Manche}|${derniere.Date}`,
-      texte: `🏆 **${l.nom} : le top 3 du championnat après la manche ${derniere.Manche}**\n<${SITE}#${l.lg}-stats>`,
-      texteEn: `🏆 **${l.nom}: championship top 3 after round ${derniere.Manche}**\n<${SITE}#${l.lg}-stats>` });
+      texte: `🏆 **${l.nom} : le top 3 du championnat après ${Number(derniere.Manche) <= 0 ? 'la course test' : `la manche ${derniere.Manche}`}**\n<${SITE}#${l.lg}-stats>`,
+      texteEn: `🏆 **${l.nom}: championship top 3 after ${Number(derniere.Manche) <= 0 ? 'the test race' : `round ${derniere.Manche}`}**\n<${SITE}#${l.lg}-stats>` });
     // jour de course : fenêtre de 3 h avant le départ (jamais après le départ)
     cal.filter(c => c.Date === jour && c.Manche && !['Courue', 'Provisoire', 'En commission', 'Officiel', 'Annulée', 'Reportée'].includes(c.Statut))
       .forEach(c => {
@@ -112,9 +112,9 @@ async function main() {
         if (mtn < envoi || mtn >= limite) return;
         const circuit = String(c.Circuit || '').replace(/\s*\(.*\)\s*$/, '');
         items.push({ type: 'jour', cle: `jour|${c.Manche}|${c.Date}`, manche: c.Manche,
-          texte: `🏁 **${l.nom} : c'est jour de course !** ${String(c.Manche) === '0' ? 'Course test' : `Manche ${c.Manche}`}${circuit ? `, ${circuit}` : ''}`
+          texte: `🏁 **${l.nom} : c'est jour de course !** ${Number(c.Manche) <= 0 ? 'Course test' : `Manche ${c.Manche}`}${circuit ? `, ${circuit}` : ''}`
             + (c.Heure ? `, départ à ${String(c.Heure).replace(':', 'h')} heure de Paris${heureUTC(c.Date, c.Heure) ? ` (${heureUTC(c.Date, c.Heure)} UTC)` : ''}` : '') + `\n<${SITE}#${l.lg}>`,
-          texteEn: `🏁 **${l.nom}: it's race day!** ${String(c.Manche) === '0' ? 'Test race' : `Round ${c.Manche}`}${circuit ? `, ${circuit}` : ''}`
+          texteEn: `🏁 **${l.nom}: it's race day!** ${Number(c.Manche) <= 0 ? 'Test race' : `Round ${c.Manche}`}${circuit ? `, ${circuit}` : ''}`
             + (c.Heure ? `, green flag at ${heureUTC(c.Date, c.Heure) ? `${heureUTC(c.Date, c.Heure).replace('h', ':')} UTC (${String(c.Heure).replace('h', ':')} Paris)` : `${String(c.Heure).replace('h', ':')} Paris time`}` : '') + `\n<${SITE}#${l.lg}>` });
       });
     newsDuSite(html, l.lg).forEach(n => items.push({ type: 'news', cle: `news|${n.id}`,
