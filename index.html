@@ -6599,7 +6599,7 @@ function mcVoitureDe(nom, code) {
 
 // Version détourée (fond transparent) des rendus de voitures : assets/detoure/voiture-….webp.
 // Les lettres derrière la voiture restent visibles tout autour, sans rectangle sombre.
-function mcDetoure(src) { const m = String(src || '').match(/^(?:https?:\/\/(?:www\.)?meatball-mc\.fr\/)?assets\/(voiture-[^/]+)\.jpe?g$/i); return m ? 'assets/detoure/' + m[1] + '.webp?v=3' : src; }
+function mcDetoure(src) { const m = String(src || '').match(/^(?:https?:\/\/(?:www\.)?meatball-mc\.fr\/)?assets\/(voiture-[^/]+)\.jpe?g$/i); return m ? 'assets/detoure/' + m[1] + '.webp?v=4' : src; }
 
 function mcInitiales(nom) { return String(nom).split(/\s+/).filter(Boolean).map(m => m[0].toUpperCase()).join('').slice(0, 3); }
 
