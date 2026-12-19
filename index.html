@@ -20,7 +20,7 @@
 <meta name="twitter:title" content="Le Meatball MC">
 <meta name="twitter:description" content="Site officiel du Meatball MC">
 <meta name="twitter:image" content="https://meatball-mc.fr/og-image.png">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&family=Inter:wght@400;500;600&family=Racing+Sans+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&family=Inter:wght@400;500;600&family=Racing+Sans+One&family=Saira+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
   :root {
     --black: #001226;
@@ -1671,20 +1671,29 @@
     .mc-cal-ligne { grid-template-columns: 56px minmax(0, 1fr); }
     .mc-cal-pilotes { grid-column: 2; justify-content: flex-start; }
   }
-  .mc-race { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); border-radius: 14px; overflow: hidden; background: var(--panel-2); }
-  .mc-race-main { position: relative; min-height: 330px; padding: 30px; display: flex; flex-direction: column; gap: 8px; }
-  /* date, heure et circuit en bas, sous la voiture, pour ne pas la masquer */
-  .mc-race-main h2 + span { margin-top: auto; }
-  .mc-race-main img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 60%; opacity: 0.45; }
-  .mc-race-main::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,10,22,0.8) 0%, rgba(0,10,22,0.15) 32%, rgba(0,10,22,0.1) 62%, rgba(0,10,22,0.85) 100%); }
-  .mc-race-main > * { position: relative; z-index: 1; }
-  .mc-race-main h2 { margin: 0; font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 27px; line-height: 1.15; }
-  .mc-race-main span { font-size: 15px; color: #dbe3ee; }
-  .mc-race-next { background: var(--panel); padding: 30px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; }
-  .mc-race-next h3 { margin: 0; font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 26px; }
+  .mc-race { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); border-radius: 14px; overflow: hidden; background: var(--panel); border: 1px solid var(--line); }
+  .mc-race-main { position: relative; min-height: 330px; padding: 28px 30px; display: flex; flex-direction: column; overflow: hidden; background: radial-gradient(120% 70% at 50% 62%, #1d4775 0%, #0d2848 45%, #001226 100%); }
+  .mc-race-kick { font-family: 'Saira Condensed', sans-serif; font-weight: 700; font-size: 14px; letter-spacing: .22em; text-transform: uppercase; color: var(--orange); }
+  .mc-race-main h2 { margin: 2px 0 0; font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 28px; line-height: 1.12; }
+  .mc-race-voit { flex: 1; min-height: 200px; margin: 4px -34px; display: flex; align-items: center; }
+  .mc-race-voit > div { position: relative; width: 100%; aspect-ratio: 1024 / 572; }
+  .mc-race-voit > div::before { content: ''; position: absolute; left: 12%; right: 12%; top: 77%; height: 9%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,106,26,.55), rgba(255,106,26,0)); }
+  .mc-race-voit img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 6px 6px rgba(0,0,0,.5)); }
+  .mc-race-voit img.brut { left: 34px; width: calc(100% - 68px); object-fit: cover; border-radius: 10px; filter: none; }
+  .mc-race-quand { font-family: 'Saira Condensed', sans-serif; font-weight: 600; font-size: 20px; letter-spacing: .06em; text-transform: uppercase; color: #dfe7f1; }
+  .mc-race-quand i { color: var(--orange); font-style: normal; margin: 0 8px; }
+  .mc-race-ou { margin-top: 2px; padding-left: 12px; border-left: 4px solid var(--orange); font-family: 'Saira Condensed', sans-serif; font-weight: 700; font-size: 26px; letter-spacing: .04em; text-transform: uppercase; line-height: 1.1; }
+  .mc-race-next { position: relative; background: linear-gradient(180deg, #16365c, var(--panel)); padding: 28px 30px; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
+  .mc-race-next::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: linear-gradient(var(--orange), var(--btn)); }
+  .mc-race-next h3 { margin: 0; font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 24px; }
+  .mc-race-next .mc-race-sous { font-family: 'Saira Condensed', sans-serif; font-weight: 600; font-size: 17px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); }
   .mc-count { display: flex; align-items: baseline; gap: 10px; }
-  .mc-count b { font-family: 'Outfit', sans-serif; font-weight: 900; font-size: 66px; line-height: 1; color: #ff8a4c; }
-  .mc-count span { font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 18px; }
+  .mc-count b { font-family: 'Outfit', sans-serif; font-weight: 900; font-size: 66px; line-height: 1; color: var(--orange); }
+  .mc-count span { font-family: 'Saira Condensed', sans-serif; font-weight: 700; font-size: 22px; text-transform: uppercase; letter-spacing: .06em; }
+  .mc-race-pil-t { font-family: 'Saira Condensed', sans-serif; font-weight: 700; font-size: 14px; letter-spacing: .22em; text-transform: uppercase; color: var(--amber); margin-bottom: 9px; }
+  .mc-race-pils { display: flex; flex-wrap: wrap; gap: 8px 10px; padding-left: 4px; }
+  .mc-race-pils span { display: inline-block; transform: skewX(-12deg); background: linear-gradient(90deg, var(--orange), var(--btn)); box-shadow: 4px 4px 0 rgba(0,0,0,.35); padding: 4px 14px; }
+  .mc-race-pils span b { display: inline-block; transform: skewX(12deg); font-family: 'Saira Condensed', sans-serif; font-weight: 700; font-size: 18px; letter-spacing: .05em; text-transform: uppercase; color: #fff; }
 
   .mc-h { margin: 0; font-family: 'Outfit', sans-serif; font-weight: 800; font-size: clamp(30px, 3.2vw, 46px); }
   .mc-shop { padding: 64px 0 16px; }
@@ -6599,7 +6608,7 @@ function mcVoitureDe(nom, code) {
 
 // Version détourée (fond transparent) des rendus de voitures : assets/detoure/voiture-….webp.
 // Les lettres derrière la voiture restent visibles tout autour, sans rectangle sombre.
-function mcDetoure(src) { const m = String(src || '').match(/^(?:https?:\/\/(?:www\.)?meatball-mc\.fr\/)?assets\/(voiture-[^/]+)\.jpe?g$/i); return m ? 'assets/detoure/' + m[1] + '.webp?v=4' : src; }
+function mcDetoure(src) { const m = String(src || '').match(/^(?:https?:\/\/(?:www\.)?meatball-mc\.fr\/)?assets\/(voiture-[^/]+)\.jpe?g$/i); return m ? 'assets/detoure/' + m[1] + '.webp?v=5' : src; }
 
 function mcInitiales(nom) { return String(nom).split(/\s+/).filter(Boolean).map(m => m[0].toUpperCase()).join('').slice(0, 3); }
 
@@ -7284,17 +7293,21 @@ function mcRenderRace(cible) {
   const rendus = pilotes.map(p => mcVoitureDe(p, course[1])).filter(v => v.img);
   const choix = rendus.length ? rendus : MC_VOITURES.filter(v => v.img);
   const img = choix.length ? choix[Math.floor(Math.random() * choix.length)].img : '';
+  const det = img ? mcDetoure(img) : '';
   el.innerHTML = `
     <div class="mc-race-main">
-      ${img ? `<img src="${img}" alt="" referrerpolicy="no-referrer">` : ''}
+      <span class="mc-race-kick">Meatball MC · ${j === 0 ? 'Jour de course' : 'Prochaine course'}</span>
       <h2>${mcEsc(div.nom)}${course[2] && course[2] !== div.nom ? ' · ' + mcEsc(course[2]) : ''}</h2>
-      <span>${MC_JOURS[d.getDay()].replace(/^./, c => c.toUpperCase())} ${d.getDate()} ${MC_MOIS[d.getMonth()]} ${d.getFullYear()}${course[6] ? ' · ' + mcEsc(course[6].replace(':', 'h')) : ''}</span>
-      <span>${mcEsc(course[3])}</span>
+      <div class="mc-race-voit"><div>${img ? (det !== img
+        ? `<img src="${det}" alt="" onerror="if(!this.dataset.e){this.dataset.e=1;this.classList.add('brut');this.src='${img}'}">`
+        : `<img class="brut" src="${img}" alt="" referrerpolicy="no-referrer">`) : ''}</div></div>
+      <span class="mc-race-quand">${MC_JOURS[d.getDay()].replace(/^./, c => c.toUpperCase())} ${d.getDate()} ${MC_MOIS[d.getMonth()]} ${d.getFullYear()}${course[6] ? '<i>·</i>' + mcEsc(course[6].replace(':', 'h')) : ''}</span>
+      <span class="mc-race-ou">${mcEsc(course[3])}</span>
     </div>
     <div class="mc-race-next">
-      <div><h3>Prochaine :</h3><span class="mc-note">Course ${course[4]} sur ${course[5]}</span></div>
+      <div><h3>Prochaine :</h3><span class="mc-race-sous">Course ${course[4]} sur ${course[5]}</span></div>
       <div class="mc-count"><b>${j === 0 ? "Ce soir" : 'J-' + j}</b><span>${j === 0 ? '' : (j === 1 ? 'jour' : 'jours')}</span></div>
-      <span class="mc-note">${pilotes.length ? 'Pilotes : ' + pilotes.map(mcEsc).join(', ') : ''}</span>
+      ${pilotes.length ? `<div><div class="mc-race-pil-t">Pilotes engagés</div><div class="mc-race-pils">${pilotes.map(n => `<span><b>${mcEsc(n)}</b></span>`).join('')}</div></div>` : ''}
     </div>`;
 }
 

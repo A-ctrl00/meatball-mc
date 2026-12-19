@@ -60,6 +60,10 @@ def detourer(chemin):
     diff = np.abs(a - bg).max(2)
     m = diff > 16
     m[sol + 2:] = False
+    # carrosserie sombre proche du fond (arrière d'une voiture noire) : seuil plus bas, seulement près de la voiture
+    pres = nd.binary_dilation(nd.binary_fill_holes(nd.binary_closing(m, np.ones((9, 9)), iterations=2)), np.ones((41, 41)))
+    m |= (diff > 9) & pres
+    m[sol + 2:] = False
     m = nd.binary_closing(m, np.ones((9, 9)), iterations=2)
     m = nd.binary_fill_holes(m)
     lab, n = nd.label(m)
