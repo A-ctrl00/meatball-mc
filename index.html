@@ -1901,6 +1901,25 @@
   .mc-res.q5 .mc-res-sf, .mc-res.q6 .mc-res-sf { gap: 8px; }
   .mc-res.q3 .mc-res-sf, .mc-res.q4 .mc-res-sf, .mc-res.q5 .mc-res-sf, .mc-res.q6 .mc-res-sf { justify-content: center; text-align: center; }
   .mc-res.q3 .mc-res-d, .mc-res.q4 .mc-res-d, .mc-res.q5 .mc-res-d, .mc-res.q6 .mc-res-d { text-align: center; }
+  /* Style « jour de course » : bleu nuit, accents orange, Saira Condensed, voitures sans voile */
+  .mc-res { background: radial-gradient(120% 70% at 50% 45%, #1d4775 0%, #0d2848 45%, #001226 100%); }
+  .mc-res-k { font: 700 11px 'Saira Condensed', sans-serif; letter-spacing: .2em; }
+  .mc-res h2 { font: 800 25px/1.08 'Outfit', sans-serif; text-transform: none; }
+  .mc-res-c { margin-top: 3px; padding-left: 8px; border-left: 3px solid var(--orange); font: 700 15px/1.1 'Saira Condensed', sans-serif; letter-spacing: .04em; text-transform: uppercase; color: #fff; }
+  .mc-res-p { background: linear-gradient(180deg, rgba(29,71,117,.35), rgba(0,18,38,.25)); border: 1px solid rgba(255,255,255,.07); border-left: 3px solid var(--orange); }
+  .mc-res-om { display: none; }
+  .mc-res-sc img.detoure { filter: drop-shadow(0 4px 4px rgba(0,0,0,.5)); }
+  .mc-res-nm { margin-top: 2px; }
+  .mc-res-nm b { display: inline-block; transform: skewX(-12deg); background: linear-gradient(90deg, var(--orange), var(--btn)); box-shadow: 3px 3px 0 rgba(0,0,0,.35); padding: .1em .55em; font: 700 calc(var(--nm, 15px) * 1.05)/1.15 'Saira Condensed', sans-serif; letter-spacing: .04em; text-transform: uppercase; color: #fff; white-space: nowrap; }
+  .mc-res-nm b span { display: inline-block; transform: skewX(12deg); }
+  .mc-res-tag { border-radius: 2px; transform: skewX(-12deg); font: 700 9px 'Saira Condensed', sans-serif; letter-spacing: .14em; }
+  .mc-res-tag.or { background: #FFC53D; color: #1a1200; }
+  .mc-res-sf span { font: 600 8px 'Saira Condensed', sans-serif; letter-spacing: .14em; color: #b8c6d8; }
+  .mc-res-d { font: 700 10px 'Saira Condensed', sans-serif; letter-spacing: .04em; text-transform: uppercase; }
+  .mc-res-f { font: 700 10px 'Saira Condensed', sans-serif; letter-spacing: .2em; }
+  .mc-res.q4 .mc-res-d, .mc-res.q5 .mc-res-d, .mc-res.q6 .mc-res-d { font-size: 8px; }
+  .mc-res.q4 .mc-res-sf span, .mc-res.q5 .mc-res-sf span, .mc-res.q6 .mc-res-sf span { font-size: 7px; }
+  .mc-res.q4 .mc-res-tag { font-size: 8px; }
 
   /* Lecture d'un article */
   .mc-resume { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
@@ -6965,7 +6984,7 @@ function mcCadreResultats(date, code, partie) {
         ${v.img ? `<img class="${mcDetoure(v.img) !== v.img ? 'detoure' : ''}" src="${mcDetoure(v.img)}" alt="" onerror="if(!this.dataset.e){this.dataset.e=1;this.classList.remove('detoure');this.src='${v.img}'}">` : ''}
       </div>
       <div class="mc-res-l">
-        <div><div class="mc-res-id"><span>${mcEsc(ini)}</span> ${n ? `<span class="o">${mcEsc(n)}</span>` : ''}</div><div class="mc-res-nm">${mcEsc(nom)}</div>${tag}</div>
+        <div><div class="mc-res-id"><span>${mcEsc(ini)}</span> ${n ? `<span class="o">${mcEsc(n)}</span>` : ''}</div><div class="mc-res-nm"><b><span>${mcEsc(nom)}</span></b></div>${tag}</div>
         <div>
           <div class="mc-res-sf">
             <div><span>Départ</span><b>${nq ? (q ? mcEsc(q.toUpperCase()) : '–') : 'P' + qn}</b></div>
