@@ -2119,6 +2119,51 @@
   .mc-aff-gta .marche .rang { background-image: linear-gradient(180deg, #FF7A1A, #F01070); }
   .mc-aff-gta .marche .gta-voit .gh span:first-child { background: linear-gradient(180deg, #FF4FD8 30%, #B0179E); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .mc-aff-gta .det b.pts { color: #FF7A1A; }
+  /* Affiches des ligues, style « jour de course » : Saira Condensed, bandeaux inclinés, voitures détourées sans voile */
+  .mc-aff-gta { --a1: #FF1F8E; --a2: #FF7A1A; --gl: 236,7,196; --k: #FF4FD8;
+    background: radial-gradient(120% 70% at 50% 58%, #4a0f4a 0%, #1f0724 48%, #07020a 100%); }
+  .mc-aff-wcnl { --a1: #FF7A00; --a2: #FFB020; --gl: 30,120,255; --k: #5CC8FF;
+    background: radial-gradient(120% 70% at 50% 58%, #123f7a 0%, #0a1f3f 48%, #020814 100%); }
+  .mc-aff .fond { opacity: .09; }
+  .mc-aff .k { font: 700 14px 'Saira Condensed', sans-serif; letter-spacing: .2em; color: var(--k); }
+  .mc-aff .t { margin-top: 2px; padding: 0 0 0 10px; border-left: 4px solid var(--a2); border-image: linear-gradient(var(--a1), var(--a2)) 1;
+    font: 700 28px/1.05 'Saira Condensed', sans-serif; letter-spacing: .03em; text-transform: uppercase; color: #fff; background: none; filter: none; -webkit-background-clip: border-box; background-clip: border-box; }
+  .mc-aff .s { font: 600 15px 'Saira Condensed', sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #e3d6ea; margin-top: 4px; }
+  .mc-aff-wcnl .s { color: #d6e3f2; }
+  .mc-aff .vainq span { font: 700 13px 'Saira Condensed', sans-serif; letter-spacing: .24em; }
+  .mc-aff .vainq b { font-style: normal; font-weight: 900; background-image: linear-gradient(90deg, #fff 15%, var(--a1) 60%, var(--a2)); filter: drop-shadow(0 0 12px rgba(var(--gl), .45)); }
+  .mc-aff .faits > div { background: rgba(0,0,0,.28); border: 1px solid rgba(255,255,255,.08); border-left: 3px solid var(--a2); border-radius: 6px; }
+  .mc-aff .faits span { font: 600 11px 'Saira Condensed', sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #cdbfd6; }
+  .mc-aff-wcnl .faits span { color: #b9cbe0; }
+  .mc-aff .faits b { font: 700 15px/1.15 'Saira Condensed', sans-serif; letter-spacing: .03em; text-transform: uppercase; }
+  .mc-aff .faits em { font: 700 14px 'Saira Condensed', sans-serif; color: var(--a2) !important; }
+  .mc-aff .marche { background: linear-gradient(180deg, rgba(var(--gl), .22), rgba(0,0,0,.35)); border: 1px solid rgba(255,255,255,.08); box-shadow: inset 0 3px 0 var(--a2); }
+  .mc-aff .marche.m1 { border-color: rgba(255,255,255,.14); box-shadow: inset 0 3px 0 var(--a2), 0 0 30px rgba(var(--gl), .35); }
+  .mc-aff .marche .rang { background-image: linear-gradient(180deg, var(--a2), var(--a1)); }
+  .mc-aff .marche .gta-voit { background: radial-gradient(55% 14% at 50% 86%, rgba(var(--gl), .45), transparent 70%) !important; }
+  .mc-aff .marche .gta-voit img.detoure { filter: drop-shadow(0 4px 4px rgba(0,0,0,.5)); }
+  .mc-aff .marche .nom { flex-direction: column; gap: 5px; min-height: 0; }
+  .mc-aff .marche .nom > span b { display: inline-block; transform: skewX(-12deg); background: linear-gradient(90deg, var(--a1), var(--a2)); box-shadow: 3px 3px 0 rgba(0,0,0,.4);
+    padding: 2px 9px; font: 700 15px/1.15 'Saira Condensed', sans-serif; letter-spacing: .04em; text-transform: uppercase; color: #fff; }
+  .mc-aff .marche .nom > span b i { display: inline-block; transform: skewX(12deg); font-style: normal; }
+  .mc-aff .marche .nom > span { display: inline-block; }
+  .mc-aff .marche .nom { flex-direction: row; gap: 6px; flex-wrap: nowrap; }
+  .mc-aff .marche .nom > span b { font-size: 13px; padding: 2px 7px; white-space: nowrap; }
+  .mc-aff .marche.m1 .nom > span b { font-size: 15px; }
+  .mc-aff .marche.m1 { padding-bottom: 30px; }
+  .mc-aff .t { font-size: 26px; }
+  .mc-aff .det, .mc-aff .det2 { font-family: 'Saira Condensed', sans-serif; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+  .mc-aff .det { font-size: 13px; } .mc-aff .det2 { font-size: 12px; }
+  .mc-aff .det b { font: 700 13px 'Saira Condensed', sans-serif; border-radius: 3px; transform: skewX(-8deg); }
+  .mc-aff .det b.pts { font: 900 17px 'Outfit', sans-serif; transform: none; color: var(--a2) !important; }
+  .mc-aff .pied { font: 700 14px 'Saira Condensed', sans-serif; letter-spacing: .24em; }
+  .mc-aff .jc-voit { height: 250px; margin: 10px -26px 0; background: radial-gradient(48% 9% at 50% 77%, rgba(var(--gl), .55), transparent 75%); }
+  .mc-aff .jc-voit img.detoure { object-fit: contain; object-position: center; -webkit-mask-image: none; mask-image: none; filter: drop-shadow(0 6px 6px rgba(0,0,0,.5)); }
+  .mc-aff .jc-soir b { font-family: 'Outfit', sans-serif; }
+  .mc-aff .jc-h { font: 700 24px 'Saira Condensed', sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+  .mc-aff .jc-h em { color: var(--a2) !important; }
+  .mc-aff .jc-h small { font: 600 15px 'Saira Condensed', sans-serif; letter-spacing: .08em; }
+  .mc-aff .jc-utc { font: 600 16px 'Saira Condensed', sans-serif; letter-spacing: .1em; }
   /* Fiche pilote : titres du Panthéon */
   .mc-fiche-titres { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; margin: 8px 0 12px; }
   .mc-ft { display: flex; gap: 10px; align-items: center; padding: 9px 12px; border-radius: 12px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); }
@@ -6004,7 +6049,7 @@ function mcAfficheCadre(lg, kicker, titre, sous, corps) {
 function mcAffichePilote(lg, r, rang, details) {
   const o = mcLigueOutils(lg), fiche = o.pil(r.Pilote) || {};
   const p = { Pilote: r.Pilote, 'Numéro': r['Numéro'] || fiche['Numéro'] || '', Voiture: fiche.Voiture || r.Voiture || '' };
-  return `<div class="marche m${rang}"><div class="rang">${rang}</div>${o.voit(p)}<div class="nom">${o.drap(fiche.Pays)}<span>${mcEsc(r.Pilote)}</span></div>${details}</div>`;
+  return `<div class="marche m${rang}"><div class="rang">${rang}</div>${o.voit(p)}<div class="nom">${o.drap(fiche.Pays)}<span><b><i>${mcEsc(r.Pilote)}</i></b></span></div>${details}</div>`;
 }
 // Podium d'une manche (test = nom d'une course test)
 function mcAffichePodium(lg, manche, test) {
@@ -6073,7 +6118,7 @@ function mcAfficheJourCourse(lg, manche) {
     c['Voiture imposée'] ? `<div><span>🚗 ${mcAffT('Voiture', 'Car')}</span><b>${mcEsc(c['Voiture imposée'])}</b></div>`
       : (leader ? `<div><span>👑 Leader</span><b>${mcEsc(leader.Pilote)}</b><em>${o.num(leader.Total)} pts</em></div>` : ''),
   ].filter(Boolean).join('');
-  const corps = `<div class="jc-voit">${img ? `<img src="${img}" alt="">` : ''}</div>
+  const corps = `<div class="jc-voit">${img ? (mcDetoure(img) !== img ? `<img class="detoure" src="${mcDetoure(img)}" alt="" onerror="if(!this.dataset.e){this.dataset.e=1;this.classList.remove('detoure');this.src='${img}'}">` : `<img src="${img}" alt="">`) : ''}</div>
     <div class="vainq jc-soir"><span>${mcAffT("C'est jour de course", "It's race day")}</span><b>${mcAffT('Ce soir', 'Tonight')}</b>${c.Heure ? mcAffT(
       `<div class="jc-h">Départ <em>${mcEsc(String(c.Heure).replace(':', 'h'))}</em> <small>Paris</small></div>${utc ? `<div class="jc-utc">${utc} UTC</div>` : ''}`,
       utc ? `<div class="jc-h">Green flag <em>${utc.replace('h', ':')}</em> <small>UTC</small></div><div class="jc-utc">${mcEsc(String(c.Heure).replace('h', ':'))} Paris</div>`
