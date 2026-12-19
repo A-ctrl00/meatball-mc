@@ -5530,6 +5530,7 @@ function gtaRendreClassement() {
     { t: 'Pilote', v: r => r.Pilote, f: r => `<span class="gta-numero">${mcEsc(r['Numéro'])}</span> ${gtaLienPilote(r.Pilote)} ${gtaMarque(r.Voiture || gtaPilote(r.Pilote).Voiture)}` },
     { t: 'Équipe', f: r => mcEsc(r['Équipe']) },
     { t: 'Pts', num: 1, f: r => `<b class="gta-pts">${mcEsc(r.Total)}</b>` },
+    { t: window.MC_LANG === 'en' ? 'Pen.' : 'Pén.', num: 1, v: r => mcPenPilote(GTA, r.Pilote), f: r => mcPenCellule(mcPenPilote(GTA, r.Pilote)) },
     { t: window.MC_LANG === 'en' ? 'W' : 'V', num: 1, f: r => mcEsc(r.Victoires) },
     { t: 'Top 5', num: 1, f: r => mcEsc(r['Top 5']) },
     { t: 'Courses', num: 1, f: r => mcEsc(r.Courses) },
@@ -5546,6 +5547,14 @@ function gtaRendreClassement() {
     ...mc.map(m => ({ t: 'M' + m, num: 1, f: r => mcEsc(r['M' + m] || '–') })),
   ], ce, 'triable') : gtaVide(GTA_ATTENTE);
 }
+
+// Points de pénalité retirés à un pilote sur l'ensemble des manches publiées
+function mcPenPilote(D, nom) {
+  let t = 0;
+  (D.resultats || []).forEach(r => { if (r.Pilote === nom) { const v = parseFloat(String(r['Pénalités'] || '').replace(',', '.')); if (v) t += Math.abs(v); } });
+  return t;
+}
+function mcPenCellule(t) { return t ? `<span style="color:#ff5a5a;font-weight:700">−${t}</span>` : '0'; }
 
 let _gtaManche = null;
 function gtaRendreResultats() {
@@ -6076,6 +6085,7 @@ function wcnlRendreClassement() {
     { t: '#', num: 1, f: r => `<b>${mcEsc(r.Rang)}</b>` },
     { t: 'Pilote', v: r => r.Pilote, f: r => `<span class="gta-numero">${mcEsc(r['Numéro'])}</span> ${wcnlLienPilote(r.Pilote)} ${wcnlMarque(r.Voiture || wcnlPilote(r.Pilote).Voiture)}` },
     { t: 'Pts', num: 1, f: r => `<b class="gta-pts">${mcEsc(r.Total)}</b>` },
+    { t: window.MC_LANG === 'en' ? 'Pen.' : 'Pén.', num: 1, v: r => mcPenPilote(WCNL, r.Pilote), f: r => mcPenCellule(mcPenPilote(WCNL, r.Pilote)) },
     { t: window.MC_LANG === 'en' ? 'W' : 'V', num: 1, f: r => mcEsc(r.Victoires) },
     { t: 'Top 5', num: 1, f: r => mcEsc(r['Top 5']) },
     { t: 'Courses', num: 1, f: r => mcEsc(r.Courses) },
