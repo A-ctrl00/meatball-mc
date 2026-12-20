@@ -2006,7 +2006,11 @@
   @keyframes gtaFondu { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
   .gta-h3 { font: 800 19px 'Outfit', sans-serif; margin: 26px 0 10px; color: #fff; }
   .gta-h3 span { font-size: 13px; color: var(--text-dim); font-weight: 600; margin-left: 6px; }
-  .gta-sous-titre { color: var(--text-dim); margin: 4px 0 14px; }
+  .gta-sous-titre { color: var(--text-dim); margin: 4px 0 14px; font: 600 18px 'Saira Condensed', sans-serif; letter-spacing: .05em; text-transform: uppercase; }
+  .gta-sous-titre a { font-weight: 700; }
+  .gta-table td { font-family: 'Saira Condensed', sans-serif; font-weight: 600; font-size: 16px; letter-spacing: .02em; }
+  .gta-table th { font-family: 'Saira Condensed', sans-serif; font-weight: 700; letter-spacing: .14em; }
+  .gta-table td b { font-weight: 700; }
   a.gta-manche { color: inherit; text-decoration: none; display: block; }
   a.gta-manche:hover { box-shadow: inset 0 0 0 1px rgba(236,7,196,.6); }
   .gta-scroll { overflow-x: auto; background: var(--panel); border-radius: 14px; }
@@ -5246,7 +5250,8 @@ function mcBandeauProvisoire(cal, mc) {
 }
 function gtaManchesCourues() { return [...new Set(GTA.resultats.map(r => r.Manche).filter(Boolean))].sort((a, b) => a - b); }
 function gtaPilote(nom) {
-  return GTA.pilotes.find(p => p.Pilote === nom) || GTA.classement.find(p => p.Pilote === nom) || GTA.resultats.find(p => p.Pilote === nom) || { Pilote: nom };
+  const k = mcCleNom(nom), meme = p => p.Pilote === nom, proche = p => p.Pilote && mcCleNom(p.Pilote) === k;
+  return GTA.pilotes.find(meme) || GTA.pilotes.find(proche) || GTA.classement.find(meme) || GTA.resultats.find(meme) || { Pilote: nom };
 }
 // Drapeau du pays choisi à l'inscription (nom anglais ou français → code ISO)
 const GTA_PAYS = { france: 'fr', belgium: 'be', belgique: 'be', switzerland: 'ch', suisse: 'ch', luxembourg: 'lu', monaco: 'mc', canada: 'ca',
@@ -5615,7 +5620,9 @@ function gtaRendreClassement() {
     { t: window.MC_LANG === 'en' ? 'Avg pos.' : 'Pos. moy.', num: 1, v: r => gtaPosMoy(r.Pilote), f: r => { const m = gtaPosMoy(r.Pilote); return m === '' ? '–' : String(m).replace('.', window.MC_LANG === 'en' ? '.' : ','); } },
     ...mc.map(m => ({ t: gtaLienManche(m, 'M' + m), num: 1, f: r => mcEsc(r['M' + m] || '–') })),
   ], cl, 'classement triable') : gtaVide(GTA_ATTENTE);
-  const ce = GTA.equipes.filter(r => gtaNum(r.Courses) > 0 || gtaNum(r.Total) > 0);
+  // les « Indépendants Ford / Chevrolet » et « Sans équipe » ne sont pas de vraies équipes : hors classement, rangs renumérotés
+  const ce = GTA.equipes.filter(r => (gtaNum(r.Courses) > 0 || gtaNum(r.Total) > 0) && !/^(ind[ée]pendants?\b|sans [ée]quipe|no team)/i.test(String(r['Équipe'] || '').trim()))
+    .sort((a, b) => gtaNum(a.Rang) - gtaNum(b.Rang)).map((r, i) => Object.assign({}, r, { Rang: String(i + 1) }));
   if (eq) eq.innerHTML = ce.length ? prov + gtaTable([
     { t: '#', num: 1, f: r => `<b>${mcEsc(r.Rang)}</b>` },
     { t: 'Équipe', v: r => r['Équipe'], f: r => `<b>${mcEsc(r['Équipe'])}</b>` },
@@ -5989,7 +5996,8 @@ function wcnlDateEN(txt) {
 }
 function wcnlManchesCourues() { return [...new Set(WCNL.resultats.map(r => r.Manche).filter(Boolean))].sort((a, b) => a - b); }
 function wcnlPilote(nom) {
-  return WCNL.pilotes.find(p => p.Pilote === nom) || WCNL.classement.find(p => p.Pilote === nom) || WCNL.resultats.find(p => p.Pilote === nom) || { Pilote: nom };
+  const k = mcCleNom(nom), meme = p => p.Pilote === nom, proche = p => p.Pilote && mcCleNom(p.Pilote) === k;
+  return WCNL.pilotes.find(meme) || WCNL.pilotes.find(proche) || WCNL.classement.find(meme) || WCNL.resultats.find(meme) || { Pilote: nom };
 }
 // Drapeau du pays choisi à l'inscription (nom anglais ou français → code ISO)
 function wcnlDrapeau(pays) {
@@ -6170,7 +6178,8 @@ function wcnlRendreClassement() {
     { t: window.MC_LANG === 'en' ? 'Avg pos.' : 'Pos. moy.', num: 1, v: r => wcnlPosMoy(r.Pilote), f: r => { const m = wcnlPosMoy(r.Pilote); return m === '' ? '–' : String(m).replace('.', window.MC_LANG === 'en' ? '.' : ','); } },
     ...mc.map(m => ({ t: wcnlLienManche(m, 'M' + m), num: 1, f: r => mcEsc(r['M' + m] || '–') })),
   ], cl, 'classement triable') : wcnlVide(WCNL_ATTENTE);
-  const ce = WCNL.equipes.filter(r => wcnlNum(r.Courses) > 0 || wcnlNum(r.Total) > 0);
+  const ce = WCNL.equipes.filter(r => (wcnlNum(r.Courses) > 0 || wcnlNum(r.Total) > 0) && !/^(ind[ée]pendants?\b|sans [ée]quipe|no team)/i.test(String(r['Équipe'] || '').trim()))
+    .sort((a, b) => wcnlNum(a.Rang) - wcnlNum(b.Rang)).map((r, i) => Object.assign({}, r, { Rang: String(i + 1) }));
   if (eq) eq.innerHTML = ce.length ? prov + wcnlTable([
     { t: '#', num: 1, f: r => `<b>${mcEsc(r.Rang)}</b>` },
     { t: 'Équipe', v: r => r['Équipe'], f: r => `<b>${mcEsc(r['Équipe'])}</b>` },
