@@ -23,7 +23,8 @@ const API = 'https://discord.com/api/v10';
 // Courses proposées dans la commande (25 au maximum). « Officiel iRacing » et « Autre ligue »
 // sont comptées à part sur le site ; les ligues de l'équipe sont déjà dans RESULTATS LIGUE.
 const COURSES = ['Officiel iRacing', 'IFRN Cup', 'IFRN Access', 'IFRN Ignite', 'IFRN Rookie', 'HRL ARCA',
-  'HRL Grand National', 'SBG Legends', 'SBG Indy Winter Cup', 'Virtual Oval', 'EuroAmerican 532', 'Autre ligue'];
+  'HRL Grand National', 'SBG Legends', 'SBG Indy Winter Cup', 'Virtual Oval', 'EuroAmerican 532', 'Gen6 Thunder Association',
+  'WCNL', 'Autre ligue'];
 
 const COMMANDE = {
   name: 'victoire',
@@ -88,7 +89,8 @@ async function verifierCommande(env) {
   const a = await appli(env);
   const cmds = await discord(env, `/applications/${a.id}/guilds/${SERVEUR}/commands`);
   const c = (cmds || []).find(x => x.name === COMMANDE.name);
-  const noms = o => (o || []).map(x => x.name).join(',');
+  // noms des options et liste des courses : une course ajoutée réinstalle aussi la commande
+  const noms = o => (o || []).map(x => x.name + ':' + (x.choices || []).map(c => c.value).join('|')).join(',');
   if (!c || noms(c.options) !== noms(COMMANDE.options)) await installerCommande(env);
   _commandeOk = true;
 }
