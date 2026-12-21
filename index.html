@@ -1691,9 +1691,9 @@
   .mc-count b { font-family: 'Outfit', sans-serif; font-weight: 900; font-size: 66px; line-height: 1; color: var(--orange); }
   .mc-count span { font-family: 'Saira Condensed', sans-serif; font-weight: 700; font-size: 22px; text-transform: uppercase; letter-spacing: .06em; }
   .mc-race-pil-t { font-family: 'Saira Condensed', sans-serif; font-weight: 700; font-size: 14px; letter-spacing: .22em; text-transform: uppercase; color: var(--amber); margin-bottom: 9px; }
-  .mc-race-pils { display: flex; flex-wrap: wrap; gap: 8px 10px; padding-left: 4px; }
-  .mc-race-pils span { display: inline-block; transform: skewX(-12deg); background: linear-gradient(90deg, var(--orange), var(--btn)); box-shadow: 4px 4px 0 rgba(0,0,0,.35); padding: 4px 14px; }
-  .mc-race-pils span b { display: inline-block; transform: skewX(12deg); font-family: 'Saira Condensed', sans-serif; font-weight: 700; font-size: 18px; letter-spacing: .05em; text-transform: uppercase; color: #fff; }
+  .mc-race-pils { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; padding: 0 6px 0 4px; }
+  .mc-race-pils span { display: block; min-width: 0; text-align: center; transform: skewX(-12deg); background: linear-gradient(90deg, var(--orange), var(--btn)); box-shadow: 4px 4px 0 rgba(0,0,0,.35); padding: 4px 8px; }
+  .mc-race-pils span b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transform: skewX(12deg); font-family: 'Saira Condensed', sans-serif; font-weight: 700; font-size: clamp(14px, 1.5vw, 18px); letter-spacing: .05em; text-transform: uppercase; color: #fff; }
 
   .mc-h { margin: 0; font-family: 'Outfit', sans-serif; font-weight: 800; font-size: clamp(30px, 3.2vw, 46px); }
   .mc-shop { padding: 64px 0 16px; }
