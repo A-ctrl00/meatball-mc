@@ -8,5 +8,15 @@
   "date": "18/12/2026",
   "circuit": "iowa",
   "horsSheet": true
+ },
+ {
+  "id": "1584387114337046679",
+  "img": "assets/victoires/thomas-daries-1-iowa-046679.jpg",
+  "pilote": "Thomas Daries",
+  "num": "1",
+  "ligue": "Officiel iRacing",
+  "date": "21/12/2026",
+  "circuit": "iowa",
+  "horsSheet": true
  }
 ]
