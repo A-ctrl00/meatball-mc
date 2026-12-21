@@ -2389,6 +2389,11 @@
   /* Sur téléphone, la croix reste visible en haut de l'écran même en faisant défiler la fiche */
   @media (max-width: 640px) { .gta-modal-x { position: fixed; top: 12px; right: 12px; } }
   .gta-fiche-tete { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+  .gta-fiche-tete > div:last-child { flex: 1; min-width: 220px; }
+  .gta-fiche-tete .gta-kicker { font-size: clamp(15px, 1.8vw, 22px); letter-spacing: .16em; }
+  .gta-fiche-tete h2.gta-titre-deg { font-size: clamp(38px, 6vw, 76px); line-height: 1.05; margin: 4px 0 10px; padding-right: .15em; }
+  .gta-fiche-tete .gta-sous-titre .gta-marque-logo { height: 32px; }
+  .gta-fiche-tete .gta-sous-titre img:not(.gta-marque-logo) { height: 26px; width: auto; }
   .gta-titre-deg { font-size: clamp(26px, 5vw, 40px); line-height: 1.05; margin: 4px 0; }
   .gta-vainqueur { background: linear-gradient(90deg, rgba(240,176,0,.2), transparent); border-left: 3px solid #F0B000; padding: 10px 14px; border-radius: 10px; font: 700 16px 'Outfit', sans-serif; margin: 10px 0; }
   .gta-vainqueur span { color: var(--text-dim); font-weight: 500; margin-left: 6px; }
