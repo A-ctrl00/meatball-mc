@@ -180,9 +180,14 @@ async function main() {
   };
 
   for (const c of aPoster) {
-    const trouvee = await page.evaluate(c => {
+    const trouvee = await page.evaluate(async c => {
       const cible = MC_CALENDRIER.find(x => x[0] === c.date && x[1] === c.ligue && x[2] === c.nom);
       if (!cible) return null;
+      // GTA / WCNL : charger les inscrits de la ligue pour la liste des pilotes engagés
+      try {
+        if (c.ligue === 'GTA' && typeof gtaCharger === 'function') await gtaCharger();
+        if (c.ligue === 'WCNL' && typeof wcnlCharger === 'function') await wcnlCharger();
+      } catch (e) {}
       mcRenderRace(cible);
       const div = MC_DIVISIONS.find(x => x.code === c.ligue);
       return { nomLigue: div ? div.nom : c.ligue };

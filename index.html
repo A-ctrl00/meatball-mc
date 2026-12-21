@@ -7354,6 +7354,15 @@ function mcPilotesDivision(code, depuis) {
 // Pilotes d'une course du calendrier : ceux qui ont déjà au moins une course dans la ligue
 // (d'après RESULTATS LIGUE ; en IFRN, sans les pigistes)
 function mcEngagesCourse(c) {
+  // GTA et WCNL : les membres du club inscrits dans la ligue (onglet Pilotes de la ligue), même avant leur première course
+  const L = c[1] === 'GTA' ? (typeof GTA !== 'undefined' ? GTA : null) : c[1] === 'WCNL' ? (typeof WCNL !== 'undefined' ? WCNL : null) : null;
+  if (L && L.pilotes && L.pilotes.length) {
+    const club = {};
+    mcLigneRows().forEach(r => { if (r[1]) club[mcCleNom(r[1])] = String(r[1]).trim(); });
+    (typeof MC_VOITURES !== 'undefined' ? MC_VOITURES : []).forEach(v => { if (v.pilote) club[mcCleNom(v.pilote)] = v.pilote; });
+    const ins = L.pilotes.map(p => club[mcCleNom(p.Pilote)]).filter(n => n && !mcParti(n));
+    if (ins.length) return [...new Set(ins)];
+  }
   return mcPilotesDivision(c[1], new Date(2026, 9, 1))
     .filter(n => !String(c[1]).startsWith('Ifrn') || mcDivisionPrincipale(n) === c[1]);
 }
