@@ -2011,6 +2011,7 @@
   .gta-table td { font-family: 'Saira Condensed', sans-serif; font-weight: 600; font-size: 16px; letter-spacing: .02em; }
   .gta-table th { font-family: 'Saira Condensed', sans-serif; font-weight: 700; letter-spacing: .14em; }
   .gta-table td b { font-weight: 700; }
+  .gta-table .mc-ecart { color: var(--text-dim); white-space: nowrap; }
   a.gta-manche { color: inherit; text-decoration: none; display: block; }
   a.gta-manche:hover { box-shadow: inset 0 0 0 1px rgba(236,7,196,.6); }
   .gta-scroll { overflow-x: auto; background: var(--panel); border-radius: 14px; }
@@ -5662,6 +5663,23 @@ function mcPenPilote(D, nom) {
 }
 function mcPenCellule(t) { return t ? `<span style="color:#ff5a5a;font-weight:700">−${t}</span>` : '0'; }
 
+// Écart avec le vainqueur : colonne « Écart » du Sheet si elle existe (temps), sinon en tours de retard
+function mcEcart(r, rows) {
+  const e = String(r['Écart'] || r['Ecart'] || '').trim();
+  if (e) return e;
+  if (String(r.Position) === '1') return '';
+  const t1 = Math.max(...rows.map(x => parseInt(x.Tours, 10) || 0)), t = parseInt(r.Tours, 10) || 0;
+  const d = t1 - t, EN = window.MC_LANG === 'en';
+  if (d <= 0) return '';
+  return '+' + d + ' ' + (EN ? (d > 1 ? 'laps' : 'lap') : (d > 1 ? 'tours' : 'tour'));
+}
+// Bandeau d'une manche des résultats : seulement quand elle n'est pas encore officielle
+function mcBandeauMancheProvisoire(c) {
+  if (!/provisoire|courue|commission|provisional/i.test(String((c || {}).Statut || ''))) return '';
+  const EN = window.MC_LANG === 'en';
+  return `<div class="mc-provisoire">⏳ <b>${EN ? 'PROVISIONAL' : 'PROVISOIRE'}</b> · ${EN ? 'results waiting for the stewards\' decisions' : 'résultats en attente des décisions de la commission de course'}</div>`;
+}
+
 let _gtaManche = null;
 function gtaRendreResultats() {
   const el = document.getElementById('gtaRes'); if (!el) return;
@@ -5671,7 +5689,7 @@ function gtaRendreResultats() {
   const c = GTA.calendrier.find(x => x.Manche === _gtaManche) || {};
   const rows = GTA.resultats.filter(r => r.Manche === _gtaManche).sort((a, b) => gtaNum(a.Position) - gtaNum(b.Position));
   el.innerHTML = `<div class="gta-puces">${mc.map(m => `<button class="${m === _gtaManche ? 'active' : ''}" onclick="_gtaManche='${m}';gtaRendreResultats()">${mcEsc(mcNomManche(m, GTA.calendrier))}</button>`).join('')}</div>
-    <p class="gta-sous-titre">${mcEsc(c.Circuit || '')} · ${gtaDateTxt(c.Date)} · ${gtaLienManche(_gtaManche, 'Page de la manche →')}</p>` + gtaTableResultats(rows);
+    <p class="gta-sous-titre">${mcEsc(c.Circuit || '')} · ${gtaDateTxt(c.Date)} · ${gtaLienManche(_gtaManche, 'Page de la manche →')}</p>` + mcBandeauMancheProvisoire(c) + gtaTableResultats(rows);
 }
 function gtaTableResultats(rows) {
   return gtaTable([
@@ -5679,6 +5697,7 @@ function gtaTableResultats(rows) {
     { t: 'Pilote', f: r => `<span class="gta-numero">${mcEsc(r['Numéro'])}</span> ${gtaLienPilote(r.Pilote)} ${gtaMarque(r.Voiture || gtaPilote(r.Pilote).Voiture)}` },
     { t: 'Équipe', f: r => mcEsc(r['Équipe']) },
     { t: 'Tours', num: 1, f: r => mcEsc(r.Tours) },
+    { t: window.MC_LANG === 'en' ? 'Gap' : 'Écart', num: 1, f: r => { const e = mcEcart(r, rows); return e ? `<span class="mc-ecart">${mcEsc(e)}</span>` : ''; } },
     { t: 'En tête', num: 1, f: r => mcEsc(r['Tours en tête']) },
     { t: 'Meilleur tour', num: 1, f: r => mcEsc(r['Meilleur tour (s)']) },
     { t: 'Inc.', num: 1, f: r => mcEsc(r['Incidents (x)']) },
@@ -6220,13 +6239,14 @@ function wcnlRendreResultats() {
   const c = WCNL.calendrier.find(x => x.Manche === _wcnlManche) || {};
   const rows = WCNL.resultats.filter(r => r.Manche === _wcnlManche).sort((a, b) => wcnlNum(a.Position) - wcnlNum(b.Position));
   el.innerHTML = `<div class="gta-puces">${mc.map(m => `<button class="${m === _wcnlManche ? 'active' : ''}" onclick="_wcnlManche='${m}';wcnlRendreResultats()">${mcEsc(mcNomManche(m, WCNL.calendrier))}</button>`).join('')}</div>
-    <p class="gta-sous-titre">${mcEsc(c.Circuit || '')} · ${wcnlDateTxt(c.Date)} · ${wcnlLienManche(_wcnlManche, 'Page de la manche →')}</p>` + wcnlTableResultats(rows);
+    <p class="gta-sous-titre">${mcEsc(c.Circuit || '')} · ${wcnlDateTxt(c.Date)} · ${wcnlLienManche(_wcnlManche, 'Page de la manche →')}</p>` + mcBandeauMancheProvisoire(c) + wcnlTableResultats(rows);
 }
 function wcnlTableResultats(rows) {
   return wcnlTable([
     { t: 'Pos', num: 1, f: r => `<b>${mcEsc(r.Position)}</b>` },
     { t: 'Pilote', f: r => `<span class="gta-numero">${mcEsc(r['Numéro'])}</span> ${wcnlLienPilote(r.Pilote)} ${wcnlMarque(r.Voiture || wcnlPilote(r.Pilote).Voiture)}` },
     { t: 'Tours', num: 1, f: r => mcEsc(r.Tours) },
+    { t: window.MC_LANG === 'en' ? 'Gap' : 'Écart', num: 1, f: r => { const e = mcEcart(r, rows); return e ? `<span class="mc-ecart">${mcEsc(e)}</span>` : ''; } },
     { t: 'En tête', num: 1, f: r => mcEsc(r['Tours en tête']) },
     { t: 'Meilleur tour', num: 1, f: r => mcEsc(r['Meilleur tour (s)']) },
     { t: 'Inc.', num: 1, f: r => mcEsc(r['Incidents (x)']) },
