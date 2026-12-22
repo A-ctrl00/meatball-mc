@@ -5634,7 +5634,7 @@ function gtaRendreClassement() {
   const prov = mcBandeauProvisoire(GTA.calendrier, mc);
   el.innerHTML = cl.length ? prov + gtaTable([
     { t: '#', num: 1, f: r => `<b>${mcEsc(r.Rang)}</b>` },
-    { t: 'Pilote', v: r => r.Pilote, f: r => `<span class="gta-numero">${mcEsc(r['Numéro'])}</span> ${gtaLienPilote(r.Pilote)} ${gtaMarque(r.Voiture || gtaPilote(r.Pilote).Voiture)}` },
+    { t: 'Pilote', v: r => r.Pilote, f: r => `<span class="gta-numero">${mcEsc(r['Numéro'])}</span> ${gtaLienPilote(r.Pilote)}` },
     { t: 'Équipe', f: r => mcEsc(r['Équipe']) },
     { t: 'Pts', num: 1, f: r => `<b class="gta-pts">${mcEsc(r.Total)}</b>` },
     { t: window.MC_LANG === 'en' ? 'Pen.' : 'Pén.', num: 1, v: r => mcPenPilote(GTA, r.Pilote), f: r => mcPenCellule(mcPenPilote(GTA, r.Pilote)) },
@@ -6211,7 +6211,7 @@ function wcnlRendreClassement() {
   const prov = mcBandeauProvisoire(WCNL.calendrier, mc);
   el.innerHTML = cl.length ? prov + wcnlTable([
     { t: '#', num: 1, f: r => `<b>${mcEsc(r.Rang)}</b>` },
-    { t: 'Pilote', v: r => r.Pilote, f: r => `<span class="gta-numero">${mcEsc(r['Numéro'])}</span> ${wcnlLienPilote(r.Pilote)} ${wcnlMarque(r.Voiture || wcnlPilote(r.Pilote).Voiture)}` },
+    { t: 'Pilote', v: r => r.Pilote, f: r => `<span class="gta-numero">${mcEsc(r['Numéro'])}</span> ${wcnlLienPilote(r.Pilote)}` },
     { t: 'Pts', num: 1, f: r => `<b class="gta-pts">${mcEsc(r.Total)}</b>` },
     { t: window.MC_LANG === 'en' ? 'Pen.' : 'Pén.', num: 1, v: r => mcPenPilote(WCNL, r.Pilote), f: r => mcPenCellule(mcPenPilote(WCNL, r.Pilote)) },
     { t: window.MC_LANG === 'en' ? 'W' : 'V', num: 1, f: r => mcEsc(r.Victoires) },
