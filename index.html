@@ -7409,6 +7409,7 @@ function mcRenderRace(cible) {
   const d = new Date(course[0] + 'T00:00:00');
   const j = Math.round((d - auj) / 86400000);
   const div = MC_DIVISIONS.find(x => x.code === course[1]) || { nom: course[1] };
+  if (!cible) mcChargerInscritsLigues([course]);
   // titulaires seulement : en IFRN, un pilote dont la division principale est ailleurs est pigiste
   const pilotes = mcEngagesCourse(course);
   // Fond : rendu de profil (vitrine « Nos voitures ») d'un pilote engagé, tiré au hasard ;
@@ -7551,12 +7552,23 @@ function mcTelechargerBlob(blob, nom) {
 }
 
 /** Prochaines courses de toutes les ligues (IFRN : titulaires de la division). */
+// GTA / WCNL : les pilotes engagés viennent des inscrits de la ligue ; on charge ses données une fois, puis on réaffiche
+let _mcInscritsDemandes = {};
+function mcChargerInscritsLigues(courses) {
+  const charge = { GTA: typeof gtaCharger === 'function' ? gtaCharger : null, WCNL: typeof wcnlCharger === 'function' ? wcnlCharger : null };
+  [...new Set(courses.map(c => c[1]))].forEach(code => {
+    if (!charge[code] || _mcInscritsDemandes[code]) return;
+    _mcInscritsDemandes[code] = true;
+    charge[code]().then(() => { try { mcRenderCal(); mcRenderRace(); } catch (e) {} }).catch(() => {});
+  });
+}
 function mcRenderCal() {
   const el = document.getElementById('mcCal');
   if (!el) return;
   const auj = new Date(); auj.setHours(0, 0, 0, 0);
   const avenir = MC_CALENDRIER.filter(c => mcCourseAVenir(c, auj)).slice(0, 10);
   if (!avenir.length) { el.innerHTML = '<p class="mc-note">Aucune course programmée pour le moment.</p>'; return; }
+  mcChargerInscritsLigues(avenir);
   el.innerHTML = `<div class="mc-cal-liste">${avenir.map(c => {
     const d = new Date(c[0] + 'T00:00:00');
     const div = MC_DIVISIONS.find(x => x.code === c[1]) || { nom: c[1] };
