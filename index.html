@@ -5684,7 +5684,7 @@ function mcEquipeBasculer(btn, ligue) {
     rows.forEach(r => { if (!pil[r.Pilote]) pil[r.Pilote] = { nom: r.Pilote, m: [], pts: 0 }; });
     if (rows[0]) { const p = pil[rows[0].Pilote]; p.m.push(m); p.pts += num(rows[0].Total); }
   });
-  const liste = Object.values(pil).sort((a, b) => b.pts - a.pts || b.m.length - a.m.length || a.nom.localeCompare(b.nom));
+  const liste = Object.values(pil).filter(p => p.m.length).sort((a, b) => b.pts - a.pts || b.m.length - a.m.length || a.nom.localeCompare(b.nom));
   const html = liste.length ? liste.map(p => `<li class="${p.m.length ? '' : 'nul'}"><span>${lien(p.nom)}</span><em>${p.m.length
     ? p.m.map(m => 'M' + m).join(', ') + ` · <b>${String(p.pts).replace('.', EN ? '.' : ',')} pts</b>`
     : '0 pt'}</em></li>`).join('')
