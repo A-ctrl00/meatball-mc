@@ -1870,6 +1870,7 @@
   .mc-res-f img { height: 24px; }
   .mc-res.q1 { --gh: 120px; --nm: 22px; --sf: 30px; }
   .mc-res.q2 { --gh: 84px; --nm: 18px; --sf: 24px; }
+  .mc-res.q2 .mc-res-sc { --f: min(var(--gh), calc(100cqw / 5.5)); } /* taille basée sur la largeur seule : identique sur les deux cartes */
   .mc-res.q2 .mc-res-sc img { width: calc(var(--f) * 4.3); align-self: flex-end; margin-top: 0; margin-bottom: calc(var(--f) * -0.5); } /* 2 pilotes : voitures un peu plus grandes */
   /* Initiales + numéro dans le texte (à partir de 3 pilotes, la voiture prend toute la place) */
   .mc-res-id { display: none; font: 900 var(--id, 26px)/.95 'Outfit', sans-serif; letter-spacing: -0.03em; }
@@ -7086,7 +7087,7 @@ function mcCadreResultats(date, code, partie) {
             <div><span>Départ</span><b>${nq ? (q ? mcEsc(q.toUpperCase()) : '–') : 'P' + qn}</b></div>
             <div class="fin"><span>Arrivée</span><b>${isNaN(pos) ? '–' : 'P' + pos}</b></div>
           </div>
-          ${gain ? `<div class="mc-res-d ${gain > 0 ? 'plus' : 'moins'}">${gain > 0 ? '▲ ' + gain + (gain > 1 ? ' places gagnées' : ' place gagnée') : '▼ ' + (-gain) + (gain < -1 ? ' places perdues' : ' place perdue')}</div>` : ''}
+          ${gain ? `<div class="mc-res-d ${gain > 0 ? 'plus' : 'moins'}">${gain > 0 ? '▲ ' + gain + (gain > 1 ? ' places gagnées' : ' place gagnée') : '▼ ' + (-gain) + (gain < -1 ? ' places perdues' : ' place perdue')}</div>` : '<div class="mc-res-d" style="visibility:hidden" aria-hidden="true">&nbsp;</div>'}
         </div>
       </div>
     </div>`;
