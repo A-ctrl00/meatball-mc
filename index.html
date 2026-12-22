@@ -2368,6 +2368,17 @@
   .gta-marque-logo { display: inline-block; height: 1.25em; width: auto; vertical-align: -.3em; margin-left: .25em; }
   .gta-voit .marque .gta-marque-logo { height: 42px; margin: 0; }
   .gta-voit.grand .marque .gta-marque-logo { height: 58px; }
+  .mc-eq-btn { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: .4em; }
+  .mc-eq-btn:hover b, .mc-eq-btn:focus-visible b { text-decoration: underline; text-decoration-color: var(--gl, #ff2d95); text-underline-offset: 3px; }
+  .mc-eq-fl { font-size: .75em; opacity: .7; transition: transform .2s; }
+  .mc-eq-btn.ouvert .mc-eq-fl { transform: rotate(180deg); }
+  .gta-table tr.mc-eq-det td { padding: 6px 14px 12px 3.2em; background: rgba(0,0,0,.25); text-align: left; }
+  .mc-eq-k { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; opacity: .6; margin-bottom: 4px; }
+  .mc-eq-det ul { list-style: none; margin: 0; padding: 0; }
+  .mc-eq-det li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 14px; padding: 4px 0; border-bottom: 1px dashed rgba(255,255,255,.08); }
+  .mc-eq-det li:last-child { border-bottom: 0; }
+  .mc-eq-det li em { font-style: normal; opacity: .85; }
+  .mc-eq-det li.nul { opacity: .55; }
   .gta-table .gta-marque-logo { height: 13px; vertical-align: -1px; margin-left: .35em; opacity: .9; }
   .gta-voit .marque { position: relative; margin-bottom: 10%; font: 800 13px 'Outfit', sans-serif; letter-spacing: .2em; text-transform: uppercase; color: #F0B000; }
   .gta-voit.grand { width: min(300px, 100%); flex: 0 0 auto; }
@@ -5571,6 +5582,7 @@ function mcTrierTable(ev, th) {
   table.querySelectorAll('th').forEach(x => { delete x.dataset.sens; });
   th.dataset.sens = sens;
   const lire = tr => { const t = ((tr.children[i] && tr.children[i].dataset.v) || '').replace(/^[–—-]$/, ''); return { t, n: /^-?\d/.test(t) ? parseFloat(t.replace(',', '.')) : null }; };
+  tb.querySelectorAll('tr.mc-eq-det').forEach(x => x.remove()); table.querySelectorAll('.mc-eq-btn.ouvert').forEach(b => b.classList.remove('ouvert'));
   const rows = [...tb.rows].map(r => ({ r, ...lire(r) }));
   const numerique = rows.some(x => x.n !== null);
   const vide = x => numerique ? x.n === null : !x.t;
@@ -5649,7 +5661,7 @@ function gtaRendreClassement() {
     .sort((a, b) => gtaNum(a.Rang) - gtaNum(b.Rang)).map((r, i) => Object.assign({}, r, { Rang: String(i + 1) }));
   if (eq) eq.innerHTML = ce.length ? prov + gtaTable([
     { t: '#', num: 1, f: r => `<b>${mcEsc(r.Rang)}</b>` },
-    { t: 'Équipe', v: r => r['Équipe'], f: r => `<b>${mcEsc(r['Équipe'])}</b>` },
+    { t: 'Équipe', v: r => r['Équipe'], f: r => `<button type="button" class="mc-eq-btn" data-eq="${mcEsc(r['Équipe'])}" onclick="mcEquipeBasculer(this, 'gta')"><b>${mcEsc(r['Équipe'])}</b><span class="mc-eq-fl">▾</span></button>` },
     { t: 'Pts', num: 1, f: r => `<b class="gta-pts">${mcEsc(r.Total)}</b>` },
     { t: window.MC_LANG === 'en' ? 'W' : 'V', num: 1, f: r => mcEsc(r.Victoires) },
     { t: 'Top 5', num: 1, f: r => mcEsc(r['Top 5']) },
@@ -5657,6 +5669,31 @@ function gtaRendreClassement() {
   ], ce, 'triable') : gtaVide(GTA_ATTENTE);
 }
 
+// Classement par équipe : un clic sur une équipe affiche en dessous les pilotes qui ont marqué pour elle
+function mcEquipeBasculer(btn, ligue) {
+  const tr = btn.closest('tr'), suiv = tr.nextElementSibling;
+  if (suiv && suiv.classList.contains('mc-eq-det')) { suiv.remove(); btn.classList.remove('ouvert'); return; }
+  const D = ligue === 'wcnl' ? WCNL : GTA, lien = ligue === 'wcnl' ? wcnlLienPilote : gtaLienPilote, EN = window.MC_LANG === 'en';
+  const eq = btn.dataset.eq, num = v => parseFloat(String(v || '').replace(',', '.')) || 0;
+  const pil = {};
+  (D.classement || []).filter(r => r['Équipe'] === eq).forEach(r => { pil[r.Pilote] = { nom: r.Pilote, m: [], pts: 0 }; });
+  const eqRow = (D.equipes || []).find(r => r['Équipe'] === eq) || {};
+  const manches = [...new Set((D.resultats || []).map(r => r.Manche).filter(Boolean))].filter(m => num(m) >= 1 || ('M' + m) in eqRow).sort((a, b) => a - b);
+  manches.forEach(m => {
+    const rows = D.resultats.filter(r => r.Manche === m && r['Équipe'] === eq).sort((a, b) => num(a.Position) - num(b.Position));
+    rows.forEach(r => { if (!pil[r.Pilote]) pil[r.Pilote] = { nom: r.Pilote, m: [], pts: 0 }; });
+    if (rows[0]) { const p = pil[rows[0].Pilote]; p.m.push(m); p.pts += num(rows[0].Total); }
+  });
+  const liste = Object.values(pil).sort((a, b) => b.pts - a.pts || b.m.length - a.m.length || a.nom.localeCompare(b.nom));
+  const html = liste.length ? liste.map(p => `<li class="${p.m.length ? '' : 'nul'}"><span>${lien(p.nom)}</span><em>${p.m.length
+    ? p.m.map(m => 'M' + m).join(', ') + ` · <b>${String(p.pts).replace('.', EN ? '.' : ',')} pts</b>`
+    : '0 pt'}</em></li>`).join('')
+    : `<li class="nul">${EN ? 'No driver found' : 'Aucun pilote trouvé'}</li>`;
+  const det = document.createElement('tr');
+  det.className = 'mc-eq-det';
+  det.innerHTML = `<td colspan="${tr.children.length}"><div class="mc-eq-k">${EN ? 'Drivers who scored for the team' : 'Pilotes contributeurs'}</div><ul>${html}</ul></td>`;
+  tr.after(det); btn.classList.add('ouvert');
+}
 // Points de pénalité retirés à un pilote sur l'ensemble des manches publiées
 function mcPenPilote(D, nom) {
   let t = 0;
@@ -6224,7 +6261,7 @@ function wcnlRendreClassement() {
     .sort((a, b) => wcnlNum(a.Rang) - wcnlNum(b.Rang)).map((r, i) => Object.assign({}, r, { Rang: String(i + 1) }));
   if (eq) eq.innerHTML = ce.length ? prov + wcnlTable([
     { t: '#', num: 1, f: r => `<b>${mcEsc(r.Rang)}</b>` },
-    { t: 'Équipe', v: r => r['Équipe'], f: r => `<b>${mcEsc(r['Équipe'])}</b>` },
+    { t: 'Équipe', v: r => r['Équipe'], f: r => `<button type="button" class="mc-eq-btn" data-eq="${mcEsc(r['Équipe'])}" onclick="mcEquipeBasculer(this, 'wcnl')"><b>${mcEsc(r['Équipe'])}</b><span class="mc-eq-fl">▾</span></button>` },
     { t: 'Pts', num: 1, f: r => `<b class="gta-pts">${mcEsc(r.Total)}</b>` },
     { t: window.MC_LANG === 'en' ? 'W' : 'V', num: 1, f: r => mcEsc(r.Victoires) },
     { t: 'Top 5', num: 1, f: r => mcEsc(r['Top 5']) },
