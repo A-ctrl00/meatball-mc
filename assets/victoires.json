@@ -18,5 +18,15 @@
   "date": "21/12/2026",
   "circuit": "iowa",
   "horsSheet": true
+ },
+ {
+  "id": "1584724405055914067",
+  "img": "assets/victoires/alexis-joube-00-daytona-914067.jpg",
+  "pilote": "Alexis Joube",
+  "num": "00",
+  "ligue": "Gen6 Thunder Association",
+  "date": "22/12/2026",
+  "circuit": "Daytona",
+  "horsSheet": false
  }
 ]
