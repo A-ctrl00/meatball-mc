@@ -4372,7 +4372,7 @@ function mcEnrichirRanking() {
     const lignes = d.courses.map(c => `
       <tr>
         <td>${mcEsc(c.dateTxt)}</td>
-        <td>${mcEsc(mcNomLigue(c.division))}</td>
+        <td>${mcEsc(c.division === 'GTA' ? 'GTA' : mcNomLigue(c.division))}</td>
         <td class="pr-circ">${mcEsc(c.circuit || '–')}</td>
         <td class="pr-num">${isNaN(c.pos) ? '–' : 'P' + c.pos}</td>
         <td class="pr-num ${c.fiab ? 'plus' : 'zero'}">${c.fiab ? '+50' : '0'}</td>
