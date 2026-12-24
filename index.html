@@ -2333,6 +2333,45 @@
   .gta-pts { color: #F0B000; }
   .mc-provisoire { margin: 0 0 12px; padding: 10px 14px; border-radius: 8px; background: rgba(245,166,35,.12); border: 1px solid rgba(245,166,35,.55); color: #f5c46a; font-size: 14px; }
   .mc-provisoire b { color: #F5A623; letter-spacing: .06em; }
+  /* Déroulé de la course : positions tour par tour, jaunes, incidents */
+  .mc-der { margin: 22px 0 6px; background: var(--panel); border-radius: 14px; padding: 14px 14px 10px; }
+  .mc-der-tete { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 14px; margin-bottom: 8px; }
+  .mc-der-tete h3 { margin: 0; font-family: 'Saira Condensed', 'Barlow Condensed', sans-serif; font-size: 20px; letter-spacing: .03em; text-transform: uppercase; }
+  .mc-der-tete .aide { color: var(--text-dim); font-size: 12.5px; }
+  .mc-der-corps { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 14px; align-items: start; }
+  .mc-der-graph { position: relative; }
+  .mc-der svg { width: 100%; height: auto; display: block; touch-action: pan-y; }
+  .mc-der svg .grille { stroke: rgba(255,255,255,.07); }
+  .mc-der svg .lbl { fill: var(--text-dim); font-size: 11px; font-family: 'Inter', sans-serif; }
+  .mc-der svg .jaune { fill: rgba(250,204,21,.16); }
+  .mc-der svg .jaune-lbl { fill: rgba(250,204,21,.75); font-size: 10px; font-family: 'Inter', sans-serif; }
+  .mc-der svg .curseur { stroke: rgba(255,255,255,.35); stroke-dasharray: 3 3; }
+  .mc-der svg .inc { stroke: #0b070d; stroke-width: 1.5; }
+  .mc-der svg .inc-lbl { font-size: 10px; font-weight: 700; font-family: 'Inter', sans-serif; paint-order: stroke; stroke: #0b070d; stroke-width: 3px; }
+  .mc-der-bulle { position: absolute; pointer-events: none; background: rgba(10,8,14,.94); border: 1px solid rgba(255,255,255,.14); border-radius: 8px; padding: 7px 9px; font-size: 12px; line-height: 1.45; min-width: 150px; z-index: 3; display: none; }
+  .mc-der-bulle b { font-family: 'Saira Condensed', sans-serif; font-size: 14px; letter-spacing: .03em; }
+  .mc-der-bulle .pt { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+  .mc-der-bulle .ev { color: #ffb4b4; display: block; padding-left: 14px; font-size: 11.5px; }
+  .mc-der-bulle .j { color: #facc15; font-weight: 700; }
+  .mc-der-pilotes { max-height: 360px; overflow: auto; display: flex; flex-direction: column; gap: 3px; padding-right: 4px; }
+  .mc-der-pilotes button { all: unset; cursor: pointer; display: flex; align-items: center; gap: 7px; padding: 4px 8px; border-radius: 7px; font-size: 13px; color: var(--text-dim); border: 1px solid transparent; }
+  .mc-der-pilotes button:hover { background: rgba(255,255,255,.05); color: var(--text); }
+  .mc-der-pilotes button.on { color: var(--text); border-color: rgba(255,255,255,.14); background: rgba(255,255,255,.04); }
+  .mc-der-pilotes button .pt { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,.18); flex: none; }
+  .mc-der-pilotes button .pos { width: 22px; text-align: right; font-variant-numeric: tabular-nums; opacity: .7; flex: none; }
+  .mc-der-pilotes .actions { display: flex; gap: 6px; margin-bottom: 4px; }
+  .mc-der-pilotes .actions button { font-size: 12px; padding: 3px 8px; border: 1px solid rgba(255,255,255,.14); }
+  .mc-der-legende { color: var(--text-dim); font-size: 12px; margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+  .mc-der-legende i { display: inline-block; width: 14px; height: 9px; border-radius: 2px; background: rgba(250,204,21,.35); margin-right: 5px; vertical-align: middle; }
+  .mc-der-zone .gta-table tbody tr { cursor: pointer; }
+  .mc-der-zone .gta-table tbody tr.mc-der-sel td:first-child { box-shadow: inset 3px 0 0 var(--der-c, #F01070); }
+  .gta-btn-der { all: unset; cursor: pointer; font-size: 12px; padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(255,255,255,.18); color: var(--text-dim); white-space: nowrap; }
+  .gta-btn-der:hover { color: var(--text); border-color: rgba(255,255,255,.4); }
+  @media (max-width: 760px) {
+    .mc-der-corps { grid-template-columns: 1fr; }
+    .mc-der-pilotes { max-height: none; display: grid; grid-template-columns: 1fr 1fr; }
+    .mc-der-pilotes .actions { grid-column: 1 / -1; }
+  }
   .gta-pen { color: #ff6b6b; font-weight: 700; }
   .gta-lien { color: #fff; text-decoration: none; border-bottom: 1px dotted rgba(240,16,112,.6); }
   .gta-lien:hover { color: #F01070; }
@@ -5727,6 +5766,127 @@ function mcBandeauMancheProvisoire(c) {
   return `<div class="mc-provisoire">⏳ <b>${EN ? 'PROVISIONAL' : 'PROVISOIRE'}</b> · ${EN ? 'results waiting for the stewards\' decisions' : 'résultats en attente des décisions de la commission de course'}</div>`;
 }
 
+// ---------- Déroulé de la course (GTA et WCNL) : positions tour par tour, tours sous jaune, incidents ----------
+// Données de l'onglet Site, bloc RESULTATS : « Positions par tour » (« 3,2,2… »), « Incidents par tour »
+// (« 12:+2;40:+4 » envoyé par Optima Control, ou « 11:contact voiture+perte de contrôle » repris d'iRacing),
+// « Tours sous jaune » (« 2-5;10-13 »). Bloc absent si la manche n'a pas de positions.
+const MC_DER_COUL = ['#F01070', '#1EA8FF', '#F0B000', '#22C55E', '#A855F7', '#FB6204', '#14B8A6', '#EF4444', '#E879F9', '#94A3B8', '#84CC16', '#38BDF8'];
+const MC_DER = {};   // état de chaque bloc : { lignes, sel: [noms], tours, jaunes, n }
+const MC_DER_EN = { 'contact voiture': 'car contact', 'contact mur': 'wall contact', 'perte de contrôle': 'lost control', 'sortie de piste': 'off track' };
+function mcDerDonnees(rows) {
+  const lignes = rows.map(r => {
+    const pos = String(r['Positions par tour'] || '').split(',').map(v => parseInt(v, 10) || null);
+    const inc = {};
+    String(r['Incidents par tour'] || '').split(';').forEach(x => {
+      const m = x.match(/^\s*(\d+)\s*:\s*(.+)$/); if (!m) return;
+      const t = +m[1], v = m[2].trim(), n = v.match(/^\+?(\d+)\s*x?$/i);
+      const o = inc[t] = inc[t] || { x: 0, ev: [] };
+      if (n) o.x += +n[1]; else o.ev.push(...v.split('+').map(e => e.trim()).filter(Boolean));
+    });
+    return { nom: r.Pilote, num: r['Numéro'], arr: gtaNum(r.Position), pos, inc };
+  }).filter(l => l.pos.some(Boolean));
+  const jaunes = [];
+  String((rows.find(r => r['Tours sous jaune']) || {})['Tours sous jaune'] || '').split(';').forEach(x => {
+    const m = x.match(/^\s*(\d+)\s*(?:-\s*(\d+))?\s*$/); if (m) jaunes.push([+m[1], +(m[2] || m[1])]);
+  });
+  return { lignes, jaunes, tours: Math.max(0, ...lignes.map(l => l.pos.length)), n: Math.max(rows.length, ...lignes.map(l => Math.max(0, ...l.pos.filter(Boolean)))) };
+}
+// HTML du bloc ; sel : pilote à sélectionner (fiche pilote), sinon le podium
+function mcDerouleHTML(cle, rows, sel) {
+  const d = mcDerDonnees(rows);
+  if (!d.lignes.length || d.tours < 2) return '';
+  const id = 'mcDer-' + cle.replace(/[^a-z0-9-]/gi, '-');
+  const ancien = MC_DER[id];
+  d.sel = sel ? [sel] : (ancien && ancien.sel.length ? ancien.sel.filter(n => d.lignes.some(l => l.nom === n))
+    : d.lignes.filter(l => l.arr >= 1 && l.arr <= 3).sort((a, b) => a.arr - b.arr).map(l => l.nom));
+  MC_DER[id] = d;
+  const EN = window.MC_LANG === 'en';
+  setTimeout(() => mcDerDessiner(id), 0);
+  return `<div class="mc-der" id="${id}" data-i18n-skip>
+    <div class="mc-der-tete"><h3>${EN ? 'Race progress' : 'Déroulé de la course'}</h3>
+      <span class="aide">${EN ? 'Pick one or more drivers, or click a row of the results' : 'Choisis un ou plusieurs pilotes, ou clique sur une ligne des résultats'}</span></div>
+    <div class="mc-der-corps"><div class="mc-der-graph"><svg></svg><div class="mc-der-bulle"></div>
+      <div class="mc-der-legende">${d.jaunes.length ? `<span><i></i>${EN ? 'Caution laps' : 'Tours sous drapeau jaune'}</span>` : ''}<span>● ${EN ? 'incident (x taken on that lap)' : 'incident (x pris pendant le tour)'}</span></div></div>
+      <div class="mc-der-pilotes"></div></div></div>`;
+}
+function mcDerBasculer(id, nom) {
+  const d = MC_DER[id]; if (!d) return;
+  const i = d.sel.indexOf(nom);
+  if (i >= 0) d.sel.splice(i, 1); else d.sel.push(nom);
+  mcDerDessiner(id);
+}
+function mcDerTous(id, tous) { const d = MC_DER[id]; if (!d) return; d.sel = tous ? d.lignes.map(l => l.nom) : []; mcDerDessiner(id); }
+function mcDerCouleur(d, nom) { return MC_DER_COUL[d.sel.indexOf(nom) % MC_DER_COUL.length]; }
+function mcDerDessiner(id) {
+  const box = document.getElementById(id), d = MC_DER[id]; if (!box || !d) return;
+  const EN = window.MC_LANG === 'en';
+  const W = 760, H = Math.max(300, Math.min(520, 120 + d.n * 9)), PL = 34, PR = 12, PT = 16, PB = 26;
+  const x = t => PL + (t - 1) * (W - PL - PR) / Math.max(1, d.tours - 1);
+  const y = p => PT + (p - 1) * (H - PT - PB) / Math.max(1, d.n - 1);
+  let g = '';
+  d.jaunes.forEach(([a, b]) => { const x0 = x(Math.max(1, a - 0.5)), x1 = x(Math.min(d.tours, b + 0.5));
+    g += `<rect class="jaune" x="${x0.toFixed(1)}" y="${PT - 6}" width="${Math.max(2, x1 - x0).toFixed(1)}" height="${H - PT - PB + 12}"/>`; });
+  const pasP = d.n > 24 ? 5 : d.n > 12 ? 2 : 1;
+  for (let p = 1; p <= d.n; p += (p === 1 && pasP > 1 ? pasP - 1 : pasP)) g += `<line class="grille" x1="${PL}" x2="${W - PR}" y1="${y(p)}" y2="${y(p)}"/><text class="lbl" x="${PL - 6}" y="${y(p) + 4}" text-anchor="end">P${p}</text>`;
+  const pasT = d.tours > 150 ? 25 : d.tours > 60 ? 10 : 5;
+  for (let t = pasT; t <= d.tours; t += pasT) g += `<text class="lbl" x="${x(t)}" y="${H - 8}" text-anchor="middle">${t}</text>`;
+  g += `<text class="lbl" x="${PL}" y="${H - 8}" text-anchor="middle">1</text>`;
+  const choisis = d.sel.map(n => d.lignes.find(l => l.nom === n)).filter(Boolean);
+  choisis.slice().reverse().forEach(l => {
+    const c = mcDerCouleur(d, l.nom);
+    let path = '', leve = true;
+    l.pos.forEach((p, i) => { if (!p) { leve = true; return; } path += `${leve ? 'M' : 'L'}${x(i + 1).toFixed(1)},${y(p).toFixed(1)}`; leve = false; });
+    g += `<path d="${path}" fill="none" stroke="${c}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`;
+    Object.entries(l.inc).forEach(([t, o]) => { const p = l.pos[t - 1] || l.pos[t - 2]; if (!p) return;
+      g += `<circle class="inc" cx="${x(+t)}" cy="${y(p)}" r="${o.x >= 4 ? 5.5 : 4.5}" fill="${c}"/>`;
+      if (o.x) g += `<text class="inc-lbl" x="${x(+t)}" y="${y(p) - 8}" text-anchor="middle" fill="${c}">+${o.x}x</text>`; });
+  });
+  g += `<line class="curseur" x1="0" x2="0" y1="${PT - 6}" y2="${H - PB + 6}" style="display:none"/>`;
+  const svg = box.querySelector('svg');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', EN ? 'Positions lap by lap' : 'Positions tour par tour');
+  svg.innerHTML = g;
+  const liste = box.querySelector('.mc-der-pilotes');
+  liste.innerHTML = `<div class="actions"><button onclick="mcDerTous('${id}',false)">${EN ? 'Clear' : 'Effacer'}</button><button onclick="mcDerTous('${id}',true)">${EN ? 'All' : 'Tous'}</button></div>` +
+    d.lignes.slice().sort((a, b) => (a.arr || 99) - (b.arr || 99)).map(l => { const on = d.sel.includes(l.nom);
+      return `<button class="${on ? 'on' : ''}" onclick='mcDerBasculer("${id}", ${mcEsc(JSON.stringify(l.nom))})'><span class="pos">${l.arr || ''}</span><span class="pt" style="${on ? 'background:' + mcDerCouleur(d, l.nom) : ''}"></span>${mcEsc(l.nom)}</button>`; }).join('');
+  // lignes du tableau des résultats (même zone) : surlignage des pilotes choisis
+  const zone = box.closest('.mc-der-zone');
+  if (zone) zone.querySelectorAll('.gta-table tbody tr').forEach(tr => { const n = mcDerNomLigne(tr); const on = n && d.sel.includes(n);
+    tr.classList.toggle('mc-der-sel', !!on); if (on) tr.style.setProperty('--der-c', mcDerCouleur(d, n)); });
+  // survol : position de chaque pilote choisi au tour pointé
+  const bulle = box.querySelector('.mc-der-bulle'), cur = svg.querySelector('.curseur');
+  svg.onmouseleave = () => { bulle.style.display = 'none'; cur.style.display = 'none'; };
+  svg.onmousemove = svg.ontouchstart = ev => {
+    const pt = (ev.touches ? ev.touches[0] : ev), r = svg.getBoundingClientRect();
+    const vx = (pt.clientX - r.left) * W / r.width;
+    const t = Math.min(d.tours, Math.max(1, Math.round(1 + (vx - PL) * (d.tours - 1) / (W - PL - PR))));
+    cur.setAttribute('x1', x(t)); cur.setAttribute('x2', x(t)); cur.style.display = '';
+    const jaune = d.jaunes.some(([a, b]) => t >= a && t <= b);
+    const lignes = choisis.map(l => ({ l, p: l.pos[t - 1] })).filter(o => o.p).sort((a, b) => a.p - b.p);
+    bulle.innerHTML = `<b>${EN ? 'Lap' : 'Tour'} ${t}</b>${jaune ? ` · <span class="j">${EN ? 'caution' : 'jaune'}</span>` : ''}<br>` +
+      (lignes.length ? lignes.map(({ l, p }) => { const o = l.inc[t];
+        const ev = o ? (o.x ? `+${o.x}x` : '') + (o.ev.length ? (o.x ? ' · ' : '') + o.ev.map(e => EN ? (MC_DER_EN[e] || e) : e).join(', ') : '') : '';
+        return `<span class="pt" style="background:${mcDerCouleur(d, l.nom)}"></span>P${p} ${mcEsc(l.nom)}${ev ? `<span class="ev">${mcEsc(ev)}</span>` : ''}`; }).join('<br>')
+        : `<span style="color:var(--text-dim)">${EN ? 'No driver selected' : 'Aucun pilote choisi'}</span>`);
+    bulle.style.display = 'block';
+    const bx = (x(t) / W) * r.width, larg = bulle.offsetWidth;
+    bulle.style.left = Math.max(0, Math.min(r.width - larg, bx + (bx > r.width / 2 ? -larg - 12 : 12))) + 'px';
+    bulle.style.top = '8px';
+  };
+}
+function mcDerNomLigne(tr) {
+  const a = tr.querySelector('a[onclick*="OuvrirPilote"]');
+  return a ? a.textContent.trim() : null;
+}
+// clic sur une ligne des résultats (hors lien) : ajoute ou retire le pilote du graphique de la même zone
+document.addEventListener('click', e => {
+  const tr = e.target.closest && e.target.closest('.mc-der-zone .gta-table tbody tr');
+  if (!tr || e.target.closest('a,button')) return;
+  const box = tr.closest('.mc-der-zone').querySelector('.mc-der'), n = mcDerNomLigne(tr);
+  if (box && n) mcDerBasculer(box.id, n);
+});
+
 let _gtaManche = null;
 function gtaRendreResultats() {
   const el = document.getElementById('gtaRes'); if (!el) return;
@@ -5736,7 +5896,7 @@ function gtaRendreResultats() {
   const c = GTA.calendrier.find(x => x.Manche === _gtaManche) || {};
   const rows = GTA.resultats.filter(r => r.Manche === _gtaManche).sort((a, b) => gtaNum(a.Position) - gtaNum(b.Position));
   el.innerHTML = `<div class="gta-puces">${mc.map(m => `<button class="${m === _gtaManche ? 'active' : ''}" onclick="_gtaManche='${m}';gtaRendreResultats()">${mcEsc(mcNomManche(m, GTA.calendrier))}</button>`).join('')}</div>
-    <p class="gta-sous-titre">${mcEsc(c.Circuit || '')} · ${gtaDateTxt(c.Date)} · ${gtaLienManche(_gtaManche, 'Page de la manche →')}</p>` + mcBandeauMancheProvisoire(c) + gtaTableResultats(rows);
+    <p class="gta-sous-titre">${mcEsc(c.Circuit || '')} · ${gtaDateTxt(c.Date)} · ${gtaLienManche(_gtaManche, 'Page de la manche →')}</p>` + mcBandeauMancheProvisoire(c) + `<div class="mc-der-zone">${gtaTableResultats(rows)}${mcDerouleHTML('gta-res', rows)}</div>`;
 }
 function gtaTableResultats(rows) {
   return gtaTable([
@@ -5940,10 +6100,11 @@ function gtaOuvrirPilote(nom) {
     <h3 class="gta-h3">Ses manches</h3>` + gtaTable([
       { t: 'Manche', f: r => gtaLienManche(r.Manche, mcNomManche(r.Manche, GTA.calendrier, true)) }, { t: 'Circuit', f: r => mcEsc((GTA.calendrier.find(c => c.Manche === r.Manche) || {}).Circuit || '') },
       { t: 'Pos', num: 1, f: r => `<b>${mcEsc(r.Position)}</b>` }, { t: 'Tours', num: 1, f: r => mcEsc(r.Tours) }, { t: 'En tête', num: 1, f: r => mcEsc(r['Tours en tête']) },
-      { t: 'Inc.', num: 1, f: r => mcEsc(r['Incidents (x)']) }, { t: 'Total', num: 1, f: r => `<b class="gta-pts">${mcEsc(r.Total)}</b>` }], res) : gtaVide('Pas encore de course disputée.')}
+      { t: 'Inc.', num: 1, f: r => mcEsc(r['Incidents (x)']) }, { t: 'Total', num: 1, f: r => `<b class="gta-pts">${mcEsc(r.Total)}</b>` },
+      { t: '', f: r => r['Positions par tour'] ? `<button class="gta-btn-der" onclick='gtaOuvrirManche(${mcEsc(JSON.stringify(r.Manche))}, ${mcEsc(JSON.stringify(nom))})'>${window.MC_LANG === 'en' ? 'Race progress' : 'Déroulé'} →</button>` : '' }], res) : gtaVide('Pas encore de course disputée.')}
     ${dec.length ? `<h3 class="gta-h3">Décisions de la commission</h3>` + gtaDecisionsHTML(dec) : ''}`);
 }
-function gtaOuvrirManche(n) {
+function gtaOuvrirManche(n, pilote) {
   const c = GTA.calendrier.find(x => x.Manche === String(n)) || {};
   const res = GTA.resultats.filter(r => r.Manche === String(n)).sort((a, b) => gtaNum(a.Position) - gtaNum(b.Position));
   const dec = GTA.decisions.filter(d => d.Manche === String(n));
@@ -5957,7 +6118,7 @@ function gtaOuvrirManche(n) {
   gtaFenetre(`<span class="gta-kicker" data-i18n-skip>${mcEsc(mcNomManche(n, GTA.calendrier))} · ${mcEsc(gtaStatut(c.Statut))}</span><h2 class="gta-titre-deg">${mcEsc(c.Circuit || '')}</h2>
     <p class="gta-sous-titre" data-i18n-skip>${gtaDateEN(c.Date)} · ${EN ? 'green flag' : 'départ'} ${GTA_HEURE_UTC} UTC${heure ? ` (${heure} ${EN ? 'where you are' : 'chez toi'})` : ''}${c.Tours ? ' · ' + mcEsc(c.Tours) + (EN ? ' laps' : ' tours') : ''}${c['Voiture imposée'] ? ' · ' + mcEsc(c['Voiture imposée']) : ''}</p>
     ${vainqueur ? `<div class="gta-vainqueur">🏆 <span class="t">${EN ? 'Winner' : 'Vainqueur'}</span> : ${gtaLienPilote(vainqueur.Pilote)} <span>#${mcEsc(vainqueur['Numéro'])} · ${mcEsc(vainqueur['Équipe'] || '')}</span></div>` : ''}
-    ${res.length ? `<h3 class="gta-h3">Résultats</h3>` + gtaTableResultats(res) : gtaVide('Les résultats seront publiés ici après la course.')}
+    ${res.length ? `<h3 class="gta-h3">Résultats</h3><div class="mc-der-zone">${gtaTableResultats(res)}${mcDerouleHTML('gta-fen-' + n, res, pilote)}</div>` : gtaVide('Les résultats seront publiés ici après la course.')}
     ${dec.length ? `<h3 class="gta-h3">Décisions de la commission</h3>` + gtaDecisionsHTML(dec) : ''}`);
 }
 
@@ -6286,7 +6447,7 @@ function wcnlRendreResultats() {
   const c = WCNL.calendrier.find(x => x.Manche === _wcnlManche) || {};
   const rows = WCNL.resultats.filter(r => r.Manche === _wcnlManche).sort((a, b) => wcnlNum(a.Position) - wcnlNum(b.Position));
   el.innerHTML = `<div class="gta-puces">${mc.map(m => `<button class="${m === _wcnlManche ? 'active' : ''}" onclick="_wcnlManche='${m}';wcnlRendreResultats()">${mcEsc(mcNomManche(m, WCNL.calendrier))}</button>`).join('')}</div>
-    <p class="gta-sous-titre">${mcEsc(c.Circuit || '')} · ${wcnlDateTxt(c.Date)} · ${wcnlLienManche(_wcnlManche, 'Page de la manche →')}</p>` + mcBandeauMancheProvisoire(c) + wcnlTableResultats(rows);
+    <p class="gta-sous-titre">${mcEsc(c.Circuit || '')} · ${wcnlDateTxt(c.Date)} · ${wcnlLienManche(_wcnlManche, 'Page de la manche →')}</p>` + mcBandeauMancheProvisoire(c) + `<div class="mc-der-zone">${wcnlTableResultats(rows)}${mcDerouleHTML('wcnl-res', rows)}</div>`;
 }
 function wcnlTableResultats(rows) {
   return wcnlTable([
@@ -6491,10 +6652,11 @@ function wcnlOuvrirPilote(nom) {
     <h3 class="gta-h3">Ses manches</h3>` + wcnlTable([
       { t: 'Manche', f: r => wcnlLienManche(r.Manche, mcNomManche(r.Manche, WCNL.calendrier, true)) }, { t: 'Circuit', f: r => mcEsc((WCNL.calendrier.find(c => c.Manche === r.Manche) || {}).Circuit || '') },
       { t: 'Pos', num: 1, f: r => `<b>${mcEsc(r.Position)}</b>` }, { t: 'Tours', num: 1, f: r => mcEsc(r.Tours) }, { t: 'En tête', num: 1, f: r => mcEsc(r['Tours en tête']) },
-      { t: 'Inc.', num: 1, f: r => mcEsc(r['Incidents (x)']) }, { t: 'Total', num: 1, f: r => `<b class="gta-pts">${mcEsc(r.Total)}</b>` }], res) : wcnlVide('Pas encore de course disputée.')}
+      { t: 'Inc.', num: 1, f: r => mcEsc(r['Incidents (x)']) }, { t: 'Total', num: 1, f: r => `<b class="gta-pts">${mcEsc(r.Total)}</b>` },
+      { t: '', f: r => r['Positions par tour'] ? `<button class="gta-btn-der" onclick='wcnlOuvrirManche(${mcEsc(JSON.stringify(r.Manche))}, ${mcEsc(JSON.stringify(nom))})'>${window.MC_LANG === 'en' ? 'Race progress' : 'Déroulé'} →</button>` : '' }], res) : wcnlVide('Pas encore de course disputée.')}
     ${dec.length ? `<h3 class="gta-h3">Décisions de la commission</h3>` + wcnlDecisionsHTML(dec) : ''}`);
 }
-function wcnlOuvrirManche(n) {
+function wcnlOuvrirManche(n, pilote) {
   const c = WCNL.calendrier.find(x => x.Manche === String(n)) || {};
   const res = WCNL.resultats.filter(r => r.Manche === String(n)).sort((a, b) => wcnlNum(a.Position) - wcnlNum(b.Position));
   const dec = WCNL.decisions.filter(d => d.Manche === String(n));
@@ -6506,7 +6668,7 @@ function wcnlOuvrirManche(n) {
   wcnlFenetre(`<span class="gta-kicker" data-i18n-skip>${mcEsc(mcNomManche(n, WCNL.calendrier))} · ${mcEsc(wcnlStatut(c.Statut))}</span><h2 class="gta-titre-deg">${mcEsc(c.Circuit || '')}</h2>
     <p class="gta-sous-titre" data-i18n-skip>${wcnlDateEN(c.Date)} · ${t ? `${EN ? 'green flag' : 'départ'} ${wcnlHeure(t, 'UTC', { hour12: false })} UTC (${wcnlHeure(t)} ${EN ? 'where you are' : 'chez toi'})` : ''}${c.Tours ? ' · ' + mcEsc(c.Tours) + (EN ? ' laps' : ' tours') : ''}${c['Voiture imposée'] ? ' · ' + mcEsc(c['Voiture imposée']) : ''}</p>
     ${vainqueur ? `<div class="gta-vainqueur">🏆 <span class="t">${EN ? 'Winner' : 'Vainqueur'}</span> : ${wcnlLienPilote(vainqueur.Pilote)} <span>#${mcEsc(vainqueur['Numéro'])} · ${mcEsc(vainqueur['Équipe'] || '')}</span></div>` : ''}
-    ${res.length ? `<h3 class="gta-h3">Résultats</h3>` + wcnlTableResultats(res) : wcnlVide('Les résultats seront publiés ici après la course.')}
+    ${res.length ? `<h3 class="gta-h3">Résultats</h3><div class="mc-der-zone">${wcnlTableResultats(res)}${mcDerouleHTML('wcnl-fen-' + n, res, pilote)}</div>` : wcnlVide('Les résultats seront publiés ici après la course.')}
     ${dec.length ? `<h3 class="gta-h3">Décisions de la commission</h3>` + wcnlDecisionsHTML(dec) : ''}`);
 }
 
