@@ -2347,6 +2347,10 @@
   .mc-der svg .jaune-lbl { fill: rgba(250,204,21,.75); font-size: 10px; font-family: 'Inter', sans-serif; }
   .mc-der svg .curseur { stroke: rgba(255,255,255,.35); stroke-dasharray: 3 3; }
   .mc-der svg .inc { stroke: #0b070d; stroke-width: 1.5; }
+  .mc-der svg .inc-x { font-size: 11px; font-weight: 800; font-family: 'Saira Condensed', 'Inter', sans-serif; paint-order: stroke; stroke: #0b070d; stroke-width: 3.5px; stroke-linejoin: round; }
+  .mc-der svg .pit text { font-size: 9px; font-weight: 800; font-family: 'Inter', sans-serif; }
+  .mc-der-legende .lg-x { font-family: 'Saira Condensed', sans-serif; font-weight: 800; color: #fff; }
+  .mc-der-legende .lg-p { display: inline-grid; place-items: center; width: 13px; height: 13px; border: 1.5px solid #fff; border-radius: 3px; font-size: 9px; font-weight: 800; line-height: 1; }
   .mc-der svg .inc-lbl { font-size: 10px; font-weight: 700; font-family: 'Inter', sans-serif; paint-order: stroke; stroke: #0b070d; stroke-width: 3px; }
   .mc-der-bulle { position: absolute; pointer-events: none; background: rgba(10,8,14,.94); border: 1px solid rgba(255,255,255,.14); border-radius: 8px; padding: 7px 9px; font-size: 12px; line-height: 1.45; min-width: 150px; z-index: 3; display: none; }
   .mc-der-bulle b { font-family: 'Saira Condensed', sans-serif; font-size: 14px; letter-spacing: .03em; }
@@ -5790,7 +5794,8 @@ function mcDerDonnees(rows) {
       const o = inc[t] = inc[t] || { x: 0, ev: [] };
       if (n) o.x += +n[1]; else o.ev.push(...v.split('+').map(e => e.trim()).filter(Boolean));
     });
-    return { nom: r.Pilote, num: r['Numéro'], arr: gtaNum(r.Position), pos, inc };
+    const pit = new Set(String(r['Arrêts par tour'] || '').split(/[,; ]+/).map(v => parseInt(v, 10)).filter(v => v > 0));
+    return { nom: r.Pilote, num: r['Numéro'], arr: gtaNum(r.Position), pos, inc, pit };
   }).filter(l => l.pos.some(Boolean));
   const jaunes = [];
   String((rows.find(r => r['Tours sous jaune']) || {})['Tours sous jaune'] || '').split(';').forEach(x => {
@@ -5813,7 +5818,7 @@ function mcDerouleHTML(cle, rows, sel) {
     <div class="mc-der-tete"><h3>${EN ? 'Race progress' : 'Déroulé de la course'}</h3>
       <span class="aide">${EN ? 'Pick one or more drivers, or click a row of the results' : 'Choisis un ou plusieurs pilotes, ou clique sur une ligne des résultats'}</span></div>
     <div class="mc-der-corps"><div class="mc-der-graph"><svg></svg><div class="mc-der-bulle"></div>
-      <div class="mc-der-legende">${d.jaunes.length ? `<span><i></i>${EN ? 'Caution laps' : 'Tours sous drapeau jaune'}</span>` : ''}<span>● ${EN ? 'incident (x taken on that lap)' : 'incident (x pris pendant le tour)'}</span></div></div>
+      <div class="mc-der-legende">${d.jaunes.length ? `<span><i></i>${EN ? 'Caution laps' : 'Tours sous drapeau jaune'}</span>` : ''}<span><b class="lg-x">4x</b> ${EN ? 'incident (x taken on that lap)' : 'incident (x pris pendant le tour)'}</span>${d.lignes.some(l => l.pit.size) ? `<span><b class="lg-p">P</b> ${EN ? 'pit stop' : 'arrêt au stand'}</span>` : ''}</div></div>
       <div class="mc-der-pilotes"></div></div></div>`;
 }
 function mcDerBasculer(id, nom) {
@@ -5844,9 +5849,13 @@ function mcDerDessiner(id) {
     let path = '', leve = true;
     l.pos.forEach((p, i) => { if (!p) { leve = true; return; } path += `${leve ? 'M' : 'L'}${x(i + 1).toFixed(1)},${y(p).toFixed(1)}`; leve = false; });
     g += `<path d="${path}" fill="none" stroke="${c}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`;
+    // arrêts au stand : petit carré « P » sur la courbe
+    l.pit.forEach(t => { const p = l.pos[t - 1] || l.pos[t - 2]; if (!p) return;
+      g += `<g class="pit"><rect x="${(x(t) - 6).toFixed(1)}" y="${(y(p) - 6).toFixed(1)}" width="12" height="12" rx="3" fill="#0d0d14" stroke="${c}" stroke-width="1.6"/><text x="${x(t).toFixed(1)}" y="${(y(p) + 3.6).toFixed(1)}" text-anchor="middle" fill="${c}">P</text></g>`; });
+    // incidents : « 4x », « 2x »… sur la courbe (un point si le nombre de x est inconnu)
     Object.entries(l.inc).forEach(([t, o]) => { const p = l.pos[t - 1] || l.pos[t - 2]; if (!p) return;
-      g += `<circle class="inc" cx="${x(+t)}" cy="${y(p)}" r="${o.x >= 4 ? 5.5 : 4.5}" fill="${c}"/>`;
-      if (o.x) g += `<text class="inc-lbl" x="${x(+t)}" y="${y(p) - 8}" text-anchor="middle" fill="${c}">+${o.x}x</text>`; });
+      if (o.x) g += `<text class="inc-x" x="${x(+t)}" y="${(y(p) + 4.5).toFixed(1)}" text-anchor="middle" fill="${c}">${o.x}x</text>`;
+      else g += `<circle class="inc" cx="${x(+t)}" cy="${y(p)}" r="4.5" fill="${c}"/>`; });
   });
   g += `<line class="curseur" x1="0" x2="0" y1="${PT - 6}" y2="${H - PB + 6}" style="display:none"/>`;
   const svg = box.querySelector('svg');
@@ -5873,7 +5882,8 @@ function mcDerDessiner(id) {
     const lignes = choisis.map(l => ({ l, p: l.pos[t - 1] })).filter(o => o.p).sort((a, b) => a.p - b.p);
     bulle.innerHTML = `<b>${EN ? 'Lap' : 'Tour'} ${t}</b>${jaune ? ` · <span class="j">${EN ? 'caution' : 'jaune'}</span>` : ''}` +
       (lignes.length ? lignes.map(({ l, p }) => { const o = l.inc[t];
-        const ev = o ? (o.x ? `+${o.x}x` : '') + (o.ev.length ? (o.x ? ' · ' : '') + o.ev.map(e => EN ? (MC_DER_EN[e] || e) : e).join(', ') : '') : '';
+        let ev = o ? (o.x ? `${o.x}x` : '') + (o.ev.length ? (o.x ? ' · ' : '') + o.ev.map(e => EN ? (MC_DER_EN[e] || e) : e).join(', ') : '') : '';
+        if (l.pit.has(t)) ev = (ev ? ev + ' · ' : '') + (EN ? 'pit stop' : 'arrêt au stand');
         return `<div><span class="pt" style="background:${mcDerCouleur(d, l.nom)}"></span>P${p} ${mcEsc(l.nom)}${ev ? `<span class="ev">${mcEsc(ev)}</span>` : ''}</div>`; }).join('')
         : `<span style="color:var(--text-dim)">${EN ? 'No driver selected' : 'Aucun pilote choisi'}</span>`);
     bulle.style.display = 'block';
@@ -7260,6 +7270,14 @@ function mcResultatsLignes(date, code) {
   return rows.sort((a, b) => num(a[3]) - num(b[3]));
 }
 // partie (facultatif) : numéro de la fiche (0, 1…). Sans partie : toutes les fiches à la suite.
+// Nom de course à afficher après la ligue : rien si ce n'est que le circuit (« Daytona » pour Daytona International Speedway)
+function mcNomCourseSpecial(nom, ligue, circuit) {
+  const n = String(nom || '').trim(); if (!n || n === ligue) return '';
+  const k = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  const kn = k(n), kc = k(circuit);
+  if (kc && (kc === kn || kc.startsWith(kn + ' ') || kc.includes(kn))) return '';
+  return n;
+}
 function mcCadreResultats(date, code, partie) {
   const toutes = mcResultatsLignes(date, code);
   if (!toutes.length) return '';
@@ -7274,7 +7292,8 @@ function mcCadreResultats(date, code, partie) {
   const iso = d ? d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') : '';
   const course = MC_CALENDRIER.find(c => c[0] === iso && c[1] === code);
   const circuit = String(rows[0][9] || (course ? course[3] : '') || '').trim();
-  const titre = div.nom + (course && course[2] && course[2] !== div.nom ? ' · ' + course[2] : '');
+  const special = course ? mcNomCourseSpecial(course[2], div.nom, circuit) : '';
+  const titre = div.nom + (special ? ' · ' + special : '');
   const logo = typeof mcLogo === 'function' ? mcLogo() : '';
   const blocs = rows.map(r => {
     const nom = r[1];
@@ -7641,7 +7660,7 @@ function mcRenderRace(cible) {
   el.innerHTML = `
     <div class="mc-race-main">
       <span class="mc-race-kick">Meatball MC · ${j === 0 ? 'Jour de course' : 'Prochaine course'}</span>
-      <h2>${mcEsc(div.nom)}${course[2] && course[2] !== div.nom ? ' · ' + mcEsc(course[2]) : ''}</h2>
+      <h2>${mcEsc(div.nom)}${mcNomCourseSpecial(course[2], div.nom, course[3]) ? ' · ' + mcEsc(mcNomCourseSpecial(course[2], div.nom, course[3])) : ''}</h2>
       <div class="mc-race-voit"><div>${img ? (det !== img
         ? `<img src="${det}" alt="" onerror="if(!this.dataset.e){this.dataset.e=1;this.classList.add('brut');this.src='${img}'}">`
         : `<img class="brut" src="${img}" alt="" referrerpolicy="no-referrer">`) : ''}</div></div>
