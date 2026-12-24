@@ -2426,6 +2426,8 @@
   .mc-eq-det li:last-child { border-bottom: 0; }
   .mc-eq-det li em { font-style: normal; opacity: .85; }
   .mc-eq-det li.nul { opacity: .55; }
+  .gta-table .mc-voit-cel { display: block; width: 84px; height: 47px; margin: -10px 0; }
+  .gta-table .mc-voit-cel img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; display: block; }
   .gta-table .gta-marque-logo { height: 13px; vertical-align: -1px; margin-left: .35em; opacity: .9; }
   .gta-voit .marque { position: relative; margin-bottom: 10%; font: 800 13px 'Outfit', sans-serif; letter-spacing: .2em; text-transform: uppercase; color: #F0B000; }
   .gta-voit.grand { width: min(300px, 100%); flex: 0 0 auto; }
@@ -3394,9 +3396,8 @@
           <div class="gta-s2" data-s2p="cl">
             <h3 class="gta-h3">Classement pilotes</h3>
           <div id="gtaClassement"><div class="state-msg">Chargement…</div></div>
-            <h3 class="gta-h3">Évolution</h3>
-            <p class="gta-note">La place de chaque pilote au championnat après chaque manche.</p>
-            <div id="gtaStatsCl"><div class="state-msg">Chargement…</div></div>
+            <!-- Évolution (place au championnat après chaque manche) masquée pour l'instant : à remettre quand il y aura plusieurs manches -->
+            <div id="gtaStatsCl" hidden></div>
           </div>
           <div class="gta-s2" data-s2p="eq">
           <div id="gtaEquipes"><div class="state-msg">Chargement…</div></div>
@@ -3545,9 +3546,8 @@
           <div class="gta-s2" data-s2p="cl">
             <h3 class="gta-h3">Classement pilotes</h3>
           <div id="wcnlClassement"><div class="state-msg">Chargement…</div></div>
-            <h3 class="gta-h3">Évolution</h3>
-            <p class="gta-note">La place de chaque pilote au championnat après chaque manche.</p>
-            <div id="wcnlStatsCl"><div class="state-msg">Chargement…</div></div>
+            <!-- Évolution (place au championnat après chaque manche) masquée pour l'instant : à remettre quand il y aura plusieurs manches -->
+            <div id="wcnlStatsCl" hidden></div>
           </div>
           <div class="gta-s2" data-s2p="duel">
             <div id="wcnlDuel"><div class="state-msg">Chargement…</div></div>
@@ -5673,6 +5673,8 @@ function mcVoitureCategorie(nom, re) {
   const v = (typeof MC_VOITURES !== 'undefined' ? MC_VOITURES : []).find(x => x.pilote === nom && x.img && re.test(x.cat || ''));
   return v ? v.img : '';
 }
+// Colonne « Voiture » des tableaux de résultats et de classement : image détourée, même taille pour tous
+function mcVoitCellule(img) { return `<span class="mc-voit-cel">${img ? mcImgVoitureLigue(img) : ''}</span>`; }
 function mcImgVoitureLigue(img) {
   const d = mcDetoure(img);
   return d !== img ? `<img class="detoure" src="${d}" alt="" loading="lazy" onerror="if(!this.dataset.e){this.dataset.e=1;this.classList.remove('detoure');this.src='${img}'}">` : `<img src="${img}" alt="" loading="lazy">`;
@@ -5717,6 +5719,7 @@ function gtaRendreClassement() {
   el.innerHTML = cl.length ? prov + gtaTable([
     { t: '#', num: 1, f: r => `<b>${mcEsc(r.Rang)}</b>` },
     { t: 'Pilote', v: r => r.Pilote, f: r => `<span class="gta-numero">${mcEsc(r['Numéro'])}</span> ${gtaLienPilote(r.Pilote)}` },
+    { v: () => '', t: window.MC_LANG === 'en' ? 'Car' : 'Voiture', f: r => mcVoitCellule(mcVoitureLigue(GTA_VOITURES, r.Pilote) || mcVoitureCategorie(r.Pilote, /gen\s*6|legacy/i)) },
     { t: 'Équipe', f: r => mcEsc(r['Équipe']) },
     { t: 'Pts', num: 1, f: r => `<b class="gta-pts">${mcEsc(r.Total)}</b>` },
     { t: window.MC_LANG === 'en' ? 'Pen.' : 'Pén.', num: 1, v: r => mcPenPilote(GTA, r.Pilote), f: r => mcPenCellule(mcPenPilote(GTA, r.Pilote)) },
@@ -5930,7 +5933,8 @@ function gtaRendreResultats() {
 function gtaTableResultats(rows) {
   return gtaTable([
     { t: 'Pos', num: 1, f: r => `<b>${mcEsc(r.Position)}</b>` },
-    { t: 'Pilote', f: r => `<span class="gta-numero">${mcEsc(r['Numéro'])}</span> ${gtaLienPilote(r.Pilote)} ${gtaMarque(r.Voiture || gtaPilote(r.Pilote).Voiture)}` },
+    { t: 'Pilote', f: r => `<span class="gta-numero">${mcEsc(r['Numéro'])}</span> ${gtaLienPilote(r.Pilote)}` },
+    { t: window.MC_LANG === 'en' ? 'Car' : 'Voiture', f: r => mcVoitCellule(mcVoitureLigue(GTA_VOITURES, r.Pilote) || mcVoitureCategorie(r.Pilote, /gen\s*6|legacy/i)) },
     { t: 'Équipe', f: r => mcEsc(r['Équipe']) },
     { t: 'Tours', num: 1, f: r => mcEsc(r.Tours) },
     { t: window.MC_LANG === 'en' ? 'Gap' : 'Écart', num: 1, f: r => { const e = mcEcart(r, rows); return e ? `<span class="mc-ecart">${mcEsc(e)}</span>` : ''; } },
@@ -6447,6 +6451,7 @@ function wcnlRendreClassement() {
   el.innerHTML = cl.length ? prov + wcnlTable([
     { t: '#', num: 1, f: r => `<b>${mcEsc(r.Rang)}</b>` },
     { t: 'Pilote', v: r => r.Pilote, f: r => `<span class="gta-numero">${mcEsc(r['Numéro'])}</span> ${wcnlLienPilote(r.Pilote)}` },
+    { v: () => '', t: window.MC_LANG === 'en' ? 'Car' : 'Voiture', f: r => mcVoitCellule(mcVoitureLigue(WCNL_VOITURES, r.Pilote) || mcVoitureCategorie(r.Pilote, /gen\s*4|grand national/i)) },
     { t: 'Pts', num: 1, f: r => `<b class="gta-pts">${mcEsc(r.Total)}</b>` },
     { t: window.MC_LANG === 'en' ? 'Pen.' : 'Pén.', num: 1, v: r => mcPenPilote(WCNL, r.Pilote), f: r => mcPenCellule(mcPenPilote(WCNL, r.Pilote)) },
     { t: window.MC_LANG === 'en' ? 'W' : 'V', num: 1, f: r => mcEsc(r.Victoires) },
@@ -6481,7 +6486,8 @@ function wcnlRendreResultats() {
 function wcnlTableResultats(rows) {
   return wcnlTable([
     { t: 'Pos', num: 1, f: r => `<b>${mcEsc(r.Position)}</b>` },
-    { t: 'Pilote', f: r => `<span class="gta-numero">${mcEsc(r['Numéro'])}</span> ${wcnlLienPilote(r.Pilote)} ${wcnlMarque(r.Voiture || wcnlPilote(r.Pilote).Voiture)}` },
+    { t: 'Pilote', f: r => `<span class="gta-numero">${mcEsc(r['Numéro'])}</span> ${wcnlLienPilote(r.Pilote)}` },
+    { t: window.MC_LANG === 'en' ? 'Car' : 'Voiture', f: r => mcVoitCellule(mcVoitureLigue(WCNL_VOITURES, r.Pilote) || mcVoitureCategorie(r.Pilote, /gen\s*4|grand national/i)) },
     { t: 'Tours', num: 1, f: r => mcEsc(r.Tours) },
     { t: window.MC_LANG === 'en' ? 'Gap' : 'Écart', num: 1, f: r => { const e = mcEcart(r, rows); return e ? `<span class="mc-ecart">${mcEsc(e)}</span>` : ''; } },
     { t: 'En tête', num: 1, f: r => mcEsc(r['Tours en tête']) },
