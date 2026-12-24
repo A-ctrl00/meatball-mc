@@ -2426,6 +2426,8 @@
   .mc-eq-det li:last-child { border-bottom: 0; }
   .mc-eq-det li em { font-style: normal; opacity: .85; }
   .mc-eq-det li.nul { opacity: .55; }
+  .gta-table .mc-evo { font-family: 'Saira Condensed', sans-serif; font-weight: 700; font-size: 13px; white-space: nowrap; }
+  .gta-table .mc-evo.up { color: #22C55E; } .gta-table .mc-evo.dn { color: #EF4444; } .gta-table .mc-evo.eg, .gta-table .mc-evo.nv { color: var(--text-dim); }
   .gta-table .mc-voit-cel { display: block; width: 84px; height: 47px; margin: -10px 0; }
   .gta-table .mc-voit-cel img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; display: block; }
   .gta-table .gta-marque-logo { height: 13px; vertical-align: -1px; margin-left: .35em; opacity: .9; }
@@ -5673,6 +5675,18 @@ function mcVoitureCategorie(nom, re) {
   const v = (typeof MC_VOITURES !== 'undefined' ? MC_VOITURES : []).find(x => x.pilote === nom && x.img && re.test(x.cat || ''));
   return v ? v.img : '';
 }
+// Évolution au classement depuis la manche précédente : ↑2 / ↓1 / = (rien tant qu'il n'y a qu'une manche)
+// Rang précédent = classement sur le total moins les points de la dernière manche courue.
+function mcColEvolution(rows, mc, cle) {
+  if (!mc || mc.length < 2) return [];
+  const der = 'M' + mc[mc.length - 1], num = v => parseFloat(String(v || '').replace(',', '.')) || 0;
+  const avant = rows.map(r => ({ n: r[cle], t: num(r.Total) - num(r[der]), r: num(r.Rang), a: mc.slice(0, -1).some(m => String(r['M' + m] || '').trim() !== '') }))
+    .filter(o => o.a).sort((a, b) => b.t - a.t || a.r - b.r);
+  const prec = {}; avant.forEach((o, i) => { prec[o.n] = i + 1; });
+  const f = r => { const p = prec[r[cle]], c = num(r.Rang); if (!p) return '<span class="mc-evo nv">•</span>';
+    const d = p - c; return d > 0 ? `<span class="mc-evo up">↑${d}</span>` : d < 0 ? `<span class="mc-evo dn">↓${-d}</span>` : '<span class="mc-evo eg">=</span>'; };
+  return [{ t: '', v: r => { const p = prec[r[cle]]; return p ? p - num(r.Rang) : 0; }, f }];
+}
 // Colonne « Voiture » des tableaux de résultats et de classement : image détourée, même taille pour tous
 function mcVoitCellule(img) { return `<span class="mc-voit-cel">${img ? mcImgVoitureLigue(img) : ''}</span>`; }
 function mcImgVoitureLigue(img) {
@@ -5718,13 +5732,15 @@ function gtaRendreClassement() {
   const prov = mcBandeauProvisoire(GTA.calendrier, mc);
   el.innerHTML = cl.length ? prov + gtaTable([
     { t: '#', num: 1, f: r => `<b>${mcEsc(r.Rang)}</b>` },
-    { t: 'Pilote', v: r => r.Pilote, f: r => `<span class="gta-numero">${mcEsc(r['Numéro'])}</span> ${gtaLienPilote(r.Pilote)}` },
+    ...mcColEvolution(cl, mc, 'Pilote'),
     { v: () => '', t: window.MC_LANG === 'en' ? 'Car' : 'Voiture', f: r => mcVoitCellule(mcVoitureLigue(GTA_VOITURES, r.Pilote) || mcVoitureCategorie(r.Pilote, /gen\s*6|legacy/i)) },
+    { t: 'Pilote', v: r => r.Pilote, f: r => `<span class="gta-numero">${mcEsc(r['Numéro'])}</span> ${gtaLienPilote(r.Pilote)}` },
     { t: 'Équipe', f: r => mcEsc(r['Équipe']) },
     { t: 'Pts', num: 1, f: r => `<b class="gta-pts">${mcEsc(r.Total)}</b>` },
     { t: window.MC_LANG === 'en' ? 'Pen.' : 'Pén.', num: 1, v: r => mcPenPilote(GTA, r.Pilote), f: r => mcPenCellule(mcPenPilote(GTA, r.Pilote)) },
     { t: window.MC_LANG === 'en' ? 'W' : 'V', num: 1, f: r => mcEsc(r.Victoires) },
     { t: 'Top 5', num: 1, f: r => mcEsc(r['Top 5']) },
+    { t: 'Top 10', num: 1, f: r => mcEsc(r['Top 10'] || '0') },
     { t: 'Courses', num: 1, f: r => mcEsc(r.Courses) },
     { t: window.MC_LANG === 'en' ? 'Avg pos.' : 'Pos. moy.', num: 1, v: r => gtaPosMoy(r.Pilote), f: r => { const m = gtaPosMoy(r.Pilote); return m === '' ? '–' : String(m).replace('.', window.MC_LANG === 'en' ? '.' : ','); } },
     ...mc.map(m => ({ t: gtaLienManche(m, 'M' + m), num: 1, f: r => mcEsc(r['M' + m] || '–') })),
@@ -5734,6 +5750,7 @@ function gtaRendreClassement() {
     .sort((a, b) => gtaNum(a.Rang) - gtaNum(b.Rang)).map((r, i) => Object.assign({}, r, { Rang: String(i + 1) }));
   if (eq) eq.innerHTML = ce.length ? prov + gtaTable([
     { t: '#', num: 1, f: r => `<b>${mcEsc(r.Rang)}</b>` },
+    ...mcColEvolution(ce, mc, 'Équipe'),
     { t: 'Équipe', v: r => r['Équipe'], f: r => `<button type="button" class="mc-eq-btn" data-eq="${mcEsc(r['Équipe'])}" onclick="mcEquipeBasculer(this, 'gta')"><b>${mcEsc(r['Équipe'])}</b><span class="mc-eq-fl">▾</span></button>` },
     { t: 'Pts', num: 1, f: r => `<b class="gta-pts">${mcEsc(r.Total)}</b>` },
     { t: window.MC_LANG === 'en' ? 'W' : 'V', num: 1, f: r => mcEsc(r.Victoires) },
@@ -5933,8 +5950,8 @@ function gtaRendreResultats() {
 function gtaTableResultats(rows) {
   return gtaTable([
     { t: 'Pos', num: 1, f: r => `<b>${mcEsc(r.Position)}</b>` },
-    { t: 'Pilote', f: r => `<span class="gta-numero">${mcEsc(r['Numéro'])}</span> ${gtaLienPilote(r.Pilote)}` },
     { t: window.MC_LANG === 'en' ? 'Car' : 'Voiture', f: r => mcVoitCellule(mcVoitureLigue(GTA_VOITURES, r.Pilote) || mcVoitureCategorie(r.Pilote, /gen\s*6|legacy/i)) },
+    { t: 'Pilote', f: r => `<span class="gta-numero">${mcEsc(r['Numéro'])}</span> ${gtaLienPilote(r.Pilote)}` },
     { t: 'Équipe', f: r => mcEsc(r['Équipe']) },
     { t: 'Tours', num: 1, f: r => mcEsc(r.Tours) },
     { t: window.MC_LANG === 'en' ? 'Gap' : 'Écart', num: 1, f: r => { const e = mcEcart(r, rows); return e ? `<span class="mc-ecart">${mcEsc(e)}</span>` : ''; } },
@@ -6450,12 +6467,14 @@ function wcnlRendreClassement() {
   const prov = mcBandeauProvisoire(WCNL.calendrier, mc);
   el.innerHTML = cl.length ? prov + wcnlTable([
     { t: '#', num: 1, f: r => `<b>${mcEsc(r.Rang)}</b>` },
-    { t: 'Pilote', v: r => r.Pilote, f: r => `<span class="gta-numero">${mcEsc(r['Numéro'])}</span> ${wcnlLienPilote(r.Pilote)}` },
+    ...mcColEvolution(cl, mc, 'Pilote'),
     { v: () => '', t: window.MC_LANG === 'en' ? 'Car' : 'Voiture', f: r => mcVoitCellule(mcVoitureLigue(WCNL_VOITURES, r.Pilote) || mcVoitureCategorie(r.Pilote, /gen\s*4|grand national/i)) },
+    { t: 'Pilote', v: r => r.Pilote, f: r => `<span class="gta-numero">${mcEsc(r['Numéro'])}</span> ${wcnlLienPilote(r.Pilote)}` },
     { t: 'Pts', num: 1, f: r => `<b class="gta-pts">${mcEsc(r.Total)}</b>` },
     { t: window.MC_LANG === 'en' ? 'Pen.' : 'Pén.', num: 1, v: r => mcPenPilote(WCNL, r.Pilote), f: r => mcPenCellule(mcPenPilote(WCNL, r.Pilote)) },
     { t: window.MC_LANG === 'en' ? 'W' : 'V', num: 1, f: r => mcEsc(r.Victoires) },
     { t: 'Top 5', num: 1, f: r => mcEsc(r['Top 5']) },
+    { t: 'Top 10', num: 1, f: r => mcEsc(r['Top 10'] || '0') },
     { t: 'Courses', num: 1, f: r => mcEsc(r.Courses) },
     { t: window.MC_LANG === 'en' ? 'Avg pos.' : 'Pos. moy.', num: 1, v: r => wcnlPosMoy(r.Pilote), f: r => { const m = wcnlPosMoy(r.Pilote); return m === '' ? '–' : String(m).replace('.', window.MC_LANG === 'en' ? '.' : ','); } },
     ...mc.map(m => ({ t: wcnlLienManche(m, 'M' + m), num: 1, f: r => mcEsc(r['M' + m] || '–') })),
@@ -6464,6 +6483,7 @@ function wcnlRendreClassement() {
     .sort((a, b) => wcnlNum(a.Rang) - wcnlNum(b.Rang)).map((r, i) => Object.assign({}, r, { Rang: String(i + 1) }));
   if (eq) eq.innerHTML = ce.length ? prov + wcnlTable([
     { t: '#', num: 1, f: r => `<b>${mcEsc(r.Rang)}</b>` },
+    ...mcColEvolution(ce, mc, 'Équipe'),
     { t: 'Équipe', v: r => r['Équipe'], f: r => `<button type="button" class="mc-eq-btn" data-eq="${mcEsc(r['Équipe'])}" onclick="mcEquipeBasculer(this, 'wcnl')"><b>${mcEsc(r['Équipe'])}</b><span class="mc-eq-fl">▾</span></button>` },
     { t: 'Pts', num: 1, f: r => `<b class="gta-pts">${mcEsc(r.Total)}</b>` },
     { t: window.MC_LANG === 'en' ? 'W' : 'V', num: 1, f: r => mcEsc(r.Victoires) },
@@ -6486,8 +6506,8 @@ function wcnlRendreResultats() {
 function wcnlTableResultats(rows) {
   return wcnlTable([
     { t: 'Pos', num: 1, f: r => `<b>${mcEsc(r.Position)}</b>` },
-    { t: 'Pilote', f: r => `<span class="gta-numero">${mcEsc(r['Numéro'])}</span> ${wcnlLienPilote(r.Pilote)}` },
     { t: window.MC_LANG === 'en' ? 'Car' : 'Voiture', f: r => mcVoitCellule(mcVoitureLigue(WCNL_VOITURES, r.Pilote) || mcVoitureCategorie(r.Pilote, /gen\s*4|grand national/i)) },
+    { t: 'Pilote', f: r => `<span class="gta-numero">${mcEsc(r['Numéro'])}</span> ${wcnlLienPilote(r.Pilote)}` },
     { t: 'Tours', num: 1, f: r => mcEsc(r.Tours) },
     { t: window.MC_LANG === 'en' ? 'Gap' : 'Écart', num: 1, f: r => { const e = mcEcart(r, rows); return e ? `<span class="mc-ecart">${mcEsc(e)}</span>` : ''; } },
     { t: 'En tête', num: 1, f: r => mcEsc(r['Tours en tête']) },
