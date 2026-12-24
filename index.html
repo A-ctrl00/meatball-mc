@@ -5864,10 +5864,10 @@ function mcDerDessiner(id) {
     cur.setAttribute('x1', x(t)); cur.setAttribute('x2', x(t)); cur.style.display = '';
     const jaune = d.jaunes.some(([a, b]) => t >= a && t <= b);
     const lignes = choisis.map(l => ({ l, p: l.pos[t - 1] })).filter(o => o.p).sort((a, b) => a.p - b.p);
-    bulle.innerHTML = `<b>${EN ? 'Lap' : 'Tour'} ${t}</b>${jaune ? ` · <span class="j">${EN ? 'caution' : 'jaune'}</span>` : ''}<br>` +
+    bulle.innerHTML = `<b>${EN ? 'Lap' : 'Tour'} ${t}</b>${jaune ? ` · <span class="j">${EN ? 'caution' : 'jaune'}</span>` : ''}` +
       (lignes.length ? lignes.map(({ l, p }) => { const o = l.inc[t];
         const ev = o ? (o.x ? `+${o.x}x` : '') + (o.ev.length ? (o.x ? ' · ' : '') + o.ev.map(e => EN ? (MC_DER_EN[e] || e) : e).join(', ') : '') : '';
-        return `<span class="pt" style="background:${mcDerCouleur(d, l.nom)}"></span>P${p} ${mcEsc(l.nom)}${ev ? `<span class="ev">${mcEsc(ev)}</span>` : ''}`; }).join('<br>')
+        return `<div><span class="pt" style="background:${mcDerCouleur(d, l.nom)}"></span>P${p} ${mcEsc(l.nom)}${ev ? `<span class="ev">${mcEsc(ev)}</span>` : ''}</div>`; }).join('')
         : `<span style="color:var(--text-dim)">${EN ? 'No driver selected' : 'Aucun pilote choisi'}</span>`);
     bulle.style.display = 'block';
     const bx = (x(t) / W) * r.width, larg = bulle.offsetWidth;
