@@ -7985,7 +7985,13 @@ function mcRenderDivision() {
     const res = parseFloat(r[3]); if (res === 1) v++; if (res >= 1 && res <= 3) p++;
   });
   // voiture affichée : celle du pilote choisi pour la ligue (champ voiture), sinon le premier pilote qui en a une
-  const avecVoiture = (D.voiture && (_pilotsByName[D.voiture] || {}).carImg) || pilotes.map(n => (_pilotsByName[n] || {}).carImg).find(Boolean);
+  // d'abord une voiture de la catégorie de la ligue (Gen 6 pour la GTA, Gen 4 pour la WCNL…), puis l'ancienne règle
+  const catLc = String(D.categorie || '').toLowerCase().trim();
+  const deLaCat = n => { if (D.code === 'GTA' && typeof GTA_VOITURES !== 'undefined') { const g = mcVoitureLigue(GTA_VOITURES, n); if (g) return g; }
+    if (D.code === 'WCNL' && typeof WCNL_VOITURES !== 'undefined') { const w = mcVoitureLigue(WCNL_VOITURES, n); if (w) return w; }
+    if (!catLc) return ''; const v = (typeof MC_VOITURES !== 'undefined' ? MC_VOITURES : []).find(x => x.pilote === n && x.img && String(x.cat || '').toLowerCase().split('/').map(c => c.trim()).includes(catLc)); return v ? v.img : ''; };
+  const ordre = D.voiture ? [D.voiture, ...pilotes.filter(n => n !== D.voiture)] : pilotes;
+  const avecVoiture = ordre.map(deLaCat).find(Boolean) || (D.voiture && (_pilotsByName[D.voiture] || {}).carImg) || pilotes.map(n => (_pilotsByName[n] || {}).carImg).find(Boolean);
   const img = avecVoiture || ((_mcArticles[_mcDiv % Math.max(1, _mcArticles.length)] || {}).img) || '';
   const fleche = d => `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="${d}" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   el.innerHTML = `
