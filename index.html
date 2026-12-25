@@ -1948,6 +1948,10 @@
   .mc-reader.open { display: block; }
   .mc-reader-box { max-width: 860px; margin: 0 auto; position: relative; }
   .mc-reader-close { position: sticky; top: 0; float: right; z-index: 2; width: 48px; height: 48px; border-radius: 999px; border: 0; background: var(--btn); color: #fff; font-size: 22px; cursor: pointer; }
+  /* la croix ne prend plus de place à côté de l'article : elle flotte hors du cadre, à droite */
+  @media (min-width: 761px) { .mc-reader-close { margin: 0 -62px -48px 0; } }
+  .mc-reader:has(.article-card[data-ligue="gta"]) .mc-reader-close { background: linear-gradient(135deg, #FF1F8E, #EC07C4 55%, #FB6204); box-shadow: 0 6px 20px rgba(236,7,196,.45); }
+  .mc-reader:has(.article-card[data-ligue="wcnl"]) .mc-reader-close { background: linear-gradient(135deg, #1EA8FF, #0A5CFF 55%, #FF7A00); box-shadow: 0 6px 20px rgba(10,92,255,.45); }
   /* Sur téléphone, l'article prend tout l'écran et la croix flotte par-dessus la photo */
   @media (max-width: 640px) {
     .mc-reader { padding: 0; background: var(--black, #000); }
