@@ -8007,7 +8007,8 @@ function mcRenderDivision() {
     if (D.code === 'WCNL' && typeof WCNL_VOITURES !== 'undefined') { const w = mcVoitureLigue(WCNL_VOITURES, n); if (w) return w; }
     if (!catLc) return ''; const v = (typeof MC_VOITURES !== 'undefined' ? MC_VOITURES : []).find(x => x.pilote === n && x.img && String(x.cat || '').toLowerCase().split('/').map(c => c.trim()).includes(catLc)); return v ? v.img : ''; };
   const ordre = D.voiture ? [D.voiture, ...pilotes.filter(n => n !== D.voiture)] : pilotes;
-  const avecVoiture = ordre.map(deLaCat).find(Boolean) || (D.voiture && (_pilotsByName[D.voiture] || {}).carImg) || pilotes.map(n => (_pilotsByName[n] || {}).carImg).find(Boolean);
+  const autreDeLaCat = catLc ? ((typeof MC_VOITURES !== 'undefined' ? MC_VOITURES : []).find(x => x.img && String(x.cat || '').toLowerCase().split('/').map(c => c.trim()).includes(catLc)) || {}).img : '';
+  const avecVoiture = ordre.map(deLaCat).find(Boolean) || autreDeLaCat || (D.voiture && (_pilotsByName[D.voiture] || {}).carImg) || pilotes.map(n => (_pilotsByName[n] || {}).carImg).find(Boolean);
   const img = avecVoiture || ((_mcArticles[_mcDiv % Math.max(1, _mcArticles.length)] || {}).img) || '';
   const fleche = d => `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="${d}" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   el.innerHTML = `
