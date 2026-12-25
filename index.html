@@ -1755,13 +1755,13 @@
   .mc-divs-left { flex: 999 1 620px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
   .mc-divs-stage { position: relative; min-height: 330px; display: flex; align-items: center; }
   .mc-big { position: relative; z-index: 2; font-family: 'Outfit', sans-serif; font-weight: 900; font-size: clamp(64px, 9.5vw, 160px); line-height: 0.88; letter-spacing: -0.03em; text-shadow: 0 6px 30px rgba(0,10,22,0.6); }
-  .mc-big em { font-style: normal; color: #ff6a1a; }
+  .mc-big em { font-style: normal; color: #ff6a1a; white-space: nowrap; }
   .mc-big em.long { font-size: 0.5em; }
   .mc-big.long1 { font-size: clamp(48px, 7vw, 118px); }
   .mc-big.tres-long { font-size: clamp(36px, 5.2vw, 88px); }
   .mc-big.long1 em:not(.long), .mc-big.tres-long em:not(.long) { font-size: 1.35em; }
   .mc-divs-stage img { position: absolute; z-index: 1; right: 0; bottom: -40px; width: min(56%, 520px); aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; box-shadow: 0 30px 60px rgba(0,0,0,0.55); }
-  .mc-divs-stage img.detoure { z-index: 3; right: -4%; aspect-ratio: 1024 / 572; object-fit: contain; border-radius: 0; box-shadow: none; bottom: -10px; width: min(58%, 580px); filter: drop-shadow(0 26px 22px rgba(0,0,0,.6)); }
+  .mc-divs-stage img.detoure { z-index: 3; right: -2%; aspect-ratio: 1024 / 572; object-fit: contain; border-radius: 0; box-shadow: none; bottom: -10px; width: min(52%, 560px); filter: drop-shadow(0 26px 22px rgba(0,0,0,.6)); }
   .mc-next-div { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 44px; color: #34496a; padding-top: 28px; }
   .mc-divs-right { flex: 1 1 260px; display: flex; flex-direction: column; gap: 12px; }
   .mc-divs-right .lbl { font-size: 15px; color: var(--text-dim); }
@@ -8042,7 +8042,27 @@ function mcRenderDivision() {
         <div><button type="button" class="mc-pill" onclick="mcTab('ranking')">Voir le classement</button></div>
       </div>
     </div>`;
+  mcAjusterNomLigue(el);
 }
+// Nos ligues : le nom de la ligue tient dans la moitié gauche, la voiture dans la moitié droite, sans se chevaucher
+function mcAjusterNomLigue(el) {
+  const st = el.querySelector('.mc-divs-stage'), big = st && st.querySelector('.mc-big'), im = st && st.querySelector('img');
+  if (!big) return;
+  big.style.fontSize = '';
+  if (window.innerWidth <= 760) return;
+  const place = st.clientWidth * (im ? 0.54 : 0.95); // légère superposition avec la voiture
+  let fs = parseFloat(getComputedStyle(big).fontSize), n = 0;
+  while (big.scrollWidth > place && fs > 30 && n++ < 40) { fs -= 4; big.style.fontSize = fs + 'px'; }
+  // un mot très court (GTA, SBG…) peut garder sa grande taille ; les longs rétrécissent jusqu'à tenir
+  const r = big.getBoundingClientRect(); [...big.querySelectorAll('em')].forEach(e => { e.style.whiteSpace = 'nowrap'; });
+  if (!im) return;
+  if ([...big.querySelectorAll('em')].some(e => e.getBoundingClientRect().right > st.getBoundingClientRect().left + place)) {
+    let f2 = fs; while ([...big.querySelectorAll('em')].some(e => e.getBoundingClientRect().right > st.getBoundingClientRect().left + place) && f2 > 30) { f2 -= 4; big.style.fontSize = f2 + 'px'; }
+  }
+}
+window.addEventListener('resize', () => { const el = document.getElementById('mcDivs'); if (el) mcAjusterNomLigue(el); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { const el = document.getElementById('mcDivs'); if (el) mcAjusterNomLigue(el); });
+document.addEventListener('load', e => { if (e.target && e.target.closest && e.target.closest('.mc-divs-stage')) mcAjusterNomLigue(document.getElementById('mcDivs')); }, true);
 function mcDivision(dir) {
   _mcDiv = (_mcDiv + dir + MC_DIVISIONS.length) % MC_DIVISIONS.length;
   mcRenderDivision();
