@@ -2860,7 +2860,6 @@
             <p class="article-subhead">Les choses sérieuses commencent</p>
             <p>Daytona était une mise en bouche. Place maintenant à des ovales plus techniques, où l'aspiration ne fera plus tout et où il faudra savoir piloter seul. Rendez-vous <b>lundi 28 décembre à Auto Club</b> pour la deuxième manche.</p>
             <p>Rendez-vous en piste&nbsp;!</p>
-            <p><em>Driven by logic, Fueled by logic</em></p>
             <div class="like-row" data-like-key="article-gta-daytona-m1"><button class="like-btn" onclick="toggleLike(this)">🏁 <span class="like-count">0</span></button></div>
           </div>
                 </div>
@@ -2915,7 +2914,6 @@
             <p>La rédaction a mis ses meilleurs reporters sur l'affaire. Organisation, règlement, pilotes engagés&nbsp;: nous suivons chaque piste et nous vous dirons tout dès que les informations seront confirmées.</p>
             <p>Un conseil&nbsp;: surveillez le site, les prochaines news ne devraient plus tarder.</p>
             <p>Rendez-vous en piste&nbsp;!</p>
-            <p><em>Driven by logic, Fueled by logic</em></p>
             <div class="like-row" data-like-key="article-gta-rumeur"><button class="like-btn" onclick="toggleLike(this)">🏁 <span class="like-count">0</span></button></div>
           </div>
                 </div>
@@ -6209,7 +6207,7 @@ function gtaOuvrirManche(n, pilote) {
 function gtaRendreNews() {
   const el = document.getElementById('gtaNews'); if (!el) return;
   const arts = (_mcArticles.length ? _mcArticles : mcCollectArticles()).filter(a => a.card && a.card.dataset.ligue === 'gta');
-  const v = arts.length && arts[0].video;
+  const v = arts.length && arts[0].video && /^ANNONCE OFFICIELLE/i.test(arts[0].titre || '');
   const annonce = v ? `<div class="gta-annonce"><span class="gta-kicker">Annonce officielle</span><h2 class="gta-h2">${mcEsc(arts[0].titre.replace(/^ANNONCE OFFICIELLE\s*:\s*/i, ''))}</h2>${(arts[0].card.querySelector('.mc-video') || {}).outerHTML || ''}<button type="button" class="gta-btn" onclick="mcOpenArticle(${arts[0].i})">Lire l'annonce</button></div>` : '';
   const reste = v ? arts.slice(1) : arts.slice(1), une = v ? '' : (arts.length ? `<div class="gta-news-une">${mcStory(arts[0], 'big', true)}</div>` : '');
   el.innerHTML = arts.length ? annonce + une + (reste.length ? `<div class="gta-news-liste">${reste.map(a => mcStory(a, '', true)).join('')}</div>` : '')
