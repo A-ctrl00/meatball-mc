@@ -1757,6 +1757,9 @@
   .mc-big { position: relative; z-index: 2; font-family: 'Outfit', sans-serif; font-weight: 900; font-size: clamp(64px, 9.5vw, 160px); line-height: 0.88; letter-spacing: -0.03em; text-shadow: 0 6px 30px rgba(0,10,22,0.6); }
   .mc-big em { font-style: normal; color: #ff6a1a; }
   .mc-big em.long { font-size: 0.5em; }
+  .mc-big.long1 { font-size: clamp(48px, 7vw, 118px); }
+  .mc-big.tres-long { font-size: clamp(36px, 5.2vw, 88px); }
+  .mc-big.long1 em:not(.long), .mc-big.tres-long em:not(.long) { font-size: 1.35em; }
   .mc-divs-stage img { position: absolute; z-index: 1; right: 0; bottom: -40px; width: min(56%, 520px); aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; box-shadow: 0 30px 60px rgba(0,0,0,0.55); }
   .mc-divs-stage img.detoure { aspect-ratio: 1024 / 572; object-fit: contain; border-radius: 0; box-shadow: none; bottom: -10px; width: min(62%, 600px); filter: drop-shadow(0 26px 22px rgba(0,0,0,.6)); }
   .mc-next-div { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 44px; color: #34496a; padding-top: 28px; }
@@ -8017,7 +8020,7 @@ function mcRenderDivision() {
       <div class="mc-divs-left">
         <button type="button" class="mc-arrow" aria-label="Ligue précédente" onclick="mcDivision(-1)">${fleche('m3 10 5-5 5 5')}</button>
         <div class="mc-divs-stage">
-          <span class="mc-big">${D.grand[0]}<br><em class="${D.grand[1].length > 8 ? 'long' : ''}">${D.grand[1]}</em></span>
+          <span class="mc-big${D.grand[0].length > 9 ? ' tres-long' : D.grand[0].length > 6 ? ' long1' : ''}">${D.grand[0]}<br><em class="${D.grand[1].length > 8 ? 'long' : ''}">${D.grand[1]}</em></span>
           ${img ? (mcDetoure(img) !== img ? `<img class="detoure" src="${mcDetoure(img)}" alt="" onerror="if(!this.dataset.e){this.dataset.e=1;this.classList.remove('detoure');this.src='${img}'}">` : `<img src="${img}" alt="" referrerpolicy="no-referrer">`) : ''}
         </div>
         <span class="mc-next-div">${N.grand.join(' ')}</span>
