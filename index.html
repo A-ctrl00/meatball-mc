@@ -7018,7 +7018,13 @@ new MutationObserver(m => {
 }).observe(document.documentElement, { childList: true, subtree: true });
 function mcVoitureDe(nom, code) {
   const liste = MC_VOITURES.filter(v => v.pilote === nom);
-  if (!liste.length) return {};
+  if (!liste.length) {
+    // pas encore de voiture dans l'onglet VOITURES : sa voiture de la GTA ou de la WCNL, s'il en a une
+    const img = (typeof mcVoitureLigue === 'function') && (mcVoitureLigue(GTA_VOITURES, nom) || mcVoitureLigue(WCNL_VOITURES, nom));
+    if (!img) return {};
+    const m = String(img).match(/voiture-(\d+)-/);
+    return { pilote: nom, img, num: m ? m[1] : '', cat: /gen4/.test(img) ? 'NASCAR Gen 4' : 'NASCAR Gen 6' };
+  }
   const avecImg = liste.filter(v => v.img);
   const deCat = c => {
     const cat = String((MC_DIVISIONS.find(d => d.code === c) || {}).categorie || '').trim().toLowerCase();
