@@ -6210,7 +6210,10 @@ function gtaOuvrirPilote(nom) {
 }
 function gtaOuvrirManche(n, pilote) {
   const c = GTA.calendrier.find(x => x.Manche === String(n)) || {};
-  const res = GTA.resultats.filter(r => r.Manche === String(n)).sort((a, b) => gtaNum(a.Position) - gtaNum(b.Position));
+  // course test archivée par le script (onglet « Courses test ») : lignes du bloc COURSES TEST de l'onglet Site
+  let res = GTA.resultats.filter(r => r.Manche === String(n));
+  if (!res.length && mcEstTest(n)) res = (GTA.tests || []).filter(r => r.Pilote && r.Manche === String(n));
+  res.sort((a, b) => gtaNum(a.Position) - gtaNum(b.Position));
   const dec = GTA.decisions.filter(d => d.Manche === String(n));
   const d = gtaDate(c.Date);
   let heure = '';
@@ -6221,7 +6224,7 @@ function gtaOuvrirManche(n, pilote) {
   const EN = window.MC_LANG === 'en';
   gtaFenetre(`<span class="gta-kicker" data-i18n-skip>${mcEsc(mcNomManche(n, GTA.calendrier))} · ${mcEsc(gtaStatut(c.Statut))}</span><h2 class="gta-titre-deg">${mcEsc(c.Circuit || '')}</h2>
     <p class="gta-sous-titre" data-i18n-skip>${gtaDateEN(c.Date)} · ${EN ? 'green flag' : 'départ'} ${GTA_HEURE_UTC} UTC${heure ? ` (${heure} ${EN ? 'where you are' : 'chez toi'})` : ''}${c.Tours ? ' · ' + mcEsc(c.Tours) + (EN ? ' laps' : ' tours') : ''}${c['Voiture imposée'] ? ' · ' + mcEsc(c['Voiture imposée']) : ''}</p>
-    ${vainqueur ? `<div class="gta-vainqueur">🏆 <span class="t">${EN ? 'Winner' : 'Vainqueur'}</span> : ${gtaLienPilote(vainqueur.Pilote)} <span>#${mcEsc(vainqueur['Numéro'])} · ${mcEsc(vainqueur['Équipe'] || '')}</span></div>` : ''}
+    ${vainqueur ? `<div class="gta-vainqueur">🏆 <span class="t">${EN ? 'Winner' : 'Vainqueur'}</span> : ${gtaLienPilote(vainqueur.Pilote)} <span>#${mcEsc(vainqueur['Numéro'])}${vainqueur['Équipe'] ? ' · ' + mcEsc(vainqueur['Équipe']) : ''}</span></div>` : ''}
     ${res.length ? `<h3 class="gta-h3">Résultats</h3><div class="mc-der-zone">${gtaTableResultats(res)}${mcDerouleHTML('gta-fen-' + n, res, pilote)}</div>` : gtaVide('Les résultats seront publiés ici après la course.')}
     ${dec.length ? `<h3 class="gta-h3">Décisions de la commission</h3>` + gtaDecisionsHTML(dec) : ''}`);
 }
@@ -6771,7 +6774,10 @@ function wcnlOuvrirPilote(nom) {
 }
 function wcnlOuvrirManche(n, pilote) {
   const c = WCNL.calendrier.find(x => x.Manche === String(n)) || {};
-  const res = WCNL.resultats.filter(r => r.Manche === String(n)).sort((a, b) => wcnlNum(a.Position) - wcnlNum(b.Position));
+  // course test archivée par le script (onglet « Courses test ») : lignes du bloc COURSES TEST de l'onglet Site
+  let res = WCNL.resultats.filter(r => r.Manche === String(n));
+  if (!res.length && mcEstTest(n)) res = (WCNL.tests || []).filter(r => r.Pilote && r.Manche === String(n));
+  res.sort((a, b) => wcnlNum(a.Position) - wcnlNum(b.Position));
   const dec = WCNL.decisions.filter(d => d.Manche === String(n));
   const d = wcnlDate(c.Date);
   const t = wcnlInstant(c);
@@ -6780,7 +6786,7 @@ function wcnlOuvrirManche(n, pilote) {
   const EN = window.MC_LANG === 'en';
   wcnlFenetre(`<span class="gta-kicker" data-i18n-skip>${mcEsc(mcNomManche(n, WCNL.calendrier))} · ${mcEsc(wcnlStatut(c.Statut))}</span><h2 class="gta-titre-deg">${mcEsc(c.Circuit || '')}</h2>
     <p class="gta-sous-titre" data-i18n-skip>${wcnlDateEN(c.Date)} · ${t ? `${EN ? 'green flag' : 'départ'} ${wcnlHeure(t, 'UTC', { hour12: false })} UTC (${wcnlHeure(t)} ${EN ? 'where you are' : 'chez toi'})` : ''}${c.Tours ? ' · ' + mcEsc(c.Tours) + (EN ? ' laps' : ' tours') : ''}${c['Voiture imposée'] ? ' · ' + mcEsc(c['Voiture imposée']) : ''}</p>
-    ${vainqueur ? `<div class="gta-vainqueur">🏆 <span class="t">${EN ? 'Winner' : 'Vainqueur'}</span> : ${wcnlLienPilote(vainqueur.Pilote)} <span>#${mcEsc(vainqueur['Numéro'])} · ${mcEsc(vainqueur['Équipe'] || '')}</span></div>` : ''}
+    ${vainqueur ? `<div class="gta-vainqueur">🏆 <span class="t">${EN ? 'Winner' : 'Vainqueur'}</span> : ${wcnlLienPilote(vainqueur.Pilote)} <span>#${mcEsc(vainqueur['Numéro'])}${vainqueur['Équipe'] ? ' · ' + mcEsc(vainqueur['Équipe']) : ''}</span></div>` : ''}
     ${res.length ? `<h3 class="gta-h3">Résultats</h3><div class="mc-der-zone">${wcnlTableResultats(res)}${mcDerouleHTML('wcnl-fen-' + n, res, pilote)}</div>` : wcnlVide('Les résultats seront publiés ici après la course.')}
     ${dec.length ? `<h3 class="gta-h3">Décisions de la commission</h3>` + wcnlDecisionsHTML(dec) : ''}`);
 }
