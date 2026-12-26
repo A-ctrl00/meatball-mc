@@ -1922,6 +1922,9 @@
   .mc-res.q5 .mc-res-sf, .mc-res.q6 .mc-res-sf { gap: 8px; }
   .mc-res.q3 .mc-res-sf, .mc-res.q4 .mc-res-sf, .mc-res.q5 .mc-res-sf, .mc-res.q6 .mc-res-sf { justify-content: center; text-align: center; }
   .mc-res.q3 .mc-res-d, .mc-res.q4 .mc-res-d, .mc-res.q5 .mc-res-d, .mc-res.q6 .mc-res-d { text-align: center; }
+  /* ligne « places gagnées » : centrée même quand elle est plus large que Départ / Arrivée (elle débordait alors à droite) */
+  .mc-res-d { display: flex; justify-content: flex-end; white-space: nowrap; }
+  .mc-res.q3 .mc-res-d, .mc-res.q4 .mc-res-d, .mc-res.q5 .mc-res-d, .mc-res.q6 .mc-res-d { justify-content: center; }
   /* Style « jour de course » : bleu nuit, accents orange, Saira Condensed, voitures sans voile */
   .mc-res { background: radial-gradient(120% 70% at 50% 45%, #1d4775 0%, #0d2848 45%, #001226 100%); }
   .mc-res-k { font: 700 11px 'Saira Condensed', sans-serif; letter-spacing: .2em; }
