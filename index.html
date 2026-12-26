@@ -7355,7 +7355,9 @@ function mcPiloteDepuisAdresse() {
  * date : 'jj/mm/aa' comme dans RESULTATS LIGUE ; code : code de la ligue. Utilisé par l'annonce Discord.
  */
 /* Plus de 4 pilotes : plusieurs fiches équilibrées, dans l'ordre d'arrivée (5 → 3 + 2, 7 → 4 + 3, 9 → 3 + 3 + 3) */
-function mcResultatsParties(n) {
+/* Un membre gagne : sa victoire a sa propre fiche, les autres suivent sur une ou plusieurs fiches */
+function mcResultatsParties(n, victoire) {
+  if (victoire && n > 1) return [1, ...mcResultatsParties(n - 1)];
   if (n <= 4) return [n];
   const k = Math.ceil(n / 4), base = Math.floor(n / k), plus = n % k;
   return Array.from({ length: k }, (_, i) => base + (i < plus ? 1 : 0));
@@ -7377,7 +7379,7 @@ function mcNomCourseSpecial(nom, ligue, circuit) {
 function mcCadreResultats(date, code, partie) {
   const toutes = mcResultatsLignes(date, code);
   if (!toutes.length) return '';
-  const tailles = mcResultatsParties(toutes.length);
+  const tailles = mcResultatsParties(toutes.length, parseInt(toutes[0][3], 10) === 1);
   if (partie == null) return tailles.map((_, i) => mcCadreResultats(date, code, i)).join('');
   const debut = tailles.slice(0, partie).reduce((s, x) => s + x, 0);
   const rows = toutes.slice(debut, debut + tailles[partie]);
@@ -7785,7 +7787,7 @@ function mcRenderSoiree() {
   const nomLigue = c => (MC_DIVISIONS.find(x => x.code === c) || { nom: c }).nom;
   // Sur grand écran, on complète jusqu'à 3 cadres avec les soirées précédentes (cachés sinon)
   const cartes = [];
-  Object.keys(parLigue).forEach(c => { const date = String(parLigue[c][0][0]).trim(); mcResultatsParties(parLigue[c].length).forEach((_, p) => cartes.push({ date, c, p, extra: false })); });
+  Object.keys(parLigue).forEach(c => { const date = String(parLigue[c][0][0]).trim(); mcResultatsParties(parLigue[c].length, parLigue[c].some(r => parseInt(r[3], 10) === 1)).forEach((_, p) => cartes.push({ date, c, p, extra: false })); });
   const vus = new Set();
   rows.filter(x => x.d.getTime() < derniere).sort((a, b) => b.d - a.d).forEach(x => {
     const k = String(x.r[0]).trim() + '|' + String(x.r[2]).trim();
