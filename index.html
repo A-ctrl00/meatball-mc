@@ -6492,6 +6492,13 @@ function mcHeureUTC(dateTxt, heure) {
   const u = new Date(naif - decalage);
   return String(u.getUTCHours()).padStart(2, '0') + 'h' + String(u.getUTCMinutes()).padStart(2, '0');
 }
+// Heure « 21:20 » au format américain (« 9:20 PM »), en complément sur les affiches anglaises
+function mcHeureUS(heure) {
+  const h = String(heure || '').match(/^(\d{1,2})[:h](\d{2})/);
+  if (!h) return '';
+  const n = +h[1] % 24;
+  return `${n % 12 || 12}:${h[2]} ${n < 12 ? 'AM' : 'PM'}`;
+}
 // Affiche du jour de course (postée 3 h avant le départ) : voiture de profil d'un pilote de la ligue tirée au hasard
 function mcAfficheJourCourse(lg, manche) {
   const o = mcLigueOutils(lg), D = o.D;
@@ -6515,8 +6522,8 @@ function mcAfficheJourCourse(lg, manche) {
   const corps = `<div class="jc-voit">${img ? (mcDetoure(img) !== img ? `<img class="detoure" src="${mcDetoure(img)}" alt="" onerror="if(!this.dataset.e){this.dataset.e=1;this.classList.remove('detoure');this.src='${img}'}">` : `<img src="${img}" alt="">`) : ''}</div>
     <div class="vainq jc-soir"><span>${mcAffT("C'est jour de course", "It's race day")}</span><b>${mcAffT('Ce soir', 'Tonight')}</b>${c.Heure ? mcAffT(
       `<div class="jc-h">Départ <em>${mcEsc(String(c.Heure).replace(':', 'h'))}</em> <small>Paris</small></div>${utc ? `<div class="jc-utc">${utc} UTC</div>` : ''}`,
-      utc ? `<div class="jc-h">Green flag <em>${utc.replace('h', ':')}</em> <small>UTC</small></div><div class="jc-utc">${mcEsc(String(c.Heure).replace('h', ':'))} Paris</div>`
-        : `<div class="jc-h">Green flag <em>${mcEsc(String(c.Heure).replace('h', ':'))}</em> <small>Paris</small></div>`) : ''}</div>
+      utc ? `<div class="jc-h">Green flag <em>${utc.replace('h', ':')}</em> <small>UTC</small></div><div class="jc-utc">${mcEsc(String(c.Heure).replace('h', ':'))} Paris${mcHeureUS(c.Heure) ? ` · ${mcHeureUS(c.Heure)}` : ''}</div>`
+        : `<div class="jc-h">Green flag <em>${mcEsc(String(c.Heure).replace('h', ':'))}</em> <small>Paris</small></div>${mcHeureUS(c.Heure) ? `<div class="jc-utc">${mcHeureUS(c.Heure)}</div>` : ''}`) : ''}</div>
     ${faits ? `<div class="faits">${faits}</div>` : ''}`;
   return mcAfficheCadre(lg, test ? mcAffT('Course test · Jour de course', 'Test race · Race day') : `${mcAffT('Manche', 'Round')} ${mcEsc(c.Manche)} · ${mcAffT('Jour de course', 'Race day')}`, mcEsc(circuit || o.nom), mcEsc(jour), corps);
 }

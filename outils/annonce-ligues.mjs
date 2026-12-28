@@ -59,6 +59,13 @@ function maintenantParis() {
   return { jour: `${p.day}/${p.month}/${p.year}`, minutes: +p.hour * 60 + +p.minute };
 }
 const enMinutes = h => { const m = String(h || '').trim().match(/^(\d{1,2})[:h](\d{2})/); return m ? +m[1] * 60 + +m[2] : null; };
+// « 21:20 » au format américain (« 9:20 PM »), en complément dans les messages anglais
+function heureUS(heure) {
+  const h = String(heure || '').match(/^(\d{1,2})[:h](\d{2})/);
+  if (!h) return '';
+  const n = +h[1] % 24;
+  return `${n % 12 || 12}:${h[2]} ${n < 12 ? 'AM' : 'PM'}`;
+}
 // heure de Paris d'un jour (« 11/12/2026 », « 21:20 ») en UTC (« 20h20 »)
 function heureUTC(dateTxt, heure) {
   const d = String(dateTxt || '').match(/^(\d{2})\/(\d{2})\/(\d{4})$/), h = String(heure || '').match(/^(\d{1,2})[:h](\d{2})/);
@@ -115,7 +122,7 @@ async function main() {
           texte: `🏁 **${l.nom} : c'est jour de course !** ${Number(c.Manche) <= 0 ? 'Course test' : `Manche ${c.Manche}`}${circuit ? `, ${circuit}` : ''}`
             + (c.Heure ? `, départ à ${String(c.Heure).replace(':', 'h')} heure de Paris${heureUTC(c.Date, c.Heure) ? ` (${heureUTC(c.Date, c.Heure)} UTC)` : ''}` : '') + `\n<${SITE}#${l.lg}>`,
           texteEn: `🏁 **${l.nom}: it's race day!** ${Number(c.Manche) <= 0 ? 'Test race' : `Round ${c.Manche}`}${circuit ? `, ${circuit}` : ''}`
-            + (c.Heure ? `, green flag at ${heureUTC(c.Date, c.Heure) ? `${heureUTC(c.Date, c.Heure).replace('h', ':')} UTC (${String(c.Heure).replace('h', ':')} Paris)` : `${String(c.Heure).replace('h', ':')} Paris time`}` : '') + `\n<${SITE}#${l.lg}>` });
+            + (c.Heure ? `, green flag at ${heureUTC(c.Date, c.Heure) ? `${heureUTC(c.Date, c.Heure).replace('h', ':')} UTC (${String(c.Heure).replace('h', ':')} Paris${heureUS(c.Heure) ? `, ${heureUS(c.Heure)}` : ''})` : `${String(c.Heure).replace('h', ':')} Paris time${heureUS(c.Heure) ? ` (${heureUS(c.Heure)})` : ''}`}` : '') + `\n<${SITE}#${l.lg}>` });
       });
     newsDuSite(html, l.lg).forEach(n => items.push({ type: 'news', cle: `news|${n.id}`,
       texte: `📰 **Nouvelle news ${l.nom} : ${n.titre}**\n<${SITE}#${l.lg}-news>`,
