@@ -1633,6 +1633,9 @@
   .mc-story.big h2 { font-size: clamp(28px, 2.6vw, 38px); }
   .mc-story p { margin: 0; font-size: 15px; line-height: 1.55; color: #c9d3e0; }
   .mc-story .mc-pill { align-self: flex-start; }
+  /* À la une : texte à droite quand le sujet de l'image est à gauche (data-une="droite" sur l'article) */
+  .mc-story.txt-droite { justify-content: flex-end; text-align: right; }
+  .mc-story.txt-droite .mc-pill { align-self: flex-end; }
 
   .mc-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; padding: 32px 0 8px; }
   .mc-chip { background: var(--panel); color: #fff; border: 0; border-radius: 999px; padding: 12px 22px; font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 16px; cursor: pointer; }
@@ -2765,7 +2768,7 @@
       <div class="mc-home" id="mcHome"></div>
       <div class="articles" id="newsArticles">
 
-                <div class="article-card" data-ligue="gta" data-mc-id="auto-club-le-phoenix-renait-de-ses-cendres">
+                <div class="article-card" data-ligue="gta" data-une="droite" data-mc-id="auto-club-le-phoenix-renait-de-ses-cendres">
           <img class="article-img" src="assets/gta-news-auto-club-victoire-carey.jpg" alt="La #81 de Joshua M. Carey franchit la ligne d&#x27;arrivée d&#x27;Auto Club sous le drapeau à damier, devant des tribunes pleines">
           <div class="article-body">
             <div class="article-date">30 décembre 2026, Meatball Magazine</div>
@@ -6963,7 +6966,7 @@ function mcCollectArticles() {
     const resume = p ? p.textContent.trim() : '';
     // identifiant stable tiré du titre français (lien direct meatball-mc.fr/#article-…), gardé même si la page passe en anglais
     if (!card.dataset.mcId) card.dataset.mcId = mcSlugArticle(titre);
-    return { i, card, id: card.dataset.mcId, img: img ? img.src : '', alt: img ? img.alt : '', date: date.trim(), titre: titre.trim(), resume, video: card.dataset.video || '' };
+    return { i, card, id: card.dataset.mcId, img: img ? img.src : '', alt: img ? img.alt : '', date: date.trim(), titre: titre.trim(), resume, video: card.dataset.video || '', une: card.dataset.une || '' };
   });
 }
 function mcSlugArticle(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80); }
@@ -6980,7 +6983,7 @@ function mcStory(a, cls, avecResume) {
   if (!a) return '';
   // texte entier coupé par le CSS (4 lignes) : le traducteur reconnaît ainsi la phrase complète
   const resume = avecResume && a.resume ? `<p class="mc-resume">${mcEsc(a.resume)}</p>` : '';
-  return `<button type="button" class="mc-story ${cls || ''}" onclick="mcOpenArticle(${a.i})">
+  return `<button type="button" class="mc-story ${cls || ''}${a.une === 'droite' ? ' txt-droite' : ''}" onclick="mcOpenArticle(${a.i})">
       ${a.img ? `<img src="${a.img}" alt="${mcEsc(a.alt)}" loading="lazy">` : ''}${a.video ? '<span class="mc-play" aria-hidden="true"></span>' : ''}
       <span class="mc-story-body">
         <span class="mc-kicker">${mcEsc(a.date)}</span>
