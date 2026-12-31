@@ -8620,7 +8620,7 @@ function mcRenderStats() {
   ], der, 'triable');
   el.innerHTML = `
     ${mcVoyage(tout.reduce((s, l) => s + (l.km || 0), 0), tout)}
-    <div class="mc-st-bloc">${mcStatsKpis(a)}<p class="mc-note">Km et tours : réels en GTA et en WCNL, calculés sur la distance de course ailleurs, estimés quand la distance n'est pas connue.</p></div>
+    <div class="mc-st-bloc">${mcStatsKpis(a)}<p class="mc-note">Ces stats ne prennent en compte que les résultats des courses de ligue (pas les courses officielles iRacing).</p></div>
     ${pantheon}
     <div class="mc-st-bloc"><div class="mc-st-tete"><h3>Classement par</h3><div class="mc-st-chips">${Object.entries(MC_ST_GROUPES).map(([k, t]) => `<button type="button" class="${k === _mcStGroupe ? 'active' : ''}" onclick="mcStatsGroupe('${k}')">${t}</button>`).join('')}</div></div>
 ${table}</div>
