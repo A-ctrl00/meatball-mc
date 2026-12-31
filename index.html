@@ -2818,6 +2818,16 @@
   .mc-wins-legende span { font-family: 'Saira Condensed', sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #ffd9c2; margin-top: 6px; }
   .mc-arrow.mc-arrow-clair { background: rgba(0,13,28,.8); border: 1px solid rgba(255,109,26,.7); }
   @media (max-width: 700px) { .mc-win.precedente { opacity: 0; } }
+  /* Nos pilotes (cartes Président / Vice-Président) aux codes des affiches */
+  .mc-dcard { background: rgba(0,13,28,.85); border: 1px solid rgba(255,109,26,.85); border-radius: 4px; padding: 10px; box-shadow: 0 0 16px rgba(255,109,26,.28), 0 24px 50px rgba(0,0,0,.45); }
+  .mc-dcard-in { border-radius: 2px; background: var(--mb-coin) right 18px bottom 0 / 12px 26px no-repeat, linear-gradient(180deg, rgba(0,13,28,.2), rgba(0,13,28,.92) 70%), #000d1c url(assets/fond-affiche-meatball-bleu.jpg) center / cover; }
+  .mc-dcard-in .car-fade { background: linear-gradient(180deg, rgba(0,13,28,0) 45%, rgba(0,13,28,.95) 100%); }
+  .mc-dcard .mc-num { background: linear-gradient(90deg, var(--orange), var(--btn)); color: #fff; font-family: 'Saira Condensed', sans-serif; font-style: italic; font-weight: 800; box-shadow: 4px 4px 0 rgba(0,0,0,.4); }
+  .mc-dcard-txt .g { align-self: flex-start; transform: skewX(-12deg); background: linear-gradient(90deg, var(--orange), var(--btn)); box-shadow: 3px 3px 0 rgba(0,0,0,.35); padding: 2px 10px;
+    font-family: 'Saira Condensed', sans-serif; font-size: 15px; letter-spacing: .1em; color: #fff; }
+  .mc-dcard-txt .nm { font-style: italic; text-shadow: 0 2px 12px rgba(0,0,0,.6); }
+  .mc-dcard-txt .st { align-self: flex-end; transform: skewX(-12deg); border: 1px solid rgba(255,109,26,.6); background: rgba(0,13,28,.8); padding: 1px 10px;
+    font-family: 'Saira Condensed', sans-serif; font-size: 16px; letter-spacing: .06em; text-transform: uppercase; color: #ffd9c2; }
   /* Calendrier : photo du circuit dans la case de la date */
   .mc-cal-ligne { grid-template-columns: 100px minmax(0, 1fr) minmax(0, 1.2fr); padding-left: 14px; }
   @media (max-width: 760px) { .mc-cal-ligne { grid-template-columns: 80px minmax(0, 1fr); } .mc-cal-date.photo { min-width: 76px; } .mc-cal-ligne.photo::before { grid-column: 1 / -1; right: -22px; } }
