@@ -1,14 +1,16 @@
 {
  "wcnl": {
   "vus": [
-   "news|wcnl-tout-est-pret-place-a-la-saison"
+   "news|wcnl-tout-est-pret-place-a-la-saison",
+   "en|news|wcnl-tout-est-pret-place-a-la-saison"
   ],
   "tests": [
    "Pré-saison 1|06/11/2026",
    "Pré-saison 2|13/11/2026",
    "Pré-saison 3|20/11/2026",
    "Pré-saison 4|27/11/2026"
-  ]
+  ],
+  "en": true
  },
  "gta": {
   "vus": [
