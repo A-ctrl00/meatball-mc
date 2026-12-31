@@ -1,0 +1,37 @@
+# Poster une affiche du dépôt sur le Discord de l'équipe (même salon que les annonces de courses), à la demande.
+name: Poster une affiche (équipe)
+
+on:
+  workflow_dispatch:
+    inputs:
+      fichier:
+        description: "Image du dépôt à poster (ex. assets/affiches/reveillon-2026.png)"
+        required: true
+      texte:
+        description: "Message (pour mentionner un rôle : <@&ID_DU_ROLE>)"
+        required: false
+        default: ''
+      role:
+        description: "ID du rôle à mentionner (facultatif, autorise la mention)"
+        required: false
+        default: ''
+
+jobs:
+  poster:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Poster sur Discord
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_COURSES }}
+          FICHIER: ${{ inputs.fichier }}
+          TEXTE: ${{ inputs.texte }}
+          ROLE: ${{ inputs.role }}
+        run: |
+          test -f "$FICHIER" || { echo "Fichier introuvable : $FICHIER"; exit 1; }
+          NOM=$(basename "$FICHIER")
+          PAYLOAD=$(jq -n --arg t "$TEXTE" --arg r "$ROLE" --arg n "$NOM" \
+            '{content: $t, allowed_mentions: {parse: [], roles: (if $r == "" then [] else [$r] end)}, attachments: [{id: 0, filename: $n}]}')
+          curl -sS --fail-with-body -F "payload_json=$PAYLOAD" -F "files[0]=@$FICHIER" "$WEBHOOK" > /dev/null
+          echo "Affiche postée : $NOM"
