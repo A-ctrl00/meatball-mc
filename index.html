@@ -2806,11 +2806,11 @@
   @media (min-width: 1600px) { .wrap { max-width: min(1880px, 94vw); } }
   /* Calendrier : photo du circuit dans la case de la date */
   .mc-cal-ligne { grid-template-columns: 100px minmax(0, 1fr) minmax(0, 1.2fr); padding-left: 14px; }
-  @media (max-width: 760px) { .mc-cal-ligne { grid-template-columns: 80px minmax(0, 1fr); } .mc-cal-date.photo { min-width: 76px; } .mc-cal-ligne.photo::before { width: 100%; } }
+  @media (max-width: 760px) { .mc-cal-ligne { grid-template-columns: 80px minmax(0, 1fr); } .mc-cal-date.photo { min-width: 76px; } .mc-cal-ligne.photo::before { grid-column: 1 / -1; right: -22px; } }
   .mc-cal-ligne.photo { position: relative; isolation: isolate; }
-  .mc-cal-ligne.photo::before { content: ''; position: absolute; z-index: -1; left: 0; top: 0; bottom: 0; width: 62%;
+  .mc-cal-ligne.photo::before { content: ''; position: absolute; z-index: -1; grid-column: 1 / 3; grid-row: 1; left: -14px; right: -9px; top: -16px; bottom: -16px;
     background: linear-gradient(90deg, rgba(0,13,28,.15), rgba(0,13,28,.55)), var(--ph) var(--php, center) / cover;
-    -webkit-mask-image: linear-gradient(90deg, #000 50%, transparent 100%); mask-image: linear-gradient(90deg, #000 50%, transparent 100%); opacity: .8; }
+    -webkit-mask-image: linear-gradient(90deg, #000 70%, transparent 100%); mask-image: linear-gradient(90deg, #000 70%, transparent 100%); opacity: .8; }
   .mc-cal-ligne.photo .mc-cal-info { text-shadow: 0 1px 6px rgba(0,0,0,.9); }
   .mc-cal-date.photo { position: relative; justify-content: center; min-width: 96px; }
   .mc-cal-date.photo b { font-family: 'Saira Condensed', sans-serif; font-style: italic; font-size: 40px; text-shadow: 0 2px 8px rgba(0,0,0,.8); }
