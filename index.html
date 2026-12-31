@@ -8227,8 +8227,7 @@ function mcRenderCal() {
       <div class="mc-cal-date${ph ? ' photo' : ''}"><b>${d.getDate()}</b><span>${['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][d.getMonth()]}</span></div>
       <div class="mc-cal-info">
         <span class="mc-kicker mc-cal-ligue" style="--lc:${({ GTA: '#FF2E9A', WCNL: '#3D8BFF' })[c[1]] || (typeof MC_PP_COULEUR_LIGUE !== 'undefined' && MC_PP_COULEUR_LIGUE[c[1]]) || '#FF7A2E'}">${mcEsc(div.nom)} · Manche ${c[4]}/${c[5]}${j === 0 ? ' · <em>Ce soir</em>' : ''}</span>
-        <b>${mcEsc(c[2])}</b>
-        <span class="mc-note">${mcEsc(c[3])}</span>
+        <b title="${mcEsc(c[3])}">${mcEsc(c[2])}</b>
       </div>
       <div class="mc-cal-pilotes">${pilotes.length ? pilotes.map(n => `<span title="${mcEsc(n)}"><b>${mcEsc(mcNomCourt(n))}</b></span>`).join('') : `<span class="vide">${mcLigneRows().length ? 'Pilotes à confirmer' : 'Chargement des pilotes…'}</span>`}</div>
     </div>`;
