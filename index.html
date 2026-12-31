@@ -8131,11 +8131,18 @@ function mcAjusterSoiree() {
   const principal = blocs.find(b => !b.classList.contains('mc-res-extra'));
   if (!box._mcRO && window.ResizeObserver) { box._mcRO = new ResizeObserver(() => { clearTimeout(window._mcSoireeT); window._mcSoireeT = setTimeout(mcAjusterSoiree, 80); }); box._mcRO.observe(box); }
   if (!principal || window.innerWidth < 1200 || !box.clientWidth || !principal.offsetWidth) return;
+  blocs.forEach(b => { b.style.zoom = ''; });
   const gap = parseFloat(getComputedStyle(box).columnGap) || 18;
-  const parRang = Math.max(1, Math.floor((box.clientWidth + gap) / (principal.offsetWidth + gap)));
+  const base = principal.offsetWidth;
+  const parRang = Math.max(1, Math.floor((box.clientWidth + gap) / (base + gap)));
   const n = blocs.length - extras.length;
   const libres = (parRang - n % parRang) % parRang;
   extras.slice(0, libres).forEach(b => b.classList.add('vu'));
+  // les cadres s'agrandissent pour occuper toute la largeur, alignés sur les autres parties
+  if (n + libres >= parRang) {
+    const k = (box.clientWidth - gap * (parRang - 1)) / (parRang * base);
+    if (k > 1.01) blocs.forEach(b => { b.style.zoom = k.toFixed(4); });
+  }
 }
 window.addEventListener('resize', () => { clearTimeout(window._mcSoireeT); window._mcSoireeT = setTimeout(mcAjusterSoiree, 150); });
 
