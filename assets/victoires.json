@@ -38,5 +38,15 @@
   "date": "27/12/2026",
   "circuit": "Oulton Park Circuit",
   "horsSheet": true
+ },
+ {
+  "id": "1588248403526291476",
+  "img": "assets/victoires/johann-bourgouin-10-suzuka-291476.jpg",
+  "pilote": "Johann Bourgouin",
+  "num": "10",
+  "ligue": "Officiel iRacing",
+  "date": "31/12/2026",
+  "circuit": "Suzuka",
+  "horsSheet": true
  }
 ]
