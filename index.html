@@ -2708,15 +2708,15 @@
 <style id="mb-theme">
   /* ===== Thème Meatball MC (31/12/2026) : un seul fond animé (fumée + traits néon) pour toute la page,
      cadres noirs à 80 % avec bordure néon. Couleurs par onglet : Meatball orange, GTA rose/magenta, WCNL bleu + traits orange. ===== */
-  html { background: #040408; }
+  html { background: #000d1c; }
   html.mb-gta { background: #070208; }
   html.mb-wcnl { background: #02060e; }
   body, body.mc-theme-gta, body.mc-theme-wcnl { background: transparent !important; }
   .mb-fond { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
   .mb-fond canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .mb-fond.statique { background: radial-gradient(60% 70% at 72% 50%, rgba(var(--mb-rgb), .28), rgba(var(--mb-rgb), .08) 45%, transparent 75%); }
-  :root { --black: #040408; --panel: rgba(8,8,13,.8); --panel-2: rgba(22,16,18,.84); --line: rgba(255,109,26,.3);
-    --mb-neon: #FF6D1A; --mb-rgb: 255,109,26; --mb-fond: rgba(4,4,8,.8);
+  :root { --black: #000d1c; --panel: rgba(0,13,28,.8); --panel-2: rgba(10,26,48,.84); --line: rgba(255,109,26,.3);
+    --mb-neon: #FF6D1A; --mb-rgb: 255,109,26; --mb-fond: rgba(0,13,28,.8);
     --mb-coin: linear-gradient(113deg, transparent calc(50% - 1.5px), var(--mb-neon) calc(50% - 1.5px), var(--mb-neon) calc(50% + 1.5px), transparent calc(50% + 1.5px)); }
   body.mc-theme-gta { --black: #070208; --panel: rgba(14,7,16,.8); --panel-2: rgba(26,11,29,.84); --line: rgba(236,7,196,.32);
     --mb-neon: #FF1F8E; --mb-rgb: 255,31,142; --mb-fond: rgba(7,2,8,.8); }
@@ -2726,7 +2726,7 @@
   body.mc-theme-gta #gtaFond, body.mc-theme-wcnl #wcnlFond { background: none !important; z-index: -1 !important; }
   body.mc-theme-gta #gtaFond img, body.mc-theme-wcnl #wcnlFond img { opacity: .07 !important; }
   .hero { background: transparent !important; }
-  .site-header { background: rgba(4,4,8,.82) !important; box-shadow: 0 1px 0 rgba(var(--mb-rgb), .45), 0 8px 30px rgba(var(--mb-rgb), .1) !important; }
+  .site-header { background: rgba(0,13,28,.84) !important; box-shadow: 0 1px 0 rgba(var(--mb-rgb), .45), 0 8px 30px rgba(var(--mb-rgb), .1) !important; }
   body.mc-theme-gta .site-header { background: rgba(7,2,8,.84) !important; }
   body.mc-theme-wcnl .site-header { background: rgba(2,6,14,.84) !important; }
   .mc-pub { background: var(--mb-fond); box-shadow: 0 0 0 1px rgba(var(--mb-rgb), .55), 0 0 16px rgba(var(--mb-rgb), .18); }
@@ -2739,7 +2739,18 @@
     box-shadow: 0 0 14px rgba(var(--mb-rgb), .2), inset 0 0 18px rgba(var(--mb-rgb), .05) !important;
   }
   .gta-infos > div { border-left-width: 3px !important; }
-  .mc-race-next { background: transparent !important; }
+  /* Affiches de l'équipe (Discord) : nouvelle direction artistique, fond fumée + traits figé, cartes néon */
+  .mc-res { background: #000d1c url(assets/fond-affiche-meatball-bleu.jpg) center / cover !important; }
+  .mc-res h2 { font-style: italic; font-weight: 900; }
+  .mc-res-p { background: var(--mb-coin) right 14px top 0 / 9px 20px no-repeat, var(--mb-coin) right 25px top 0 / 7px 14px no-repeat, rgba(0,13,28,.8) !important;
+    border: 1px solid rgba(255,109,26,.85) !important; box-shadow: 0 0 10px rgba(255,109,26,.22), inset 0 0 14px rgba(255,109,26,.06); }
+  .mc-res-tag { background: rgba(255,109,26,.18); color: #ffd9c2; box-shadow: inset 0 0 0 1px rgba(255,109,26,.6); }
+  .mc-res-tag.pod { background: var(--orange); color: #fff; box-shadow: none; }
+  .mc-res-sf span, .mc-res-f { color: #cbbfb7 !important; }
+  .mc-race { background: #000d1c url(assets/fond-affiche-meatball-bleu.jpg) right center / cover !important; }
+  .mc-race-next { background: rgba(0,13,28,.8) !important; border-top: 1px solid rgba(255,109,26,.6); }
+  .mc-race-main { background: transparent !important; }
+  .mc-race-main h2, .mc-race-main h3 { font-style: italic; }
   .mc-panel h2, .mc-panel h3, .mc-race h2, .mc-race h3, .board h2 { font-style: italic; }
   @media (prefers-reduced-motion: reduce) { .mb-fond canvas { transition: none; } }
 </style>
@@ -8286,9 +8297,9 @@ mcBuildHome();
 (function () {
 const MeatballFond = (() => {
   const THEMES = {
-    meatball: { couleur: '#FF7A00', neon: '#FF6D1A', teinte: [.86, .62, .42], fond: '#040408' },
-    gta: { couleur: '#E010C8', neon: '#FF1F8E', teinte: [.92, .8, .95], fond: '#070208' },
-    wcnl: { couleur: '#0A5CFF', neon: '#FF7A00', teinte: [.75, .9, 1], fond: '#02060e' } };
+    meatball: { couleur: '#FF7A00', neon: '#FF6D1A', teinte: [.86, .62, .42], fond: '#000d1c', bleu: true },
+    gta: { couleur: '#E010C8', neon: '#FF1F8E', teinte: [.92, .8, .95], fond: '#070208', bleu: false },
+    wcnl: { couleur: '#0A5CFF', neon: '#FF7A00', teinte: [.75, .9, 1], fond: '#02060e', bleu: false } };
   const R = { ...THEMES.meatball, intensite: 1, vitesse: 1, traits: 6, anime: true };
   let hote, gl, prog, cvF, cvT, ctx, U = {}, t0 = performance.now(), tPause = 0, temps = 0, dernier = 0, raf = 0, actif = true;
   const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -8296,7 +8307,7 @@ const MeatballFond = (() => {
 
   const VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
   const FS = `precision highp float;
-uniform vec2 R;uniform float T;uniform vec3 C;uniform float I;uniform vec3 K;uniform vec3 B;
+uniform vec2 R;uniform float T;uniform vec3 C;uniform float I;uniform vec3 K;uniform vec3 B;uniform float BL;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
  return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
@@ -8309,7 +8320,7 @@ void main(){
  vec2 uv=gl_FragCoord.xy/R;float a=R.x/R.y;
  vec2 p=vec2(uv.x*a,uv.y)*2.4;
  float s=.02*2.4*a;
- float d=couche(p,vec2(s,.35*s))*.6+couche(p*1.35+vec2(7.,3.),vec2(-.75*s,.45*s))*.4;
+ float d1=couche(p,vec2(s,.35*s)); float d2=couche(p*1.35+vec2(7.,3.),vec2(-.75*s,.45*s)); float d=d1*.6+d2*.4;
  float masque=smoothstep(.06,.72,uv.x)*(.72+.28*exp(-pow((uv.x-.7)/.22,2.)))*(1.-.25*smoothstep(.85,1.,uv.y));
  float fum=smoothstep(.32,.86,d)*masque*I;
  vec2 g=(uv-vec2(.72,.5))*vec2(a*.75,1.);
@@ -8318,6 +8329,8 @@ void main(){
  vec3 sombre=chaud*vec3(.34,.12,.30);
  vec3 c=B;
  c+=chaud*lueur*.20;
+ float fb=smoothstep(.30,.80,d2)*(.55+.45*(1.-masque))*I*.9;
+ c+=vec3(.05,.22,.70)*fb*.20*(1.-smoothstep(.2,.8,fum))*step(.5,BL);
  c+=mix(sombre,chaud,smoothstep(.05,.9,fum))*fum*1.05;
  c=1.-exp(-c*1.15);
  gl_FragColor=vec4(c,1.);}`;
@@ -8335,7 +8348,7 @@ void main(){
     const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    ['R', 'T', 'C', 'I', 'K', 'B'].forEach(k => U[k] = gl.getUniformLocation(prog, k));
+    ['R', 'T', 'C', 'I', 'K', 'B', 'BL'].forEach(k => U[k] = gl.getUniformLocation(prog, k));
     return true;
   }
 
@@ -8354,7 +8367,7 @@ void main(){
   function dessiner() {
     const w = innerWidth, h = innerHeight;
     if (gl) {
-      gl.uniform2f(U.R, cvF.width, cvF.height); gl.uniform1f(U.T, temps); gl.uniform3fv(U.C, rgb(R.couleur)); gl.uniform1f(U.I, R.intensite); gl.uniform3fv(U.K, R.teinte); gl.uniform3fv(U.B, rgb(R.fond));
+      gl.uniform2f(U.R, cvF.width, cvF.height); gl.uniform1f(U.T, temps); gl.uniform3fv(U.C, rgb(R.couleur)); gl.uniform1f(U.I, R.intensite); gl.uniform3fv(U.K, R.teinte); gl.uniform3fv(U.B, rgb(R.fond)); gl.uniform1f(U.BL, R.bleu ? 1 : 0);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
     ctx.clearRect(0, 0, w, h);
