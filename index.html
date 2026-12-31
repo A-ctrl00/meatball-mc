@@ -8455,7 +8455,7 @@ function mcStatsFiltre(ls) {
 function mcStatsGroupe(g) { _mcStGroupe = g; mcRenderStats(); }
 // Le voyage de l'équipe : km de toute l'équipe, en tours de la Terre puis en route vers la Lune et les planètes
 const MC_ETAPES = [
-  ['🌍', 'Tour de la Terre', 40075], ['🌕', 'La Lune', 384400], ['♀️', 'Vénus', 38000000], ['🔴', 'Mars', 54600000], ['☿️', 'Mercure', 77000000],
+  ['🌍', 'Tour de la Terre', 40075], ['🌕', 'La Lune', 384400], ['🔁', 'Aller-retour Terre-Lune', 768800], ['🔭', 'Le télescope James Webb', 1500000], ['🚀', 'La mission Artemis I', 2250000], ['☄️', 'La comète de Halley (passage de 1910)', 22400000], ['♀️', 'Vénus', 38000000], ['🔴', 'Mars', 54600000], ['☿️', 'Mercure', 77000000],
   ['🟠', 'Jupiter', 588000000], ['🪐', 'Saturne', 1200000000], ['🔵', 'Uranus', 2600000000], ['🌀', 'Neptune', 4300000000]
 ];
 function mcVoyage(km, ls) {
@@ -8470,9 +8470,9 @@ function mcVoyage(km, ls) {
       <div><span class="mc-voy-k">Km parcourus par toute l'équipe</span><b class="mc-voy-km">${n(km)} km</b></div>
       <div class="mc-voy-terre"><span>🌍</span><div><b>${tours.toFixed(tours < 10 ? 2 : 1).replace('.', ',')}</b><i>tour${tours >= 2 ? 's' : ''} de la Terre</i></div></div>
     </div>
-    ${cible ? `<div class="mc-voy-cap"><span>En route vers ${cible[1] === 'La Lune' ? 'la Lune' : cible[1]} ${cible[0]}</span><b>${pctTxt} %</b></div>
+    ${cible ? `<div class="mc-voy-cap"><span>En route vers ${/^L[ae] /.test(cible[1]) ? cible[1].replace(/^L/, 'l') : cible[1]} ${cible[0]}</span><b>${pctTxt} %</b></div>
     <div class="mc-voy-barre"><i style="width:${Math.max(pct, .6)}%"></i></div>
-    <div class="mc-note">Encore ${n(cible[2] - km)} km avant d'arriver sur ${cible[1] === 'La Lune' ? 'la Lune' : cible[1]}.</div>` : '<div class="mc-voy-cap"><span>Le système solaire est conquis 🚀</span></div>'}
+    <div class="mc-note">Encore ${n(cible[2] - km)} km avant d'arriver sur ${/^L[ae] /.test(cible[1]) ? cible[1].replace(/^L/, 'l') : cible[1]}.</div>` : '<div class="mc-voy-cap"><span>Le système solaire est conquis 🚀</span></div>'}
     ${mcStatsFun(km, ls || [])}
     <ol class="mc-voy-etapes">${MC_ETAPES.slice(1).map(e => `<li class="${km >= e[2] ? 'ok' : cible && e === cible ? 'cours' : ''}"><span>${e[0]}</span><b>${e[1]}</b><i>${n(e[2])} km</i></li>`).join('')}</ol>
   </div>`;
