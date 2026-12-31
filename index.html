@@ -8529,7 +8529,7 @@ function mcStatsFun(km, ls, hub) {
     ['🛞', n(pneus), 'pneus usés jusqu\'à la corde'],
     ['💥', n(xTot), 'X récoltés, soit ' + n(xTot / 4) + ' Meatballs cabossées'],
     ['📈', n(gain), 'places gagnées en course'],
-    ['🍝', n(km * 1000 / 0.25 / 1e6) + ' millions', 'de spaghettis de 25 cm mis bout à bout']
+    ['🍝', n(km * 1000 / 0.25 / 500), 'paquets de spaghettis de 500 g (' + n(km * 1000 / 0.25 / 1e6) + ' millions de spaghettis de 25 cm mis bout à bout)']
   ];
   return `<div class="mc-fun">${f.map(([ic, v, t]) => `<div><span>${ic}</span><b>${v}</b><i>${t}</i></div>`).join('')}</div>`;
 }
