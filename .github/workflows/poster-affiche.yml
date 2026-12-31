@@ -1,5 +1,6 @@
-# Poster une affiche du dépôt sur le Discord de l'équipe (même salon que les annonces de courses), à la demande.
-name: Poster une affiche (équipe)
+# Poster une affiche du dépôt sur Discord, à la demande : salon des annonces de l'équipe (par défaut),
+# ou salons des affiches de la GTA et de la WCNL (français et anglais).
+name: Poster une affiche
 
 on:
   workflow_dispatch:
@@ -15,6 +16,10 @@ on:
         description: "ID du rôle à mentionner (facultatif, autorise la mention)"
         required: false
         default: ''
+      salon:
+        description: "Salon : equipe, gta, gta_en, wcnl ou wcnl_en"
+        required: false
+        default: 'equipe'
 
 jobs:
   poster:
@@ -24,12 +29,23 @@ jobs:
       - uses: actions/checkout@v4
       - name: Poster sur Discord
         env:
-          WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_COURSES }}
+          W_EQUIPE: ${{ secrets.DISCORD_WEBHOOK_COURSES }}
+          W_GTA: ${{ secrets.DISCORD_WEBHOOK_GTA }}
+          W_GTA_EN: ${{ secrets.DISCORD_WEBHOOK_GTA_EN }}
+          W_WCNL: ${{ secrets.DISCORD_WEBHOOK_WCNL }}
+          W_WCNL_EN: ${{ secrets.DISCORD_WEBHOOK_WCNL_EN }}
+          SALON: ${{ inputs.salon }}
           FICHIER: ${{ inputs.fichier }}
           TEXTE: ${{ inputs.texte }}
           ROLE: ${{ inputs.role }}
         run: |
           test -f "$FICHIER" || { echo "Fichier introuvable : $FICHIER"; exit 1; }
+          case "${SALON:-equipe}" in
+            equipe) WEBHOOK="$W_EQUIPE" ;; gta) WEBHOOK="$W_GTA" ;; gta_en) WEBHOOK="$W_GTA_EN" ;;
+            wcnl) WEBHOOK="$W_WCNL" ;; wcnl_en) WEBHOOK="$W_WCNL_EN" ;;
+            *) echo "Salon inconnu : $SALON"; exit 1 ;;
+          esac
+          test -n "$WEBHOOK" || { echo "Pas de webhook enregistré pour le salon « $SALON » (secret GitHub manquant)"; exit 1; }
           NOM=$(basename "$FICHIER")
           PAYLOAD=$(jq -n --arg t "$TEXTE" --arg r "$ROLE" --arg n "$NOM" \
             '{content: $t, allowed_mentions: {parse: [], roles: (if $r == "" then [] else [$r] end)}, attachments: [{id: 0, filename: $n}]}')
