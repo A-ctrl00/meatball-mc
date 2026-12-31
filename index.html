@@ -2638,10 +2638,10 @@
   body.mc-theme-gta .cart-fab, body.mc-theme-gta .mc-cart-fab { background: #EC07C4; }
 
   /* ===== Bandeau pub maison : Meatball MC, GTA et WCNL en boucle ===== */
-  .mc-pub { position: relative; margin: 12px 0 26px; height: 132px; border-radius: 14px; overflow: hidden;
+  .mc-pub { position: relative; margin: 24px 0; height: 132px; border-radius: 14px; overflow: hidden;
     background: #0a1628; box-shadow: 0 0 0 1px var(--line), 0 10px 30px rgba(0,0,0,.35); }
   /* Écran large : logo et menu sur une ligne, le bandeau colle au bas de l en-tête et garde le même écart avant la couverture */
-  @media (min-width: 1501px) { .mc-pub { margin: 0 0 36px; } }
+  @media (min-width: 1501px) { .mc-pub { margin: 36px 0 0; } .mc-pub + .tab-panel { padding-top: 4px; } }
   .mc-pub-tag { position: absolute; top: 8px; right: 10px; z-index: 5; font: 700 10px/1 'Saira Condensed', sans-serif; letter-spacing: .12em;
     color: rgba(255,255,255,.75); background: rgba(0,0,0,.45); padding: 4px 6px; border-radius: 4px; }
   .mc-pub-slide { position: absolute; inset: 0; display: flex; align-items: center; gap: 18px; padding: 0 22px; cursor: pointer;
@@ -2830,6 +2830,30 @@
     font-family: 'Saira Condensed', sans-serif; font-size: 16px; letter-spacing: .06em; text-transform: uppercase; color: #ffd9c2; }
   .mc-cal-ligue { font-family: 'Saira Condensed', sans-serif !important; font-size: 19px !important; font-weight: 800 !important; letter-spacing: .08em !important; color: var(--lc) !important;
     text-shadow: 0 1px 3px rgba(0,0,0,.95), 0 0 2px rgba(0,0,0,.9) !important; border-left: 4px solid var(--lc); padding-left: 8px; line-height: 1.1; }
+  /* Rejoins le convoi aux codes des affiches */
+  .mc-join { background: var(--mb-coin) right 26px top 0 / 16px 34px no-repeat, var(--mb-coin) right 46px top 0 / 11px 22px no-repeat,
+      linear-gradient(90deg, rgba(0,13,28,.92) 0%, rgba(0,13,28,.7) 55%, rgba(0,13,28,.35) 100%), #000d1c url(assets/fond-affiche-meatball-bleu.jpg) center / cover !important;
+    border: 1px solid rgba(255,109,26,.85) !important; border-radius: 4px !important; box-shadow: 0 0 18px rgba(255,109,26,.25), inset 0 0 30px rgba(255,109,26,.05) !important; }
+  .mc-join h2 { font-style: italic; text-shadow: 0 4px 20px rgba(0,0,0,.6); }
+  .mc-join p { font-size: 18px; color: #e6dcd5; }
+  .mc-join .left > b { font-family: 'Saira Condensed', sans-serif !important; font-size: 15px; letter-spacing: .14em; text-transform: uppercase; color: var(--orange); margin-bottom: -12px; }
+  .mc-socials a { border-radius: 0; transform: skewX(-12deg); background: rgba(0,13,28,.85); border: 1px solid rgba(255,109,26,.7); box-shadow: 3px 3px 0 rgba(0,0,0,.35); transition: background .2s; }
+  .mc-socials a:hover { background: linear-gradient(90deg, var(--orange), var(--btn)); }
+  .mc-socials a svg { transform: skewX(12deg); }
+  .mc-words { align-items: flex-end; gap: 12px; }
+  .mc-words span { display: inline-block; transform: skewX(-12deg); background: linear-gradient(90deg, var(--orange), var(--btn)); box-shadow: 4px 4px 0 rgba(0,0,0,.4); padding: 2px 22px;
+    font-family: 'Saira Condensed', sans-serif; font-style: italic; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #fff; }
+  .mc-words span:nth-child(even) { background: rgba(0,13,28,.85); border: 1px solid rgba(255,109,26,.85); }
+  /* Menu : plus gros, police des affiches */
+  @media (min-width: 1200px) {
+    .tab-btn { font: 700 clamp(19px, 1.25vw, 25px) 'Saira Condensed', sans-serif; text-transform: uppercase; letter-spacing: .06em; padding: 10px clamp(12px, .9vw, 18px); }
+    .tab-btn[data-tab="login"] { border-radius: 0; transform: skewX(-12deg); background: rgba(0,13,28,.85); border: 1px solid rgba(255,109,26,.7); padding: 8px 20px; margin-left: 8px; }
+  }
+  .mc-pr .mc-rank-row .who { flex: 0 1 auto; }
+  .mc-pr .mc-rank-car { flex: 1 1 auto; display: flex; justify-content: center; align-items: center; min-width: 0; height: 130px; margin: -26px 0 -20px; }
+  .mc-pr .mc-rank-car img { height: 100%; max-width: 100%; object-fit: contain; filter: drop-shadow(0 6px 6px rgba(0,0,0,.6)); }
+  .mc-pr .mc-rank-car img.brut { border-radius: 4px; -webkit-mask-image: radial-gradient(ellipse 60% 55% at 50% 55%, #000 55%, transparent 100%); mask-image: radial-gradient(ellipse 60% 55% at 50% 55%, #000 55%, transparent 100%); }
+  @media (max-width: 640px) { .mc-pr .mc-rank-car { display: none; } }
   /* Calendrier : photo du circuit dans la case de la date */
   .mc-cal-ligne { grid-template-columns: 100px minmax(0, 1fr) minmax(0, 1.2fr); padding-left: 14px; }
   @media (max-width: 760px) { .mc-cal-ligne { grid-template-columns: 80px minmax(0, 1fr); } .mc-cal-date.photo { min-width: 76px; } .mc-cal-ligne.photo::before { grid-column: 1 / -1; right: -22px; } }
@@ -8265,7 +8289,7 @@ function mcRenderData() {
       const avant = (window._ligueRows || []).length ? mcRangsIlYa7Jours(tous) : null;
       top.innerHTML = liste.map(x => {
         const g = (_gradesByName[x.nom] || {}).grade || '';
-        return `<div class="mc-rank-row"><span class="n">${String(x.rang).padStart(2, '0')}${avant ? mcEvoRang(x.rang, avant[x.nom]) : ''}</span><span class="who"><b title="${mcEsc(x.nom)}"><i>${mcEsc(x.nom)}</i></b><span>${mcEsc(mcGradeTexte(g))}</span></span><span class="pts">${mcEsc(x.points)}<small>PTS</small></span></div>`;
+        return `<div class="mc-rank-row"><span class="n">${String(x.rang).padStart(2, '0')}${avant ? mcEvoRang(x.rang, avant[x.nom]) : ''}</span><span class="who"><b title="${mcEsc(x.nom)}"><i>${mcEsc(x.nom)}</i></b><span>${mcEsc(mcGradeTexte(g))}</span></span>${(() => { const pool = MC_VOITURES.filter(v => v.pilote === x.nom && v.img); const v = pool.length ? pool[Math.floor(Math.random() * pool.length)] : mcVoitureDe(x.nom); if (!v || !v.img) return '<span class="mc-rank-car"></span>'; const d = mcDetoure(v.img); return `<span class="mc-rank-car"><img src="${d}" alt="" loading="lazy" onerror="if(!this.dataset.e){this.dataset.e=1;this.src='${v.img}';this.classList.add('brut')}"></span>`; })()}<span class="pts">${mcEsc(x.points)}<small>PTS</small></span></div>`;
       }).join('') + '<div class="mc-note" style="padding-top:4px">Points des 5 dernières courses de ligue.</div>';
     }
   }
