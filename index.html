@@ -2847,7 +2847,7 @@
   .mc-words span:nth-child(even) { background: rgba(0,13,28,.85); border: 1px solid rgba(255,109,26,.85); }
   /* Menu : plus gros, police des affiches */
   @media (min-width: 1200px) {
-    .tab-btn { font: 700 clamp(19px, 1.25vw, 25px) 'Saira Condensed', sans-serif; text-transform: uppercase; letter-spacing: .06em; padding: 10px clamp(12px, .9vw, 18px); }
+    .tab-btn { font: 700 clamp(17px, 1.08vw, 24px) 'Saira Condensed', sans-serif; text-transform: uppercase; letter-spacing: .06em; padding: 10px clamp(9px, .75vw, 16px); }
     .tab-btn[data-tab="login"] { border-radius: 0; transform: skewX(-12deg); background: rgba(0,13,28,.85); border: 1px solid rgba(255,109,26,.7); padding: 8px 20px; margin-left: 8px; }
   }
   .mc-pr .mc-rank-row .who { flex: 0 1 auto; }
@@ -2883,6 +2883,52 @@
   #tab-shop .shop-page-btn { border-radius: 0 !important; transform: skewX(-12deg); background: rgba(0,13,28,.85) !important; border: 1px solid rgba(255,109,26,.5) !important; font-family: 'Saira Condensed', sans-serif; letter-spacing: .06em; }
   #tab-shop .shop-page-btn.active { background: linear-gradient(90deg, var(--orange), var(--btn)) !important; border-color: transparent !important; }
   .cart-fab { border-radius: 0 !important; transform: skewX(-12deg); box-shadow: 0 0 16px rgba(255,109,26,.45), 3px 3px 0 rgba(0,0,0,.35) !important; }
+  /* Calendrier cliquable : réaction au survol, pilotes vers leur fiche */
+  .mc-cal-ligne { cursor: pointer; transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+  .mc-cal-ligne:hover, .mc-cal-ligne:focus-visible { transform: translateY(-3px); border-color: rgba(255,140,60,1) !important; box-shadow: 0 0 22px rgba(255,109,26,.45), inset 0 0 22px rgba(255,109,26,.08) !important; outline: none; }
+  .mc-cal-ligne:hover .mc-cal-voit img { transform: translateX(10px) scale(1.04); }
+  .mc-cal-voit img { transition: transform .35s ease; }
+  .mc-cal-pilotes span.lien { cursor: pointer; transition: transform .15s, filter .15s; }
+  .mc-cal-pilotes span.lien:hover { filter: brightness(1.2); transform: skewX(-12deg) translateY(-2px); }
+  /* Fenêtre d'une course */
+  .mc-cal-modal { position: fixed; inset: 0; z-index: 9000; display: none; align-items: flex-start; justify-content: center; padding: 4vh 16px; overflow-y: auto; background: rgba(0,6,14,.82); backdrop-filter: blur(4px); }
+  .mc-cal-modal.open { display: flex; }
+  .mc-cal-modal-in { position: relative; width: min(1100px, 100%); display: flex; flex-direction: column; gap: 18px; }
+  .mc-cal-modal-x { position: absolute; top: -6px; right: -6px; z-index: 5; width: 42px; height: 42px; border: 1px solid rgba(255,109,26,.8); background: rgba(0,13,28,.95); color: #fff; font-size: 26px; cursor: pointer; transform: skewX(-12deg); }
+  .mc-cal-hist { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+  .mc-cal-hist li { display: grid; grid-template-columns: 90px 1fr 1fr 110px; gap: 10px; padding: 6px 10px; background: rgba(0,13,28,.7); border-left: 3px solid var(--orange); font-family: 'Saira Condensed', sans-serif; font-size: 16px; }
+  .mc-cal-hist li i { font-style: normal; color: #cbbfb7; } .mc-cal-hist li em { font-style: italic; font-weight: 800; text-align: right; color: var(--orange); }
+  /* Onglet Stats de l'équipe */
+  .mc-st-filtres { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; margin: 6px 0 18px; }
+  .mc-st-filtres label { display: flex; flex-direction: column; gap: 4px; font: 700 13px 'Saira Condensed', sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--orange); }
+  .mc-st-filtres select { min-width: 170px; padding: 8px 10px; background: rgba(0,13,28,.9); border: 1px solid rgba(255,109,26,.6); color: #fff; font: 600 16px 'Saira Condensed', sans-serif; }
+  .mc-st-raz { padding: 8px 14px; background: none; border: 1px solid rgba(255,109,26,.6); color: #ffd9c2; font: 700 14px 'Saira Condensed', sans-serif; letter-spacing: .08em; text-transform: uppercase; transform: skewX(-12deg); cursor: pointer; }
+  .mc-st-kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; margin-bottom: 18px; }
+  .mc-st-kpi { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; background: rgba(0,13,28,.85); border: 1px solid rgba(255,109,26,.5); }
+  .mc-st-kpi b { font: italic 800 32px/1 'Saira Condensed', sans-serif; color: #fff; text-shadow: 0 0 12px rgba(255,109,26,.45); }
+  .mc-st-kpi span { font: 600 13px 'Saira Condensed', sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #ffd9c2; }
+  .mc-st-kpi.fort { background: linear-gradient(135deg, rgba(255,109,26,.35), rgba(0,13,28,.85)); border-color: rgba(255,109,26,.9); }
+  .mc-st-bloc { padding: 18px 20px; margin-bottom: 18px; background: var(--mb-coin) right 22px top 0 / 14px 30px no-repeat, var(--mb-coin) right 38px top 0 / 10px 20px no-repeat, rgba(0,13,28,.85);
+    border: 1px solid rgba(255,109,26,.75); border-radius: 4px; box-shadow: 0 0 14px rgba(255,109,26,.18); }
+  .mc-st-bloc h3 { margin: 0 0 10px; font: italic 800 26px 'Saira Condensed', sans-serif; text-transform: uppercase; letter-spacing: .03em; }
+  .mc-st-bloc h4 { margin: 18px 0 4px; font: 700 15px 'Saira Condensed', sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--orange); }
+  .mc-st-tete { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+  .mc-st-tete h3 { margin: 0; }
+  .mc-st-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .mc-st-chips button { padding: 6px 16px; background: rgba(0,13,28,.9); border: 1px solid rgba(255,109,26,.6); color: #fff; transform: skewX(-12deg); cursor: pointer;
+    font: 700 15px 'Saira Condensed', sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+  .mc-st-chips button.active { background: linear-gradient(90deg, var(--orange), var(--btn)); border-color: transparent; box-shadow: 3px 3px 0 rgba(0,0,0,.35); }
+  .mc-st-recs { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+  .mc-st-rec { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; background: rgba(0,13,28,.8); border: 1px solid rgba(255,109,26,.45); cursor: pointer; transition: border-color .15s, transform .15s; }
+  .mc-st-rec:hover { border-color: rgba(255,109,26,1); transform: translateY(-2px); }
+  .mc-st-rec span { font: 700 13px 'Saira Condensed', sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--orange); }
+  .mc-st-rec b { font: italic 800 22px 'Saira Condensed', sans-serif; text-transform: uppercase; }
+  .mc-st-rec i { font: 500 15px 'Saira Condensed', sans-serif; font-style: normal; color: #cbbfb7; }
+  #tab-stats .gta-table, #mcCalStats .gta-table { font-family: 'Saira Condensed', sans-serif; font-size: 16px; }
+  #tab-stats .gta-table th, #mcCalStats .gta-table th { color: var(--orange); letter-spacing: .08em; text-transform: uppercase; }
+  @media (max-width: 640px) { .mc-cal-hist li { grid-template-columns: 70px 1fr 80px; } .mc-cal-hist li i { display: none; } }
+  /* En-tête : place réservée au bouton de langue, le menu ne passe plus dessous */
+  @media (min-width: 1501px) { .site-header { grid-template-columns: minmax(max-content, 1fr) auto minmax(150px, 1fr); } }
   /* Calendrier : photo du circuit dans la case de la date */
   .mc-cal-ligne { grid-template-columns: 100px minmax(0, 1fr) minmax(160px, 320px) minmax(0, 1.2fr); padding-left: 14px; }
   .mc-cal-voit { align-self: stretch; display: flex; align-items: center; justify-content: center; margin: -14px 0; min-height: 90px; }
@@ -2938,6 +2984,7 @@
     <nav class="tab-nav" aria-label="Navigation principale">
     <button class="tab-btn active" data-tab="news">News</button>
     <button class="tab-btn" data-tab="ranking">Power Ranking</button>
+    <button class="tab-btn" data-tab="stats">Stats équipe</button>
     <button class="tab-btn" data-tab="chapitre">Le Convoi</button>
     <button class="tab-btn" data-tab="tutos" id="tabBtnTutos" style="display:none;">Les Tutos</button>
     <button class="tab-btn" data-tab="ressources" id="tabBtnRessources" style="display:none;">Ressources Graphiques</button>
@@ -3974,6 +4021,15 @@
       </section>
     </div>
 
+    <div class="tab-panel" id="tab-stats">
+      <section>
+        <div class="section-title">Stats de l'équipe</div>
+        <p class="pr-astuce">Tous les résultats du club en ligue. Filtre par pilote, ligue, circuit, voiture ou année, puis regroupe et trie comme tu veux.</p>
+        <div class="mc-st-filtres" id="mcStFiltres"></div>
+        <div id="mcStats"><div class="mc-note">Chargement des résultats…</div></div>
+      </section>
+    </div>
+
     <div class="tab-panel" id="tab-rejoindre">
       <section>
         <div class="section-title">Nous rejoindre</div>
@@ -4158,6 +4214,7 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
     btn.classList.add('active');
     document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    if (btn.dataset.tab === 'stats') { try { mcRenderStats(); } catch (e) { console.error('Stats :', e); } }
     // l'onglet GTA habille tout le site aux couleurs de la ligue
     document.body.classList.toggle('mc-theme-gta', btn.dataset.tab === 'gta');
     document.body.classList.toggle('mc-theme-wcnl', btn.dataset.tab === 'wcnl');
@@ -8078,8 +8135,8 @@ function mcCoursePassee(c) {
 function mcCourseAVenir(c, auj) { const d = new Date(c[0] + 'T00:00:00'); return d > auj || (+d === +auj && !mcCoursePassee(c)); }
 
 // cible (facultatif) : une course précise du calendrier, utilisé par l'annonce Discord automatique
-function mcRenderRace(cible) {
-  const el = document.getElementById('mcRace');
+function mcRenderRace(cible, elCible) {
+  const el = elCible || document.getElementById('mcRace');
   if (!el) return;
   const auj = new Date(); auj.setHours(0, 0, 0, 0);
   const course = cible || MC_CALENDRIER.find(c => mcCourseAVenir(c, auj));
@@ -8264,6 +8321,167 @@ function mcChargerInscritsLigues(courses) {
     charge[code]().then(() => { try { mcRenderCal(); mcRenderRace(); } catch (e) {} }).catch(() => {});
   });
 }
+
+// ===== Stats de l'équipe : tous les résultats de RESULTATS LIGUE, filtrables et regroupables =====
+function mcStatsLignes() {
+  const nb = v => { const n = parseInt(String(v || '').trim(), 10); return isNaN(n) ? null : n; };
+  return mcLigneRows().map(r => {
+    const q = String(r[4] || '').trim();
+    return {
+      date: mcDate(r[0]), dateTxt: String(r[0] || '').trim(), pilote: String(r[1]).trim(),
+      ligue: String(r[2] || '').trim(), pos: nb(r[3]), qual: nb(q), nq: /nq/i.test(q),
+      tour: /^oui/i.test(String(r[5] || '').trim()), x: parseFloat(String(r[7] || '').replace(',', '.')),
+      circuit: String(r[9] || '').trim(), voiture: String(r[10] || '').trim(), pts: parseFloat(r[26])
+    };
+  }).filter(l => l.pilote && l.date && !(typeof mcParti === 'function' && mcParti(l.pilote) && false));
+}
+function mcNomLigue(c) { return ((typeof MC_DIVISIONS !== 'undefined' ? MC_DIVISIONS : []).find(x => x.code === c) || { nom: c }).nom; }
+function mcStatsAgg(ls) {
+  const n = ls.length, pos = ls.filter(l => l.pos !== null), q = ls.filter(l => l.qual !== null && !l.nq), x = ls.filter(l => !isNaN(l.x));
+  const g = ls.filter(l => l.pos !== null && l.qual !== null);
+  const moy = (a, f) => a.length ? a.reduce((s, l) => s + f(l), 0) / a.length : null;
+  return {
+    n, v: pos.filter(l => l.pos === 1).length, pod: pos.filter(l => l.pos <= 3).length, t5: pos.filter(l => l.pos <= 5).length,
+    t10: pos.filter(l => l.pos <= 10).length, moyPos: moy(pos, l => l.pos), best: pos.length ? Math.min(...pos.map(l => l.pos)) : null,
+    moyQ: moy(q, l => l.qual), poles: q.filter(l => l.qual === 1).length, tour: n ? ls.filter(l => l.tour).length / n : null,
+    x: moy(x, l => l.x), gain: moy(g, l => l.qual - l.pos), pts: ls.reduce((s, l) => s + (isNaN(l.pts) ? 0 : l.pts), 0),
+    pilotes: new Set(ls.map(l => l.pilote)).size, circuits: new Set(ls.map(l => l.circuit)).size
+  };
+}
+const mcF1 = v => v === null || v === undefined || isNaN(v) ? '–' : v.toFixed(1).replace('.', ',');
+const mcPct = v => v === null ? '–' : Math.round(v * 100) + ' %';
+const mcGainTxt = v => v === null ? '–' : (v > 0 ? '+' : '') + mcF1(v);
+function mcStatsKpis(a) {
+  const t = (v, l, fort) => `<div class="mc-st-kpi${fort ? ' fort' : ''}"><b>${v}</b><span>${l}</span></div>`;
+  return `<div class="mc-st-kpis">${t(a.n, a.n > 1 ? 'courses' : 'course')}${t(a.v, a.v > 1 ? 'victoires' : 'victoire', a.v)}${t(a.pod, 'podiums', a.pod)}${t(a.t5, 'top 5')}${t(a.t10, 'top 10')}${t(mcF1(a.moyPos), 'arrivée moy.')}${t(mcF1(a.moyQ), 'qualif moy.')}${t(a.poles, a.poles > 1 ? 'poles' : 'pole')}${t(mcPct(a.tour), 'dans le tour')}${t(mcGainTxt(a.gain), 'places gagnées / course')}${t(mcF1(a.x), 'X moy.')}</div>`;
+}
+let _mcStGroupe = 'pilote';
+const MC_ST_GROUPES = { pilote: 'Pilote', circuit: 'Circuit', voiture: 'Voiture', ligue: 'Ligue' };
+function mcStatsFiltre(ls) {
+  const v = id => (document.getElementById(id) || {}).value || '';
+  const f = { pilote: v('mcStPilote'), ligue: v('mcStLigue'), circuit: v('mcStCircuit'), voiture: v('mcStVoiture'), annee: v('mcStAnnee') };
+  return ls.filter(l => (!f.pilote || l.pilote === f.pilote) && (!f.ligue || l.ligue === f.ligue) && (!f.circuit || l.circuit === f.circuit)
+    && (!f.voiture || l.voiture === f.voiture) && (!f.annee || String(l.date.getFullYear()) === f.annee));
+}
+function mcStatsGroupe(g) { _mcStGroupe = g; mcRenderStats(); }
+function mcRenderStats() {
+  const el = document.getElementById('mcStats');
+  if (!el) return;
+  const tout = mcStatsLignes();
+  if (!tout.length) { el.innerHTML = '<div class="mc-note">Chargement des résultats…</div>'; return; }
+  // filtres (créés une fois, valeurs conservées)
+  const box = document.getElementById('mcStFiltres');
+  if (box && !box.dataset.ok) {
+    const opts = (id, lab, vals, fmt) => `<label>${lab}<select id="${id}" onchange="mcRenderStats()"><option value="">Tous</option>${vals.map(v => `<option value="${mcEsc(v)}">${mcEsc(fmt ? fmt(v) : v)}</option>`).join('')}</select></label>`;
+    const u = k => [...new Set(tout.map(l => l[k]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr'));
+    box.innerHTML = opts('mcStPilote', 'Pilote', u('pilote')) + opts('mcStLigue', 'Ligue', u('ligue'), mcNomLigue) + opts('mcStCircuit', 'Circuit', u('circuit'))
+      + opts('mcStVoiture', 'Voiture', u('voiture')) + opts('mcStAnnee', 'Année', [...new Set(tout.map(l => String(l.date.getFullYear())))].sort().reverse())
+      + `<button type="button" class="mc-st-raz" onclick="document.querySelectorAll('#mcStFiltres select').forEach(s=>s.value='');mcRenderStats()">Tout effacer</button>`;
+    box.dataset.ok = 1;
+  }
+  const ls = mcStatsFiltre(tout);
+  const a = mcStatsAgg(ls);
+  // regroupement
+  const groupes = {};
+  ls.forEach(l => { const k = l[_mcStGroupe] || '–'; (groupes[k] = groupes[k] || []).push(l); });
+  const lignes = Object.entries(groupes).map(([k, g]) => ({ k, ...mcStatsAgg(g) })).sort((x, y) => y.n - x.n);
+  const nomG = k => _mcStGroupe === 'pilote' ? `<a class="gta-lien" href="#" onclick="mcOuvrirPilote(${mcEsc(JSON.stringify(k))});return false">${mcEsc(k)}</a>`
+    : _mcStGroupe === 'ligue' ? mcEsc(mcNomLigue(k)) : mcEsc(k);
+  const table = gtaTable([
+    { t: MC_ST_GROUPES[_mcStGroupe], f: r => nomG(r.k), v: r => r.k },
+    { t: 'Courses', num: 1, f: r => r.n, v: r => r.n },
+    { t: 'Vict.', num: 1, f: r => r.v || '–', v: r => r.v },
+    { t: 'Podiums', num: 1, f: r => r.pod || '–', v: r => r.pod },
+    { t: 'Top 5', num: 1, f: r => r.t5 || '–', v: r => r.t5 },
+    { t: 'Top 10', num: 1, f: r => r.t10 || '–', v: r => r.t10 },
+    { t: 'Meilleur', num: 1, f: r => r.best ? 'P' + r.best : '–', v: r => r.best ?? '' },
+    { t: 'Arrivée moy.', num: 1, f: r => mcF1(r.moyPos), v: r => r.moyPos ?? '' },
+    { t: 'Qualif moy.', num: 1, f: r => mcF1(r.moyQ), v: r => r.moyQ ?? '' },
+    { t: 'Places +/-', num: 1, f: r => mcGainTxt(r.gain), v: r => r.gain ?? '' },
+    { t: 'Dans le tour', num: 1, f: r => mcPct(r.tour), v: r => r.tour ?? '' },
+    { t: 'X moy.', num: 1, f: r => mcF1(r.x), v: r => r.x ?? '' },
+    ...(_mcStGroupe !== 'pilote' ? [{ t: 'Pilotes', num: 1, f: r => r.pilotes, v: r => r.pilotes }] : [])
+  ], lignes, 'triable');
+  // records (au moins 5 courses pour les moyennes)
+  const parP = {}; ls.forEach(l => (parP[l.pilote] = parP[l.pilote] || []).push(l));
+  const P = Object.entries(parP).map(([k, g]) => ({ k, ...mcStatsAgg(g) }));
+  const P3 = P.filter(p => p.n >= 5);
+  const top = (arr, f, asc) => arr.filter(p => f(p) !== null && !isNaN(f(p))).sort((x, y) => asc ? f(x) - f(y) : f(y) - f(x))[0];
+  const rem = ls.filter(l => l.pos !== null && l.qual !== null).sort((x, y) => (y.qual - y.pos) - (x.qual - x.pos))[0];
+  const rec = [
+    ['Le plus de victoires', top(P, p => p.v || null), p => `${p.v} victoire${p.v > 1 ? 's' : ''}`],
+    ['Le plus de podiums', top(P, p => p.pod || null), p => `${p.pod} podiums`],
+    ['Le plus régulier', top(P3, p => p.moyPos, true), p => `arrivée moy. ${mcF1(p.moyPos)}`],
+    ['Le plus rapide en qualif', top(P3, p => p.moyQ, true), p => `qualif moy. ${mcF1(p.moyQ)}`],
+    ['Le roi de la remontée', top(P3, p => p.gain), p => `${mcGainTxt(p.gain)} places / course`],
+    ['Le plus propre', top(P3, p => p.x, true), p => `${mcF1(p.x)} X / course`],
+    ['Toujours dans le tour', top(P3, p => p.tour), p => `${mcPct(p.tour)} des courses`],
+    ['Le plus présent', top(P, p => p.n), p => `${p.n} courses`]
+  ].filter(r => r[1]).map(([t, p, f]) => `<div class="mc-st-rec" onclick="mcOuvrirPilote(${mcEsc(JSON.stringify(p.k))})"><span>${t}</span><b>${mcEsc(p.k)}</b><i>${f(p)}</i></div>`).join('')
+    + (rem && rem.qual - rem.pos > 0 ? `<div class="mc-st-rec" onclick="mcOuvrirPilote(${mcEsc(JSON.stringify(rem.pilote))})"><span>Plus grosse remontée</span><b>${mcEsc(rem.pilote)}</b><i>P${rem.qual} → P${rem.pos} · ${mcEsc(rem.circuit)}</i></div>` : '');
+  // derniers résultats
+  const der = [...ls].sort((x, y) => y.date - x.date).slice(0, 15);
+  const derniers = gtaTable([
+    { t: 'Date', f: l => mcEsc(l.dateTxt), v: l => l.date.getTime() },
+    { t: 'Pilote', f: l => `<a class="gta-lien" href="#" onclick="mcOuvrirPilote(${mcEsc(JSON.stringify(l.pilote))});return false">${mcEsc(l.pilote)}</a>`, v: l => l.pilote },
+    { t: 'Ligue', f: l => mcEsc(mcNomLigue(l.ligue)) },
+    { t: 'Circuit', f: l => mcEsc(l.circuit) },
+    { t: 'Qualif', num: 1, f: l => l.qual ? 'P' + l.qual + (l.nq ? ' nq' : '') : '–', v: l => l.qual ?? '' },
+    { t: 'Arrivée', num: 1, f: l => l.pos ? `<b>P${l.pos}</b>` : '–', v: l => l.pos ?? '' },
+    { t: 'X', num: 1, f: l => isNaN(l.x) ? '–' : l.x, v: l => isNaN(l.x) ? '' : l.x }
+  ], der, 'triable');
+  el.innerHTML = `
+    ${mcStatsKpis(a)}
+    <div class="mc-st-bloc"><div class="mc-st-tete"><h3>Classement par</h3><div class="mc-st-chips">${Object.entries(MC_ST_GROUPES).map(([k, t]) => `<button type="button" class="${k === _mcStGroupe ? 'active' : ''}" onclick="mcStatsGroupe('${k}')">${t}</button>`).join('')}</div></div>
+      <p class="mc-note">Clique sur le titre d'une colonne pour trier.</p>${table}</div>
+    ${rec ? `<div class="mc-st-bloc"><h3>Records</h3><div class="mc-st-recs">${rec}</div></div>` : ''}
+    <div class="mc-st-bloc"><h3>Derniers résultats</h3>${derniers}</div>`;
+}
+
+// Fenêtre d'une course du calendrier : l'affiche de l'équipe + les stats de l'équipe sur ce circuit
+function mcMemeCircuit(a, b) {
+  const n = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const road = s => /road|routier|roval|boot|\bgp\b/.test(n(s));
+  const base = s => n(s).replace(/\(.*?\)/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  const A = base(a), B = base(b);
+  if (!A || !B) return false;
+  if (road(a) !== road(b)) return false;
+  return A === B || A.startsWith(B) || B.startsWith(A) || A.split(' ').slice(0, 2).join(' ') === B.split(' ').slice(0, 2).join(' ');
+}
+function mcCalOuvrir(idx) {
+  const c = (window._mcCalAvenir || [])[idx];
+  if (!c) return;
+  let m = document.getElementById('mcCalModal');
+  if (!m) {
+    m = document.createElement('div'); m.id = 'mcCalModal'; m.className = 'mc-cal-modal';
+    m.innerHTML = '<div class="mc-cal-modal-in" role="dialog" aria-modal="true"><button type="button" class="mc-cal-modal-x" aria-label="Fermer" onclick="mcCalFermer()">×</button><div class="mc-race" id="mcCalRace"></div><div id="mcCalStats"></div></div>';
+    m.addEventListener('click', e => { if (e.target === m) mcCalFermer(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') mcCalFermer(); });
+    document.body.appendChild(m);
+  }
+  mcRenderRace(c, document.getElementById('mcCalRace'));
+  const ls = mcStatsLignes().filter(l => mcMemeCircuit(l.circuit, c[3]) || mcMemeCircuit(l.circuit, c[2]));
+  const st = document.getElementById('mcCalStats');
+  if (!ls.length) st.innerHTML = `<div class="mc-st-bloc"><h3>L'équipe à ${mcEsc(c[2])}</h3><p class="mc-note">Pas encore de résultat de l'équipe sur ce circuit : ce sera une première.</p></div>`;
+  else {
+    const parP = {}; ls.forEach(l => (parP[l.pilote] = parP[l.pilote] || []).push(l));
+    const P = Object.entries(parP).map(([k, g]) => ({ k, ...mcStatsAgg(g) })).sort((x, y) => (x.best ?? 99) - (y.best ?? 99) || y.n - x.n);
+    const tP = gtaTable([
+      { t: 'Pilote', f: r => `<a class="gta-lien" href="#" onclick="mcCalFermer();mcOuvrirPilote(${mcEsc(JSON.stringify(r.k))});return false">${mcEsc(r.k)}</a>`, v: r => r.k },
+      { t: 'Courses', num: 1, f: r => r.n, v: r => r.n },
+      { t: 'Meilleur', num: 1, f: r => r.best ? 'P' + r.best : '–', v: r => r.best ?? '' },
+      { t: 'Arrivée moy.', num: 1, f: r => mcF1(r.moyPos), v: r => r.moyPos ?? '' },
+      { t: 'Qualif moy.', num: 1, f: r => mcF1(r.moyQ), v: r => r.moyQ ?? '' },
+      { t: 'Podiums', num: 1, f: r => r.pod || '–', v: r => r.pod },
+      { t: 'Dans le tour', num: 1, f: r => mcPct(r.tour), v: r => r.tour ?? '' }
+    ], P, 'triable');
+    const hist = [...ls].sort((x, y) => y.date - x.date).slice(0, 12).map(l => `<li><span>${mcEsc(l.dateTxt)}</span><b>${mcEsc(l.pilote)}</b><i>${mcEsc(mcNomLigue(l.ligue))}</i><em>${l.qual ? 'P' + l.qual + ' → ' : ''}${l.pos ? 'P' + l.pos : '–'}</em></li>`).join('');
+    st.innerHTML = `<div class="mc-st-bloc"><h3>L'équipe à ${mcEsc(c[2])}</h3>${mcStatsKpis(mcStatsAgg(ls))}${tP}<h4>Historique</h4><ul class="mc-cal-hist">${hist}</ul></div>`;
+  }
+  m.classList.add('open'); document.body.style.overflow = 'hidden';
+}
+function mcCalFermer() { const m = document.getElementById('mcCalModal'); if (m && m.classList.contains('open')) { m.classList.remove('open'); document.body.style.overflow = ''; } }
+
 // Photos des circuits (Wikimedia Commons, licences libres) pour le calendrier
 const MC_CIRCUITS_PHOTOS = {"Sonoma": ["assets/circuits/sonoma.jpg", "", "", "0% 50%"], "Charlotte": ["assets/circuits/charlotte.jpg", "", "", "40% 72%"], "Daytona": ["assets/circuits/daytona.jpg", "", "", "0% 50%"], "Nürburgring": ["assets/circuits/nurburgring.jpg", "", "", "0% 50%"], "Nurburgring": ["assets/circuits/nurburgring.jpg", "", "", "0% 50%"], "Nordschleife": ["assets/circuits/nurburgring.jpg", "", "", "0% 50%"], "Knoxville": ["assets/circuits/knoxville.jpg", "", "", "0% 50%"], "Eldora": ["assets/circuits/eldora.jpg", "", "", "0% 50%"], "Langley": ["assets/circuits/langley.jpg", "", "", "0% 50%"], "Lanier": ["assets/circuits/lanier.jpg", "", "", "0% 50%"], "Southern National": ["assets/circuits/southern-national.jpg", "", "", "0% 55%"], "Bowman Gray": ["assets/circuits/bowman-gray.jpg", "", "", "0% 60%"], "Lucas Oil": ["assets/circuits/lucas-oil.jpg", "", "", "0% 50%"], "Indianapolis Raceway Park": ["assets/circuits/lucas-oil.jpg", "", "", "0% 50%"], "Oulton Park": ["assets/circuits/oulton-park.jpg", "", "", "0% 50%"], "USA International": ["assets/circuits/usa-international.jpg", "", "", "0% 50%"], "Kern County": ["assets/circuits/kern.jpg", "", "", "0% 55%"], "Kern": ["assets/circuits/kern.jpg", "", "", "0% 55%"], "Bullring": ["assets/circuits/bullring.jpg", "", "", "30% 50%"], "New Hampshire": ["assets/circuits/new-hampshire.jpg", "", "", "0% 50%"], "Loudon": ["assets/circuits/new-hampshire.jpg", "", "", "0% 50%"], "Martinsville": ["assets/circuits/martinsville.jpg", "", "", "0% 50%"], "Texas Motor Speedway": ["assets/circuits/texas.jpg", "", "", "0% 55%"], "North Wilkesboro": ["assets/circuits/north-wilkesboro.jpg", "", "", "0% 50%"], "Barcelona": ["assets/circuits/barcelone.jpg", "", "", "0% 50%"], "Barcelone": ["assets/circuits/barcelone.jpg", "", "", "0% 50%"], "Catalunya": ["assets/circuits/barcelone.jpg", "", "", "0% 50%"], "Watkins Glen": ["assets/circuits/watkins-glen.jpg", "", "", "0% 55%"], "Nashville": ["assets/circuits/nashville.jpg", "", "", "0% 50%"], "Dover": ["assets/circuits/dover.jpg", "", "", "30% 45%"], "Motegi": ["assets/circuits/motegi.jpg", "", "", "0% 60%"], "Road Atlanta": ["assets/circuits/road-atlanta.jpg", "", "", "0% 50%"], "Road America": ["assets/circuits/road-america.jpg", "", "", "30% 50%"], "Le Mans": ["assets/circuits/le-mans.jpg", "", "", "0% 50%"], "Sarthe": ["assets/circuits/le-mans.jpg", "", "", "0% 50%"], "Monza": ["assets/circuits/monza.jpg", "", "", "0% 50%"], "Spa": ["assets/circuits/spa.jpg", "", "", "0% 45%"], "Rockingham": ["assets/circuits/rockingham.jpg", "", "", "0% 50%"], "Talladega": ["assets/circuits/talladega.jpg", "", "", "0% 50%"], "Gateway": ["assets/circuits/gateway.jpg", "", "", "20% 50%"], "World Wide Technology Raceway": ["assets/circuits/gateway.jpg", "", "", "20% 50%"], "Circuit of the Americas": ["assets/circuits/cota.jpg", "", "", "30% 60%"], "COTA": ["assets/circuits/cota.jpg", "", "", "30% 60%"], "Fuji": ["assets/circuits/fuji.jpg", "", "", "30% 40%"], "Paul Ricard": ["assets/circuits/paul-ricard.jpg", "", "", "0% 50%"], "Dover International Speedway": ["assets/circuits/dover.jpg", "", "", "30% 45%"], "Michigan International Speedway": ["assets/circuits/michigan.jpg", "", "", "0% 75%"], "Homestead-Miami Speedway": ["assets/circuits/homestead.jpg", "", "", "0% 55%"], "Kansas Speedway": ["assets/circuits/kansas.jpg", "", "", "0% 45%"], "Bristol Motor Speedway": ["assets/circuits/bristol.jpg", "", "", "0% 50%"], "Auto Club Speedway": ["assets/circuits/auto-club.jpg", "", "", "0% 62%"], "Atlanta Motor Speedway": ["assets/circuits/atlanta.jpg", "", "", "0% 50%"], "Kentucky Speedway": ["assets/circuits/kentucky.jpg", "", "", "0% 55%"], "Richmond International Raceway": ["assets/circuits/richmond.jpg", "", "", "0% 50%"], "Iowa Speedway": ["assets/circuits/iowa.jpg", "", "", "0% 50%"], "Milwaukee Mile": ["assets/circuits/milwaukee.jpg", "", "", "30% 50%"], "Charlotte Motor Speedway": ["assets/circuits/charlotte.jpg", "", "", "40% 72%"], "Las Vegas Motor Speedway": ["assets/circuits/las-vegas.jpg", "", "", "0% 40%"], "Pocono Raceway": ["assets/circuits/pocono.jpg", "", "", "0% 50%"], "Indianapolis Motor Speedway": ["assets/circuits/indianapolis.jpg", "", "", "0% 50%"], "Daytona International Speedway": ["assets/circuits/daytona.jpg", "", "", "0% 50%"], "Streets of Long Beach": ["assets/circuits/long-beach.jpg", "", "", "0% 55%"], "Chicagoland Speedway": ["assets/circuits/chicagoland.jpg", "", "", "40% 48%"], "Detroit Belle Isle": ["assets/circuits/detroit.jpg", "", "", "0% 55%"], "Phoenix Raceway": ["assets/circuits/phoenix.jpg", "", "", "0% 50%"], "Nashville Superspeedway": ["assets/circuits/nashville.jpg", "", "", "0% 50%"], "Darlington Raceway": ["assets/circuits/darlington.jpg", "", "", "0% 50%"], "Watkins Glen (Classic Boot)": ["assets/circuits/watkins-glen.jpg", "", "", "0% 55%"]};
 function mcPhotoCircuit(nom) {
@@ -8302,20 +8520,21 @@ function mcRenderCal() {
   const avenir = MC_CALENDRIER.filter(c => mcCourseAVenir(c, auj)).slice(0, 10);
   if (!avenir.length) { el.innerHTML = '<p class="mc-note">Aucune course programmée pour le moment.</p>'; return; }
   mcChargerInscritsLigues(avenir);
-  el.innerHTML = `<div class="mc-cal-liste">${avenir.map(c => {
+  window._mcCalAvenir = avenir;
+  el.innerHTML = `<div class="mc-cal-liste">${avenir.map((c, idx) => {
     const d = new Date(c[0] + 'T00:00:00');
     const div = MC_DIVISIONS.find(x => x.code === c[1]) || { nom: c[1] };
     const pilotes = mcEngagesCourse(c);
     const ph = mcPhotoCircuit(c[3]);
     const j = Math.round((d - auj) / 86400000);
-    return `<div class="mc-cal-ligne${ph ? ' photo' : ''}"${ph ? ` style="--ph:url('${ph.url}');--php:${ph.pos}"${ph.credit ? ` title="${mcEsc(ph.credit)}"` : ''}` : ''}>
+    return `<div class="mc-cal-ligne${ph ? ' photo' : ''}" role="button" tabindex="0" onclick="mcCalOuvrir(${idx})" onkeydown="if(event.key==='Enter')mcCalOuvrir(${idx})"${ph ? ` style="--ph:url('${ph.url}');--php:${ph.pos}"${ph.credit ? ` title="${mcEsc(ph.credit)}"` : ''}` : ''}>
       <div class="mc-cal-date${ph ? ' photo' : ''}"><b>${d.getDate()}</b><span>${['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][d.getMonth()]}</span></div>
       <div class="mc-cal-info">
         <span class="mc-kicker mc-cal-ligue" style="--lc:${({ GTA: '#FF2E9A', WCNL: '#3D8BFF' })[c[1]] || (typeof MC_PP_COULEUR_LIGUE !== 'undefined' && MC_PP_COULEUR_LIGUE[c[1]]) || '#FF7A2E'}">${mcEsc(div.nom)} · Manche ${c[4]}/${c[5]}${j === 0 ? ' · <em>Ce soir</em>' : ''}</span>
         <b title="${mcEsc(c[3])}">${mcEsc(c[2])}</b>
       </div>
       ${mcVoitureCalendrier(c, pilotes)}
-      <div class="mc-cal-pilotes">${pilotes.length ? pilotes.map(n => `<span title="${mcEsc(n)}"><b>${mcEsc(mcNomCourt(n))}</b></span>`).join('') : `<span class="vide">${mcLigneRows().length ? 'Pilotes à confirmer' : 'Chargement des pilotes…'}</span>`}</div>
+      <div class="mc-cal-pilotes">${pilotes.length ? pilotes.map(n => `<span class="lien" title="Fiche de ${mcEsc(n)}" onclick="event.stopPropagation();mcOuvrirPilote(${mcEsc(JSON.stringify(n))})"><b>${mcEsc(mcNomCourt(n))}</b></span>`).join('') : `<span class="vide">${mcLigneRows().length ? 'Pilotes à confirmer' : 'Chargement des pilotes…'}</span>`}</div>
     </div>`;
   }).join('')}</div>`;
 }
@@ -8338,6 +8557,7 @@ function mcRenderData() {
   sur(mcWinsCompter);
   sur(mcRenderSoiree);
   sur(mcRenderCal);
+  sur(mcRenderStats);
   sur(() => mcGarage(0));
   sur(mcRenderConvoi);
   // Top 3 du Power Ranking
