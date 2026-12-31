@@ -8482,7 +8482,8 @@ function mcHubSansDoublon(ligue) {
 }
 // Le voyage de l'équipe : km de toute l'équipe, en tours de la Terre puis en route vers la Lune et les planètes
 const MC_ETAPES = [
-  ['🌍', 'Tour de la Terre', 40075], ['🌕', 'La Lune', 384400], ['🔁', 'Aller-retour Terre-Lune', 768800], ['🔭', 'Le télescope James Webb', 1500000], ['🚀', 'La mission Artemis I', 2250000], ['☄️', 'La comète de Halley (passage de 1910)', 22400000], ['♀️', 'Vénus', 38000000], ['🔴', 'Mars', 54600000], ['☿️', 'Mercure', 77000000],
+  ['🛰️', 'La Station spatiale (ISS)', 400], ['🌐', 'Le diamètre de la Terre', 12742], ['📡', 'Les satellites géostationnaires', 35786], ['🌍', 'Le tour de la Terre', 40075],
+  ['🌎', 'Deux tours de la Terre', 80150], ['🩸', 'Les vaisseaux sanguins d\'un humain', 100000], ['🌗', 'La moitié du chemin vers la Lune', 192200], ['🍁', 'Les côtes du Canada', 243000], ['🌕', 'La Lune', 384400], ['🔁', 'Aller-retour Terre-Lune', 768800], ['🔭', 'Le télescope James Webb', 1500000], ['🚀', 'La mission Artemis I', 2250000], ['☄️', 'La comète de Halley', 22400000], ['♀️', 'Vénus', 38000000], ['🔴', 'Mars', 54600000], ['☿️', 'Mercure', 77000000],
   ['🟠', 'Jupiter', 588000000], ['🪐', 'Saturne', 1200000000], ['🔵', 'Uranus', 2600000000], ['🌀', 'Neptune', 4300000000]
 ];
 function mcVoyage(kmLigue, ls, hub) {
@@ -8492,7 +8493,7 @@ function mcVoyage(kmLigue, ls, hub) {
   const n = v => Math.round(v).toLocaleString('fr-FR');
   const tours = km / 40075;
   const i = MC_ETAPES.findIndex(e => km < e[2]);
-  const cible = i < 0 ? null : MC_ETAPES[Math.max(i, 1)];
+  const cible = i < 0 ? null : MC_ETAPES[i];
   const pct = cible ? Math.min(100, km / cible[2] * 100) : 100;
   const pctTxt = pct < 1 ? pct.toFixed(3).replace('.', ',') : pct.toFixed(1).replace('.', ',');
   return `<div class="mc-st-bloc mc-voy">
@@ -8500,12 +8501,12 @@ function mcVoyage(kmLigue, ls, hub) {
       <div><span class="mc-voy-k">Km parcourus par toute l'équipe</span><b class="mc-voy-km">${n(km)} km</b></div>
       <div class="mc-voy-terre"><span>🌍</span><div><b>${tours.toFixed(tours < 10 ? 2 : 1).replace('.', ',')}</b><i>tour${tours >= 2 ? 's' : ''} de la Terre</i></div></div>
     </div>
-    ${cible ? `<div class="mc-voy-cap"><span>En route vers ${/^L[ae] /.test(cible[1]) ? cible[1].replace(/^L/, 'l') : cible[1]} ${cible[0]}</span><b>${pctTxt} %</b></div>
+    ${cible ? `<div class="mc-voy-cap"><span>Prochaine étape : ${cible[1]} ${cible[0]}</span><b>${pctTxt} %</b></div>
     <div class="mc-voy-barre"><i style="width:${Math.max(kmLigue / cible[2] * 100, .6)}%"></i>${kmHub ? `<i class="hub" style="width:${kmHub / cible[2] * 100}%"></i>` : ''}</div>
     <div class="mc-voy-leg"><span><i></i>Courses de ligue : ${n(kmLigue)} km</span><span class="hub"><i></i>Optima Hub (officielles, practices…) : ${n(kmHub)} km</span></div>
-    <div class="mc-note">Encore ${n(cible[2] - km)} km avant d'arriver sur ${/^L[ae] /.test(cible[1]) ? cible[1].replace(/^L/, 'l') : cible[1]}.</div>` : '<div class="mc-voy-cap"><span>Le système solaire est conquis 🚀</span></div>'}
+    <div class="mc-note">Encore ${n(cible[2] - km)} km avant la prochaine étape, et ${n(Math.max(0, 384400 - km))} km avant la Lune.</div>` : '<div class="mc-voy-cap"><span>Le système solaire est conquis 🚀</span></div>'}
     ${mcStatsFun(km, ls || [], hub)}
-    <ol class="mc-voy-etapes">${MC_ETAPES.slice(1).map(e => `<li class="${km >= e[2] ? 'ok' : cible && e === cible ? 'cours' : ''}"><span>${e[0]}</span><b>${e[1]}</b><i>${n(e[2])} km</i></li>`).join('')}</ol>
+    <ol class="mc-voy-etapes">${MC_ETAPES.map(e => `<li class="${km >= e[2] ? 'ok' : cible && e === cible ? 'cours' : ''}"><span>${e[0]}</span><b>${e[1]}</b><i>${n(e[2])} km</i></li>`).join('')}</ol>
   </div>`;
 }
 // Stats fun de toute l'équipe, à partir des km et des résultats
