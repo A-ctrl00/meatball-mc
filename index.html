@@ -20,7 +20,7 @@
 <meta name="twitter:title" content="Le Meatball MC">
 <meta name="twitter:description" content="Site officiel du Meatball MC">
 <meta name="twitter:image" content="https://meatball-mc.fr/og-image.png">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&family=Inter:wght@400;500;600&family=Racing+Sans+One&family=Saira+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&family=Inter:wght@400;500;600&family=Racing+Sans+One&family=Saira+Condensed:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
     --black: #001226;
@@ -39,7 +39,7 @@
     margin: 0;
     background: var(--black);
     color: var(--text);
-    font-family: 'Inter', sans-serif;
+    font-family: 'Saira Condensed', sans-serif;
   }
   .wrap { max-width: 900px; margin: 0 auto; padding: 0 20px 60px; }
 
@@ -894,7 +894,7 @@
     background: var(--panel-2);
     border: 1px solid var(--line);
     color: var(--text);
-    font-family: 'Inter', sans-serif;
+    font-family: 'Saira Condensed', sans-serif;
     font-size: 13px;
     padding: 7px 14px;
     border-radius: 20px;
@@ -1198,7 +1198,7 @@
     background: none;
     border: none;
     color: var(--text);
-    font-family: 'Inter', sans-serif;
+    font-family: 'Saira Condensed', sans-serif;
     font-size: 13.5px;
     text-align: left;
     padding: 6px 4px;
@@ -1552,7 +1552,7 @@
   .pr-row { cursor: pointer; grid-template-columns: 100px 1fr 120px; }
   .pr-row:hover { background: rgba(255,255,255,0.03); }
   .pr-row .pos { display: flex; flex-direction: row; align-items: center; gap: 8px; line-height: 1; }
-  .pr-evo { font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 800; letter-spacing: .02em; padding: 2px 6px; border-radius: 6px; white-space: nowrap; }
+  .pr-evo { font-family: 'Saira Condensed', sans-serif; font-size: 12px; font-weight: 800; letter-spacing: .02em; padding: 2px 6px; border-radius: 6px; white-space: nowrap; }
   .pr-evo.monte { color: #4ade80; background: rgba(74,222,128,0.14); }
   .pr-evo.descend { color: #f87171; background: rgba(248,113,113,0.14); }
   .pr-evo.stable { color: var(--text-dim); background: rgba(255,255,255,0.06); }
@@ -1862,7 +1862,7 @@
   /* Cadre « Résultats » posté sur Discord (outils/annonce-course.mjs) : format portrait Instagram 4:5
      (360 × 450, photographié à 3× = 1080 × 1350). La mise en page s'adapte au nombre de pilotes. */
   .mc-res { width: min(360px, 100%); aspect-ratio: 4 / 5; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden;
-    background: radial-gradient(ellipse 120% 60% at 50% 0%, #0f2a4a 0%, #001226 62%); color: #fff; padding: 18px 18px 12px; font-family: 'Inter', sans-serif; }
+    background: radial-gradient(ellipse 120% 60% at 50% 0%, #0f2a4a 0%, #001226 62%); color: #fff; padding: 18px 18px 12px; font-family: 'Saira Condensed', sans-serif; }
   .mc-res-k { font: 700 10px 'Outfit', sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--orange); }
   .mc-res h2 { margin: 4px 0 1px; font: 900 24px/1.05 'Outfit', sans-serif; text-transform: uppercase; }
   .mc-res-c { color: #c9d3e0; font-size: 11px; }
@@ -2395,16 +2395,16 @@
   .mc-der-graph { position: relative; }
   .mc-der svg { width: 100%; height: auto; display: block; touch-action: pan-y; }
   .mc-der svg .grille { stroke: rgba(255,255,255,.07); }
-  .mc-der svg .lbl { fill: var(--text-dim); font-size: 11px; font-family: 'Inter', sans-serif; }
+  .mc-der svg .lbl { fill: var(--text-dim); font-size: 11px; font-family: 'Saira Condensed', sans-serif; }
   .mc-der svg .jaune { fill: rgba(250,204,21,.16); }
-  .mc-der svg .jaune-lbl { fill: rgba(250,204,21,.75); font-size: 10px; font-family: 'Inter', sans-serif; }
+  .mc-der svg .jaune-lbl { fill: rgba(250,204,21,.75); font-size: 10px; font-family: 'Saira Condensed', sans-serif; }
   .mc-der svg .curseur { stroke: rgba(255,255,255,.35); stroke-dasharray: 3 3; }
   .mc-der svg .inc { stroke: #0b070d; stroke-width: 1.5; }
   .mc-der svg .inc-x { font-size: 11px; font-weight: 800; font-family: 'Saira Condensed', 'Inter', sans-serif; paint-order: stroke; stroke: #0b070d; stroke-width: 3.5px; stroke-linejoin: round; }
-  .mc-der svg .pit text { font-size: 9px; font-weight: 800; font-family: 'Inter', sans-serif; }
+  .mc-der svg .pit text { font-size: 9px; font-weight: 800; font-family: 'Saira Condensed', sans-serif; }
   .mc-der-legende .lg-x { font-family: 'Saira Condensed', sans-serif; font-weight: 800; color: #fff; }
   .mc-der-legende .lg-p { display: inline-grid; place-items: center; width: 13px; height: 13px; border: 1.5px solid #fff; border-radius: 3px; font-size: 9px; font-weight: 800; line-height: 1; }
-  .mc-der svg .inc-lbl { font-size: 10px; font-weight: 700; font-family: 'Inter', sans-serif; paint-order: stroke; stroke: #0b070d; stroke-width: 3px; }
+  .mc-der svg .inc-lbl { font-size: 10px; font-weight: 700; font-family: 'Saira Condensed', sans-serif; paint-order: stroke; stroke: #0b070d; stroke-width: 3px; }
   .mc-der-bulle { position: absolute; pointer-events: none; background: rgba(10,8,14,.94); border: 1px solid rgba(255,255,255,.14); border-radius: 8px; padding: 7px 9px; font-size: 12px; line-height: 1.45; min-width: 150px; z-index: 3; display: none; }
   .mc-der-bulle b { font-family: 'Saira Condensed', sans-serif; font-size: 14px; letter-spacing: .03em; }
   .mc-der-bulle .pt { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
@@ -2516,7 +2516,7 @@
   .gta-vainqueur span { color: var(--text-dim); font-weight: 500; margin-left: 6px; }
   .gta-courbe { width: 100%; height: auto; background: var(--panel); border-radius: 14px; }
   .gta-courbe .axe { stroke: rgba(255,255,255,.12); }
-  .gta-courbe .lbl { fill: var(--text-dim); font-size: 11px; font-family: 'Inter', sans-serif; }
+  .gta-courbe .lbl { fill: var(--text-dim); font-size: 11px; font-family: 'Saira Condensed', sans-serif; }
   .gta-courbe circle { fill: #F01070; stroke: #0b070d; stroke-width: 2; }
   .gta-courbe circle.or { fill: #F0B000; }
   @media (max-width: 640px) { .gta-modal-boite { padding: 20px 14px; } .gta-voit.grand { width: 100%; } .gta-lineup { grid-template-columns: repeat(2, 1fr); gap: 8px; } .gta-voit .gh { font-size: 26px; } .gta-pil .nom { font-size: 14px; } .gta-pil .det { font-size: 11px; } }
@@ -2783,6 +2783,46 @@
   .mc-pr .mc-rank-row .who span { font-family: 'Saira Condensed', sans-serif; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: #ffd9c2; }
   .mc-pr .mc-rank-row .pts { font-family: 'Saira Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 34px; text-shadow: 0 0 12px rgba(255,109,26,.45); }
   .mc-pr .mc-rank-row .pts small { font-size: 14px; color: var(--orange); margin-left: 3px; letter-spacing: .08em; }
+  /* Police du thème partout : Saira Condensed pour le texte, Outfit italique pour les titres */
+  body { font-size: 17px; font-weight: 500; letter-spacing: .015em; }
+  #tab-ranking .pr-fleche { color: var(--orange) !important; }
+  .discord-join-btn, .mc-pill { text-transform: uppercase !important; }
+  p, li, td, th, label, input, textarea, select, button { font-family: 'Saira Condensed', sans-serif; }
+  .section-title, .tab-panel h1, .tab-panel h2, .mc-panel h2 { font-style: italic; }
+  .mc-pill, .discord-join-btn { transform: skewX(-12deg); border-radius: 0 !important; background: linear-gradient(90deg, var(--orange), var(--btn)); box-shadow: 3px 3px 0 rgba(0,0,0,.35);
+    font-family: 'Saira Condensed', sans-serif !important; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+  .mc-pill > *, .discord-join-btn > * { display: inline-block; }
+  /* Calendrier : photo du circuit dans la case de la date */
+  .mc-cal-ligne { grid-template-columns: 124px minmax(0, 1fr) minmax(0, 1.2fr); padding-left: 14px; }
+  @media (max-width: 760px) { .mc-cal-ligne { grid-template-columns: 96px minmax(0, 1fr); } .mc-cal-date.photo { min-width: 90px; } }
+  .mc-cal-date.photo { position: relative; align-self: stretch; justify-content: center; min-width: 120px; min-height: 92px; margin: -12px 0; overflow: hidden;
+    background: linear-gradient(180deg, rgba(0,13,28,.35), rgba(0,13,28,.8)), var(--ph) center / cover; border: 1px solid rgba(var(--mb-rgb), .75);
+    box-shadow: 0 0 10px rgba(var(--mb-rgb), .25); clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
+  .mc-cal-date.photo b { font-family: 'Saira Condensed', sans-serif; font-style: italic; font-size: 40px; text-shadow: 0 2px 8px rgba(0,0,0,.8); }
+  .mc-cal-date.photo span { font-family: 'Saira Condensed', sans-serif; font-size: 15px; letter-spacing: .12em; color: #fff; background: var(--orange); padding: 1px 8px; text-shadow: none; }
+  /* Power Ranking (onglet) et astuces : mêmes codes que les affiches */
+  .pr-astuce { font-family: 'Saira Condensed', sans-serif !important; font-size: 17px !important; letter-spacing: .02em; color: #ffd9c2 !important; border-left: 3px solid var(--orange); padding-left: 10px; }
+  #tab-ranking .pr-astuce::before { content: none; }
+  #tab-ranking .stats-legend { border-radius: 4px; background: var(--mb-coin) right 22px top 0 / 14px 30px no-repeat, var(--mb-coin) right 38px top 0 / 10px 20px no-repeat, var(--mb-fond); border: 1px solid rgba(255,109,26,.85); box-shadow: 0 0 14px rgba(255,109,26,.2), inset 0 0 18px rgba(255,109,26,.05); }
+  #tab-ranking .stats-legend-item { border-radius: 0; background: rgba(0,13,28,.75); border: 1px solid rgba(255,109,26,.45); box-shadow: none; font-family: 'Saira Condensed', sans-serif; font-size: 16px; letter-spacing: .02em; color: #e6dcd5; }
+  #tab-ranking .stats-legend-item strong { display: inline-block; transform: skewX(-12deg); background: linear-gradient(90deg, var(--orange), var(--btn)); box-shadow: 3px 3px 0 rgba(0,0,0,.35); padding: 1px 9px; margin-right: 4px;
+    color: #fff; font: 700 15px 'Saira Condensed', sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+  #tab-ranking .board { border-radius: 4px; background: var(--mb-coin) right 22px top 0 / 14px 30px no-repeat, var(--mb-coin) right 38px top 0 / 10px 20px no-repeat, linear-gradient(180deg, rgba(0,13,28,.6), rgba(0,13,28,.9)), #000d1c url(assets/fond-affiche-meatball-bleu.jpg) center / cover;
+    border: 1px solid rgba(255,109,26,.85); box-shadow: 0 0 14px rgba(255,109,26,.2); }
+  #tab-ranking .row.pr-row { border-radius: 0; background: rgba(0,13,28,.7); border: 1px solid rgba(255,109,26,.25); }
+  #tab-ranking .row.pr-row:hover { background: rgba(255,109,26,.08); border-color: rgba(255,109,26,.6); }
+  #tab-ranking .row.pr-row.leader { background: radial-gradient(80% 140% at 0% 50%, rgba(255,106,26,.25), transparent 70%), rgba(0,13,28,.7); box-shadow: 0 0 18px rgba(255,106,26,.2); }
+  #tab-ranking .row.pr-row .pos { font: italic 800 36px 'Saira Condensed', sans-serif; color: var(--orange); text-shadow: 0 0 10px rgba(255,109,26,.35); }
+  #tab-ranking .driver-name { display: inline-block; transform: skewX(-12deg); background: linear-gradient(90deg, var(--orange), var(--btn)); box-shadow: 3px 3px 0 rgba(0,0,0,.35); padding: 2px 12px; margin-bottom: 6px;
+    font: 700 19px 'Saira Condensed', sans-serif; letter-spacing: .05em; text-transform: uppercase; color: #fff; }
+  #tab-ranking .row.pr-row .score { font: italic 800 36px 'Saira Condensed', sans-serif; color: #fff; text-shadow: 0 0 12px rgba(255,109,26,.5); }
+  #tab-ranking .row.pr-row.leader .score { color: #fff; }
+  #tab-ranking .pr-chip { transform: skewX(-12deg); border-radius: 0; background: rgba(0,13,28,.8); border: 1px solid rgba(255,109,26,.6); color: #ffd9c2; font: 600 14px 'Saira Condensed', sans-serif; letter-spacing: .05em; text-transform: uppercase; padding: 2px 9px; }
+  #tab-ranking .pr-chip.fort { background: linear-gradient(90deg, var(--orange), var(--btn)); border-color: transparent; color: #fff; box-shadow: 2px 2px 0 rgba(0,0,0,.35); }
+  #tab-ranking .pr-chip b, #tab-ranking .pr-chip.fort b { color: #fff; }
+  #tab-ranking .pr-detail { border-radius: 0; background: rgba(0,13,28,.8); }
+  #tab-ranking .pr-table { font-family: 'Saira Condensed', sans-serif; font-size: 15px; }
+  #tab-ranking .pr-table th { color: var(--orange); letter-spacing: .1em; text-transform: uppercase; }
   .mc-race-next { background: rgba(0,13,28,.8) !important; border-top: 1px solid rgba(255,109,26,.6); }
   .mc-race-main { background: transparent !important; }
   .mc-race-main h2, .mc-race-main h3 { font-style: italic; }
@@ -8094,6 +8134,14 @@ function mcChargerInscritsLigues(courses) {
     charge[code]().then(() => { try { mcRenderCal(); mcRenderRace(); } catch (e) {} }).catch(() => {});
   });
 }
+// Photos des circuits (Wikimedia Commons, licences libres) pour le calendrier
+const MC_CIRCUITS_PHOTOS = {"Dover International Speedway": ["2/25/NASCAR_Dover_Motor_Speedway.jpg/500px-NASCAR_Dover_Motor_Speedway.jpg", "CC BY 4.0", "Quintin Soloviev"], "Michigan International Speedway": ["5/58/Michigan_International_Speedway_2010_%284698766770%29.jpg/500px-Michigan_International_Speedway_2010_%284698766770%29.jpg", "CC BY 2.0", "Michael Kumm"], "Homestead-Miami Speedway": ["2/2d/U.S._Army_UH-60_Black_Hawk_helicopters_conduct_pace_chase_lap_around_Homestead-Miami_Speedway_at_NASCAR_Cup_Series_Championship.jpg/500px-U.S._Army_UH-60_Black_Hawk_helicopters_conduct_pace_chase_lap_around_Homestead-Miami_Speedway_at_NASCAR_Cup_Series_Championship.jpg", "Domaine public", "Elisabeth Tasker"], "Kansas Speedway": ["c/c4/Kansas_Speedway_Aerial.jpg/500px-Kansas_Speedway_Aerial.jpg", "CC BY-SA 4.0", "Lectrician2"], "Bristol Motor Speedway": ["c/c9/Bristol_Motor_Speedway_in_Bristol.jpg/500px-Bristol_Motor_Speedway_in_Bristol.jpg", "CC BY-SA 2.0", "Donnie"], "Auto Club Speedway": ["4/4c/California_Speedway%2C_aerial_view.jpg/500px-California_Speedway%2C_aerial_view.jpg", "CC BY-SA 2.0", "Doc Searls"], "Atlanta Motor Speedway": ["f/fe/Atlanta_Motor_Speedway_aerial_2006.jpg/500px-Atlanta_Motor_Speedway_aerial_2006.jpg", "CC BY 3.0", "Shark96z"], "Kentucky Speedway": ["e/ec/Night_racing%2C_Kentucky_%2828214442676%29.jpg/500px-Night_racing%2C_Kentucky_%2828214442676%29.jpg", "CC BY-SA 2.0", "Zach Catanzareti Photo"], "Richmond International Raceway": ["9/94/Richmond_International_Raceway_9-12-2009.jpg/500px-Richmond_International_Raceway_9-12-2009.jpg", "CC BY-SA 3.0", "Nascar1996"], "Iowa Speedway": ["a/a6/IowaSpeedwayJune2007.jpg/500px-IowaSpeedwayJune2007.jpg", "CC BY 2.0", "Matt Owen"], "Milwaukee Mile": ["a/a4/MilwaukeeMileTurn1June2019.jpg/500px-MilwaukeeMileTurn1June2019.jpg", "CC BY-SA 4.0", "Royalbroil"], "Charlotte Motor Speedway": ["e/ed/Charlotte_Motor_Speedway_%2827497198018%29.jpg/500px-Charlotte_Motor_Speedway_%2827497198018%29.jpg", "CC BY-SA 2.0", "Adam Moss"], "Las Vegas Motor Speedway": ["f/f9/Las_Vegas_Motor_Speedway_Aerial.jpg/500px-Las_Vegas_Motor_Speedway_Aerial.jpg", "CC BY-SA 3.0", "Las Vegas Motor Speedway"], "Pocono Raceway": ["4/46/Aerial_view_of_Pocono_Raceway.JPG/500px-Aerial_view_of_Pocono_Raceway.JPG", "CC BY 3.0", "DReifGalaxyM31"], "Indianapolis Motor Speedway": ["3/35/Indianapolis_Motor_Speedway_Aerial_August_2018.jpg/500px-Indianapolis_Motor_Speedway_Aerial_August_2018.jpg", "CC BY 2.0", "Kimaz2412"], "Daytona International Speedway": ["d/d8/DaytonaInternationalSpeedwayAerial.jpg/500px-DaytonaInternationalSpeedwayAerial.jpg", "Domaine public", "USGS"], "Streets of Long Beach": ["b/ba/Long_Beach_Grand_Prix_2014_-_Day_3_%2813923835254%29.jpg/500px-Long_Beach_Grand_Prix_2014_-_Day_3_%2813923835254%29.jpg", "CC BY 2.0", "Channone Arif"], "Chicagoland Speedway": ["3/35/Chicagoland_Speedway_%2829869565231%29.jpg/500px-Chicagoland_Speedway_%2829869565231%29.jpg", "CC BY-SA 2.0", "Adam Moss"], "Detroit Belle Isle": ["5/55/Chevrolet_Detroit_Belle_Isle_Grand_Prix_IndyCar_%288684941712%29.jpg/500px-Chevrolet_Detroit_Belle_Isle_Grand_Prix_IndyCar_%288684941712%29.jpg", "CC BY-SA 2.0", "A Healthier Michigan"], "Phoenix Raceway": ["7/74/Phoenix_Raceway_2025.jpg/500px-Phoenix_Raceway_2025.jpg", "CC0", "Brycenrichter"], "Nashville Superspeedway": ["8/80/Nashville_Superspeedway_223.jpg/500px-Nashville_Superspeedway_223.jpg", "CC BY-SA 2.0", "Chuck Schultz"], "Darlington Raceway": ["7/7d/DarlingtonRacewayDodgeCharger500.JPG/500px-DarlingtonRacewayDodgeCharger500.JPG", "Domaine public", "Berniestew"], "Watkins Glen (Classic Boot)": ["a/a8/2025_Watkins_glen_imsa_race_turn_1_gtd.jpg/500px-2025_Watkins_glen_imsa_race_turn_1_gtd.jpg", "CC BY-SA 4.0", "Cyberwolf"]};
+function mcPhotoCircuit(nom) {
+  const n = String(nom || '');
+  let e = MC_CIRCUITS_PHOTOS[n];
+  if (!e) { const k = Object.keys(MC_CIRCUITS_PHOTOS).sort((a, b) => b.length - a.length).find(k => n.startsWith(k) || k.startsWith(n.split(' (')[0])); e = k && MC_CIRCUITS_PHOTOS[k]; }
+  return e ? { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/' + e[0], credit: 'Photo : ' + e[2] + ' (' + e[1] + '), Wikimedia Commons' } : null;
+}
 function mcRenderCal() {
   const el = document.getElementById('mcCal');
   if (!el) return;
@@ -8105,9 +8153,10 @@ function mcRenderCal() {
     const d = new Date(c[0] + 'T00:00:00');
     const div = MC_DIVISIONS.find(x => x.code === c[1]) || { nom: c[1] };
     const pilotes = mcEngagesCourse(c);
+    const ph = mcPhotoCircuit(c[3]);
     const j = Math.round((d - auj) / 86400000);
     return `<div class="mc-cal-ligne">
-      <div class="mc-cal-date"><b>${d.getDate()}</b><span>${['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][d.getMonth()]}</span></div>
+      <div class="mc-cal-date${ph ? ' photo' : ''}"${ph ? ` style="--ph:url('${ph.url}')" title="${mcEsc(ph.credit)}"` : ''}><b>${d.getDate()}</b><span>${['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][d.getMonth()]}</span></div>
       <div class="mc-cal-info">
         <span class="mc-kicker">${mcEsc(div.nom)} · Manche ${c[4]}/${c[5]}${j === 0 ? ' · <em>Ce soir</em>' : ''}</span>
         <b>${mcEsc(c[2])}</b>
