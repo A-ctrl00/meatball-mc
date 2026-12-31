@@ -2792,12 +2792,25 @@
   .mc-pill, .discord-join-btn { transform: skewX(-12deg); border-radius: 0 !important; background: linear-gradient(90deg, var(--orange), var(--btn)); box-shadow: 3px 3px 0 rgba(0,0,0,.35);
     font-family: 'Saira Condensed', sans-serif !important; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
   .mc-pill > *, .discord-join-btn > * { display: inline-block; }
+  /* Flèches de progression du Power Ranking, aux codes des affiches */
+  .pr-evo { display: inline-block; transform: skewX(-12deg); border-radius: 0 !important; padding: 2px 7px !important; font: 700 13px 'Saira Condensed', sans-serif !important; letter-spacing: .04em;
+    background: rgba(0,13,28,.85) !important; border: 1px solid rgba(255,109,26,.5); box-shadow: 2px 2px 0 rgba(0,0,0,.35); vertical-align: middle; }
+  .pr-evo i { display: inline-block; transform: skewX(12deg); font-style: normal; }
+  .pr-evo.monte { color: #4ade80 !important; border-color: rgba(74,222,128,.7); }
+  .pr-evo.descend { color: #ff5a5a !important; border-color: rgba(255,90,90,.7); }
+  .pr-evo.stable { color: #ffd9c2 !important; }
+  .pr-evo.nouveau { color: #fff !important; background: linear-gradient(90deg, var(--orange), var(--btn)) !important; border-color: transparent; }
+  .mc-pr .mc-rank-row .n { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 56px; line-height: 1; }
+  .mc-pr .mc-rank-row .n .pr-evo { font-size: 12px !important; text-shadow: none; }
   /* Calendrier : photo du circuit dans la case de la date */
-  .mc-cal-ligne { grid-template-columns: 124px minmax(0, 1fr) minmax(0, 1.2fr); padding-left: 14px; }
-  @media (max-width: 760px) { .mc-cal-ligne { grid-template-columns: 96px minmax(0, 1fr); } .mc-cal-date.photo { min-width: 90px; } }
-  .mc-cal-date.photo { position: relative; align-self: stretch; justify-content: center; min-width: 120px; min-height: 92px; margin: -12px 0; overflow: hidden;
-    background: linear-gradient(180deg, rgba(0,13,28,.35), rgba(0,13,28,.8)), var(--ph) center / cover; border: 1px solid rgba(var(--mb-rgb), .75);
-    box-shadow: 0 0 10px rgba(var(--mb-rgb), .25); clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
+  .mc-cal-ligne { grid-template-columns: 100px minmax(0, 1fr) minmax(0, 1.2fr); padding-left: 14px; }
+  @media (max-width: 760px) { .mc-cal-ligne { grid-template-columns: 80px minmax(0, 1fr); } .mc-cal-date.photo { min-width: 76px; } .mc-cal-ligne.photo::before { width: 100%; } }
+  .mc-cal-ligne.photo { position: relative; isolation: isolate; }
+  .mc-cal-ligne.photo::before { content: ''; position: absolute; z-index: -1; left: 0; top: 0; bottom: 0; width: 62%;
+    background: linear-gradient(90deg, rgba(0,13,28,.15), rgba(0,13,28,.55)), var(--ph) center / cover;
+    -webkit-mask-image: linear-gradient(90deg, #000 35%, transparent 100%); mask-image: linear-gradient(90deg, #000 35%, transparent 100%); opacity: .7; }
+  .mc-cal-ligne.photo .mc-cal-info { text-shadow: 0 1px 6px rgba(0,0,0,.9); }
+  .mc-cal-date.photo { position: relative; justify-content: center; min-width: 96px; }
   .mc-cal-date.photo b { font-family: 'Saira Condensed', sans-serif; font-style: italic; font-size: 40px; text-shadow: 0 2px 8px rgba(0,0,0,.8); }
   .mc-cal-date.photo span { font-family: 'Saira Condensed', sans-serif; font-size: 15px; letter-spacing: .12em; color: #fff; background: var(--orange); padding: 1px 8px; text-shadow: none; }
   /* Power Ranking (onglet) et astuces : mêmes codes que les affiches */
@@ -4662,7 +4675,13 @@ function mcEnrichirRanking() {
     const posEl = el.querySelector('.pos');
     if (!posEl) return;
     posEl.querySelector('.pr-evo')?.remove();
-    const rang = idx + 1, ancien = avant[el.dataset.nom];
+    posEl.insertAdjacentHTML('beforeend', mcEvoRang(idx + 1, avant[el.dataset.nom]));
+  });
+  mcEnrichirRanking2(det);
+}
+// Flèche de progression sur 7 jours (onglet Power Ranking et accueil)
+function mcEvoRang(rang, ancien) {
+    const en = window.MC_LANG === 'en';
     let evo;
     if (!ancien) evo = `<span class="pr-evo nouveau" title="${en ? 'New in the ranking this week' : 'Nouveau dans le classement cette semaine'}">${en ? 'NEW' : 'NEW'}</span>`;
     else {
@@ -4670,10 +4689,12 @@ function mcEnrichirRanking() {
       const titre = dif ? (en ? `${Math.abs(dif)} place${Math.abs(dif) > 1 ? 's' : ''} ${dif > 0 ? 'gained' : 'lost'} in 7 days (was ${ancien})`
                                 : `${Math.abs(dif)} place${Math.abs(dif) > 1 ? 's' : ''} ${dif > 0 ? 'gagnée' : 'perdue'}${Math.abs(dif) > 1 ? 's' : ''} en 7 jours (${ancien}e avant)`)
                         : (en ? 'Same place as 7 days ago' : 'Même place qu\'il y a 7 jours');
-      evo = `<span class="pr-evo ${dif > 0 ? 'monte' : dif < 0 ? 'descend' : 'stable'}" title="${titre}">${dif > 0 ? '▲' + dif : dif < 0 ? '▼' + -dif : '='}</span>`;
+      evo = `<span class="pr-evo ${dif > 0 ? 'monte' : dif < 0 ? 'descend' : 'stable'}" title="${titre}"><i>${dif > 0 ? '▲ ' + dif : dif < 0 ? '▼ ' + -dif : '='}</i></span>`;
     }
-    posEl.insertAdjacentHTML('beforeend', evo);
-  });
+    return evo;
+}
+function mcEnrichirRanking2(det) {
+  const en = window.MC_LANG === 'en';
   document.querySelectorAll('#board .pr-row').forEach(el => {
     const d = det[el.dataset.nom];
     const stats = el.querySelector('.pr-stats');
@@ -8155,8 +8176,8 @@ function mcRenderCal() {
     const pilotes = mcEngagesCourse(c);
     const ph = mcPhotoCircuit(c[3]);
     const j = Math.round((d - auj) / 86400000);
-    return `<div class="mc-cal-ligne">
-      <div class="mc-cal-date${ph ? ' photo' : ''}"${ph ? ` style="--ph:url('${ph.url}')" title="${mcEsc(ph.credit)}"` : ''}><b>${d.getDate()}</b><span>${['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][d.getMonth()]}</span></div>
+    return `<div class="mc-cal-ligne${ph ? ' photo' : ''}"${ph ? ` style="--ph:url('${ph.url}')" title="${mcEsc(ph.credit)}"` : ''}>
+      <div class="mc-cal-date${ph ? ' photo' : ''}"><b>${d.getDate()}</b><span>${['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][d.getMonth()]}</span></div>
       <div class="mc-cal-info">
         <span class="mc-kicker">${mcEsc(div.nom)} · Manche ${c[4]}/${c[5]}${j === 0 ? ' · <em>Ce soir</em>' : ''}</span>
         <b>${mcEsc(c[2])}</b>
@@ -8195,9 +8216,11 @@ function mcRenderData() {
       .map(([nom, r]) => ({ nom, rang: parseInt(r.rang, 10), points: r.points }))
       .filter(x => !isNaN(x.rang)).sort((a, b) => a.rang - b.rang).slice(0, 3);
     if (liste.length) {
+      const tous = Object.entries(_rankingByName).map(([nom, r]) => ({ nom, rang: parseInt(r.rang, 10) })).filter(x => !isNaN(x.rang)).sort((a, b) => a.rang - b.rang).map(x => x.nom);
+      const avant = (window._ligueRows || []).length ? mcRangsIlYa7Jours(tous) : null;
       top.innerHTML = liste.map(x => {
         const g = (_gradesByName[x.nom] || {}).grade || '';
-        return `<div class="mc-rank-row"><span class="n">${String(x.rang).padStart(2, '0')}</span><span class="who"><b title="${mcEsc(x.nom)}"><i>${mcEsc(x.nom)}</i></b><span>${mcEsc(mcGradeTexte(g))}</span></span><span class="pts">${mcEsc(x.points)}<small>PTS</small></span></div>`;
+        return `<div class="mc-rank-row"><span class="n">${String(x.rang).padStart(2, '0')}${avant ? mcEvoRang(x.rang, avant[x.nom]) : ''}</span><span class="who"><b title="${mcEsc(x.nom)}"><i>${mcEsc(x.nom)}</i></b><span>${mcEsc(mcGradeTexte(g))}</span></span><span class="pts">${mcEsc(x.points)}<small>PTS</small></span></div>`;
       }).join('') + '<div class="mc-note" style="padding-top:4px">Points des 5 dernières courses de ligue.</div>';
     }
   }
