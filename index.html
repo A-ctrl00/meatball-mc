@@ -2773,6 +2773,16 @@
   .mc-cal-pilotes { gap: 7px 9px; }
   .mc-cal-pilotes span:not(.vide) { display: block; transform: skewX(-12deg); background: linear-gradient(90deg, var(--orange), var(--btn)); box-shadow: 3px 3px 0 rgba(0,0,0,.35); padding: 3px 9px; border-radius: 0; }
   .mc-cal-pilotes span:not(.vide) b { display: block; transform: skewX(12deg); white-space: nowrap; font-family: 'Saira Condensed', sans-serif; font-weight: 700; font-size: 14px; letter-spacing: .05em; text-transform: uppercase; color: #fff; }
+  .mc-pr { background: var(--mb-coin) right 22px top 0 / 14px 30px no-repeat, var(--mb-coin) right 38px top 0 / 10px 20px no-repeat, linear-gradient(180deg, rgba(0,13,28,.55), rgba(0,13,28,.9)), #000d1c url(assets/fond-affiche-meatball-bleu.jpg) center / cover !important; }
+  .mc-pr .mc-kicker { display: block; font-family: 'Saira Condensed', sans-serif; letter-spacing: .14em; margin-bottom: 4px; }
+  .mc-pr .mc-rank-row { gap: 16px; padding: 13px 0; border-top-color: rgba(255,109,26,.25); }
+  .mc-pr .mc-rank-row .n { font-family: 'Saira Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 34px; color: var(--orange); width: 46px; }
+  .mc-pr .mc-rank-row .who { align-items: flex-start; gap: 5px; }
+  .mc-pr .mc-rank-row .who b { display: inline-block; transform: skewX(-12deg); background: linear-gradient(90deg, var(--orange), var(--btn)); box-shadow: 3px 3px 0 rgba(0,0,0,.35); padding: 3px 12px; }
+  .mc-pr .mc-rank-row .who b i { display: block; transform: skewX(12deg); font-style: normal; font-family: 'Saira Condensed', sans-serif; font-weight: 700; font-size: 18px; letter-spacing: .05em; text-transform: uppercase; color: #fff; white-space: nowrap; }
+  .mc-pr .mc-rank-row .who span { font-family: 'Saira Condensed', sans-serif; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: #ffd9c2; }
+  .mc-pr .mc-rank-row .pts { font-family: 'Saira Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 34px; text-shadow: 0 0 12px rgba(255,109,26,.45); }
+  .mc-pr .mc-rank-row .pts small { font-size: 14px; color: var(--orange); margin-left: 3px; letter-spacing: .08em; }
   .mc-race-next { background: rgba(0,13,28,.8) !important; border-top: 1px solid rgba(255,109,26,.6); }
   .mc-race-main { background: transparent !important; }
   .mc-race-main h2, .mc-race-main h3 { font-style: italic; }
@@ -7762,7 +7772,8 @@ function mcBuildHome() {
     </nav>
 
     <section class="mc-strip" aria-label="Classement et prochaine course">
-      <div class="mc-panel">
+      <div class="mc-panel mc-pr">
+        <span class="mc-kicker">Meatball MC · Classement interne</span>
         <h2>Power Ranking</h2>
         <div id="mcTop3"><div class="mc-note">Chargement…</div></div>
         <button type="button" class="mc-pill small" style="margin-top:10px" onclick="mcTab('ranking')">Classement complet</button>
@@ -7884,7 +7895,17 @@ function mcPilotesDivision(code, depuis) {
 
 // Pilotes d'une course du calendrier : ceux qui ont déjà au moins une course dans la ligue
 // (d'après RESULTATS LIGUE ; en IFRN, sans les pigistes)
+// Engagés fixés à la main pour une ligue (SBG Indy : les 10 pilotes de la vidéo de présentation)
+const MC_ENGAGES_FIXES = {
+  'SBG Indy': ['Nicolas Ciappara', 'Maxime Toffolet', 'Jérôme Durand', 'Damien Przybylski', 'Kevin Charles', 'Johann Bourgouin', 'Cédric Colleau', 'Terry Despois', 'Fred Desautez', 'Alexis Joube']
+};
 function mcEngagesCourse(c) {
+  if (MC_ENGAGES_FIXES[c[1]]) {
+    const club = {};
+    mcLigneRows().forEach(r => { if (r[1]) club[mcCleNom(r[1])] = String(r[1]).trim(); });
+    (typeof MC_VOITURES !== 'undefined' ? MC_VOITURES : []).forEach(v => { if (v.pilote) club[mcCleNom(v.pilote)] = v.pilote; });
+    return MC_ENGAGES_FIXES[c[1]].map(n => club[mcCleNom(n)] || n);
+  }
   // GTA et WCNL : les membres du club inscrits dans la ligue (onglet Pilotes de la ligue), même avant leur première course
   const L = c[1] === 'GTA' ? (typeof GTA !== 'undefined' ? GTA : null) : c[1] === 'WCNL' ? (typeof WCNL !== 'undefined' ? WCNL : null) : null;
   if (L && L.pilotes && L.pilotes.length) {
@@ -8127,7 +8148,7 @@ function mcRenderData() {
     if (liste.length) {
       top.innerHTML = liste.map(x => {
         const g = (_gradesByName[x.nom] || {}).grade || '';
-        return `<div class="mc-rank-row"><span class="n">${String(x.rang).padStart(2, '0')}</span><span class="who"><b>${mcEsc(x.nom)}</b><span>${mcEsc(mcGradeTexte(g))}</span></span><span class="pts">${mcEsc(x.points)}</span></div>`;
+        return `<div class="mc-rank-row"><span class="n">${String(x.rang).padStart(2, '0')}</span><span class="who"><b title="${mcEsc(x.nom)}"><i>${mcEsc(x.nom)}</i></b><span>${mcEsc(mcGradeTexte(g))}</span></span><span class="pts">${mcEsc(x.points)}<small>PTS</small></span></div>`;
       }).join('') + '<div class="mc-note" style="padding-top:4px">Points des 5 dernières courses de ligue.</div>';
     }
   }
