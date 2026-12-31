@@ -2947,6 +2947,31 @@
   @media (max-width: 640px) { .mc-cal-hist li { grid-template-columns: 70px 1fr 80px; } .mc-cal-hist li i { display: none; } }
   /* En-tête : place réservée au bouton de langue, le menu ne passe plus dessous */
   @media (min-width: 1501px) { .site-header { grid-template-columns: minmax(max-content, 1fr) auto minmax(150px, 1fr); } }
+  /* Le voyage de l'équipe */
+  .mc-voy-tete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px 30px; }
+  .mc-voy-k { display: block; font: 700 14px 'Saira Condensed', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--orange); }
+  .mc-voy-km { font: italic 800 clamp(44px, 5vw, 72px)/1 'Saira Condensed', sans-serif; text-shadow: 0 0 18px rgba(255,109,26,.5); }
+  .mc-voy-terre { display: flex; align-items: center; gap: 12px; padding: 10px 18px; border: 1px solid rgba(255,109,26,.6); background: rgba(0,13,28,.9); }
+  .mc-voy-terre > span { font-size: 40px; }
+  .mc-voy-terre b { display: block; font: italic 800 40px/1 'Saira Condensed', sans-serif; color: var(--orange); }
+  .mc-voy-terre i { font: 600 15px 'Saira Condensed', sans-serif; font-style: normal; letter-spacing: .1em; text-transform: uppercase; color: #ffd9c2; }
+  .mc-voy-cap { display: flex; justify-content: space-between; align-items: baseline; margin: 18px 0 6px; font: italic 800 22px 'Saira Condensed', sans-serif; text-transform: uppercase; }
+  .mc-voy-cap b { color: var(--orange); }
+  .mc-voy-barre { height: 16px; background: rgba(0,13,28,.9); border: 1px solid rgba(255,109,26,.6); transform: skewX(-12deg); overflow: hidden; }
+  .mc-voy-barre i { display: block; height: 100%; background: var(--orange); box-shadow: 0 0 12px rgba(255,109,26,.8); }
+  .mc-voy-etapes { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+  .mc-voy-etapes li { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 6px; border: 1px solid rgba(255,255,255,.12); background: rgba(0,13,28,.8); opacity: .55; font-family: 'Saira Condensed', sans-serif; }
+  .mc-voy-etapes li span { font-size: 24px; }
+  .mc-voy-etapes li b { font: italic 800 17px 'Saira Condensed', sans-serif; text-transform: uppercase; }
+  .mc-voy-etapes li i { font-size: 12px; font-style: normal; color: #cbbfb7; }
+  .mc-voy-etapes li.ok { opacity: 1; border-color: rgba(74,222,128,.7); }
+  .mc-voy-etapes li.ok b::after { content: ' ✓'; color: #4ade80; }
+  .mc-voy-etapes li.cours { opacity: 1; border-color: var(--orange); box-shadow: 0 0 10px rgba(255,109,26,.35); }
+  .mc-fun { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; margin: 16px 0 4px; }
+  .mc-fun > div { display: grid; grid-template-columns: 34px 1fr; grid-template-rows: auto auto; column-gap: 8px; align-items: center; padding: 8px 12px; background: rgba(0,13,28,.9); border: 1px solid rgba(255,109,26,.4); }
+  .mc-fun span { grid-row: span 2; font-size: 26px; text-align: center; }
+  .mc-fun b { font: italic 800 24px/1 'Saira Condensed', sans-serif; color: #fff; }
+  .mc-fun i { font: 500 14px/1.2 'Saira Condensed', sans-serif; font-style: normal; color: #ffd9c2; }
   /* Calendrier : photo du circuit dans la case de la date */
   .mc-cal-ligne { grid-template-columns: 100px minmax(0, 1fr) minmax(160px, 320px) minmax(0, 1.2fr); padding-left: 14px; }
   .mc-cal-voit { align-self: stretch; display: flex; align-items: center; justify-content: center; margin: -14px 0; min-height: 90px; }
@@ -8428,6 +8453,53 @@ function mcStatsFiltre(ls) {
     && (!f.voiture || l.voiture === f.voiture) && (!f.annee || String(l.date.getFullYear()) === f.annee));
 }
 function mcStatsGroupe(g) { _mcStGroupe = g; mcRenderStats(); }
+// Le voyage de l'équipe : km de toute l'équipe, en tours de la Terre puis en route vers la Lune et les planètes
+const MC_ETAPES = [
+  ['🌍', 'Tour de la Terre', 40075], ['🌕', 'La Lune', 384400], ['♀️', 'Vénus', 38000000], ['🔴', 'Mars', 54600000], ['☿️', 'Mercure', 77000000],
+  ['🟠', 'Jupiter', 588000000], ['🪐', 'Saturne', 1200000000], ['🔵', 'Uranus', 2600000000], ['🌀', 'Neptune', 4300000000]
+];
+function mcVoyage(km, ls) {
+  const n = v => Math.round(v).toLocaleString('fr-FR');
+  const tours = km / 40075;
+  const i = MC_ETAPES.findIndex(e => km < e[2]);
+  const cible = i < 0 ? null : MC_ETAPES[Math.max(i, 1)];
+  const pct = cible ? Math.min(100, km / cible[2] * 100) : 100;
+  const pctTxt = pct < 1 ? pct.toFixed(3).replace('.', ',') : pct.toFixed(1).replace('.', ',');
+  return `<div class="mc-st-bloc mc-voy">
+    <div class="mc-voy-tete">
+      <div><span class="mc-voy-k">Km parcourus par toute l'équipe</span><b class="mc-voy-km">${n(km)} km</b></div>
+      <div class="mc-voy-terre"><span>🌍</span><div><b>${tours.toFixed(tours < 10 ? 2 : 1).replace('.', ',')}</b><i>tour${tours >= 2 ? 's' : ''} de la Terre</i></div></div>
+    </div>
+    ${cible ? `<div class="mc-voy-cap"><span>En route vers ${cible[1] === 'La Lune' ? 'la Lune' : cible[1]} ${cible[0]}</span><b>${pctTxt} %</b></div>
+    <div class="mc-voy-barre"><i style="width:${Math.max(pct, .6)}%"></i></div>
+    <div class="mc-note">Encore ${n(cible[2] - km)} km avant d'arriver sur ${cible[1] === 'La Lune' ? 'la Lune' : cible[1]}.</div>` : '<div class="mc-voy-cap"><span>Le système solaire est conquis 🚀</span></div>'}
+    ${mcStatsFun(km, ls || [])}
+    <ol class="mc-voy-etapes">${MC_ETAPES.slice(1).map(e => `<li class="${km >= e[2] ? 'ok' : cible && e === cible ? 'cours' : ''}"><span>${e[0]}</span><b>${e[1]}</b><i>${n(e[2])} km</i></li>`).join('')}</ol>
+  </div>`;
+}
+// Stats fun de toute l'équipe, à partir des km et des résultats
+function mcStatsFun(km, ls) {
+  const n = v => Math.round(v).toLocaleString('fr-FR');
+  const tours = ls.reduce((s, l) => s + (l.tours2 || 0), 0);
+  const heures = km / 190; // vitesse moyenne type d'une course sur ovale
+  const xTot = ls.reduce((s, l) => s + (isNaN(l.x) ? 0 : l.x), 0);
+  const essence = km / 1.9; // une NASCAR consomme environ 1 litre tous les 1,9 km
+  const pneus = Math.round(km / 120) * 4; // un train de 4 pneus tous les 120 km environ
+  const gain = ls.filter(l => l.pos !== null && l.qual !== null).reduce((s, l) => s + Math.max(0, l.qual - l.pos), 0);
+  const f = [
+    ['🚗', n(km / 775), 'allers Paris → Marseille'],
+    ['🏎️', (km / 5400).toFixed(1).replace('.', ','), '24 Heures du Mans enchaînées'],
+    ['🚴', (km / 3400).toFixed(1).replace('.', ','), 'Tours de France cyclistes'],
+    ['🔄', n(tours), 'tours de piste bouclés'],
+    ['⏱️', n(heures), 'heures au volant (environ ' + n(heures / 24) + ' jours non-stop)'],
+    ['⛽', n(essence), 'litres d\'essence virtuelle'],
+    ['🛞', n(pneus), 'pneus usés jusqu\'à la corde'],
+    ['💥', n(xTot), 'X récoltés, soit ' + n(xTot / 4) + ' Meatballs cabossées'],
+    ['📈', n(gain), 'places gagnées en course'],
+    ['🍝', n(km * 1000 / 0.25 / 1e6) + ' millions', 'de spaghettis de 25 cm mis bout à bout']
+  ];
+  return `<div class="mc-fun">${f.map(([ic, v, t]) => `<div><span>${ic}</span><b>${v}</b><i>${t}</i></div>`).join('')}</div>`;
+}
 function mcSerieMax(ls, test) {
   let m = 0, c = 0; [...ls].sort((a, b) => a.date - b.date).forEach(l => { if (test(l)) { c++; m = Math.max(m, c); } else c = 0; }); return m;
 }
@@ -8547,6 +8619,7 @@ function mcRenderStats() {
     { t: 'X', num: 1, f: l => isNaN(l.x) ? '–' : l.x, v: l => isNaN(l.x) ? '' : l.x }
   ], der, 'triable');
   el.innerHTML = `
+    ${mcVoyage(tout.reduce((s, l) => s + (l.km || 0), 0), tout)}
     <div class="mc-st-bloc">${mcStatsKpis(a)}<p class="mc-note">Km et tours : réels en GTA et en WCNL, calculés sur la distance de course ailleurs, estimés quand la distance n'est pas connue.</p></div>
     ${pantheon}
     <div class="mc-st-bloc"><div class="mc-st-tete"><h3>Classement par</h3><div class="mc-st-chips">${Object.entries(MC_ST_GROUPES).map(([k, t]) => `<button type="button" class="${k === _mcStGroupe ? 'active' : ''}" onclick="mcStatsGroupe('${k}')">${t}</button>`).join('')}</div></div>
