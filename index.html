@@ -2855,7 +2855,11 @@
   .mc-pr .mc-rank-car img.brut { border-radius: 4px; -webkit-mask-image: radial-gradient(ellipse 60% 55% at 50% 55%, #000 55%, transparent 100%); mask-image: radial-gradient(ellipse 60% 55% at 50% 55%, #000 55%, transparent 100%); }
   @media (max-width: 640px) { .mc-pr .mc-rank-car { display: none; } }
   /* Calendrier : photo du circuit dans la case de la date */
-  .mc-cal-ligne { grid-template-columns: 100px minmax(0, 1fr) minmax(0, 1.2fr); padding-left: 14px; }
+  .mc-cal-ligne { grid-template-columns: 100px minmax(0, 1fr) minmax(160px, 320px) minmax(0, 1.2fr); padding-left: 14px; }
+  .mc-cal-voit { align-self: stretch; display: flex; align-items: center; justify-content: center; margin: -14px 0; min-height: 90px; }
+  .mc-cal-voit img { width: 100%; max-height: 150px; object-fit: contain; filter: drop-shadow(0 6px 6px rgba(0,0,0,.6)); }
+  .mc-cal-voit img.brut { -webkit-mask-image: radial-gradient(ellipse 62% 55% at 50% 56%, #000 55%, transparent 100%); mask-image: radial-gradient(ellipse 62% 55% at 50% 56%, #000 55%, transparent 100%); }
+  @media (max-width: 1100px) { .mc-cal-ligne { grid-template-columns: 100px minmax(0, 1fr) minmax(0, 1.2fr); } .mc-cal-voit { display: none; } }
   @media (max-width: 760px) { .mc-cal-ligne { grid-template-columns: 80px minmax(0, 1fr); } .mc-cal-date.photo { min-width: 76px; } .mc-cal-ligne.photo::before { grid-column: 1 / -1; right: -22px; } }
   .mc-cal-ligne.photo { position: relative; isolation: isolate; }
   .mc-cal-ligne.photo::before { content: ''; position: absolute; z-index: -1; grid-column: 1 / 3; grid-row: 1; left: -14px; right: -9px; top: -16px; bottom: -16px;
@@ -8234,6 +8238,26 @@ function mcPhotoCircuit(nom) {
   if (e[0].startsWith('assets/')) return { url: e[0], pos: e[3] || 'center', credit: '' };
   return { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/' + e[0], pos: e[3] || 'center', credit: 'Photo : ' + e[2] + ' (' + e[1] + '), Wikimedia Commons' };
 }
+// Calendrier : la voiture d'un membre engagé, de la catégorie de la course, tirée au hasard (la même pendant la visite)
+function mcVoitureCalendrier(c, pilotes) {
+  window._mcCalVoit = window._mcCalVoit || {};
+  const cle = c[0] + '|' + c[1];
+  let img = window._mcCalVoit[cle];
+  if (!img) {
+    const div = MC_DIVISIONS.find(x => x.code === c[1]) || {};
+    const cat = ({ GTA: 'nascar gen 6', WCNL: 'nascar gen 4', 'SBG Indy': 'indycar' })[c[1]] || String(div.categorie || '').trim().toLowerCase();
+    const eng = new Set(pilotes.map(mcCleNom));
+    const deCat = v => v.img && cat && String(v.cat || '').split(/[\/,;]/).map(x => x.trim().toLowerCase()).includes(cat);
+    let pool = MC_VOITURES.filter(v => deCat(v) && eng.has(mcCleNom(v.pilote))).map(v => v.img);
+    if (!pool.length && (c[1] === 'GTA' || c[1] === 'WCNL') && typeof mcVoitureLigue === 'function')
+      pool = pilotes.map(n => mcVoitureLigue(c[1] === 'GTA' ? GTA_VOITURES : WCNL_VOITURES, n)).filter(Boolean);
+    if (!pool.length) pool = pilotes.map(n => mcVoitureDe(n, c[1]).img).filter(Boolean);
+    if (!pool.length) return '<div class="mc-cal-voit"></div>';
+    img = window._mcCalVoit[cle] = pool[Math.floor(Math.random() * pool.length)];
+  }
+  const d = mcDetoure(img);
+  return `<div class="mc-cal-voit"><img src="${d}" alt="" loading="lazy"${d !== img ? ` onerror="if(!this.dataset.e){this.dataset.e=1;this.classList.add('brut');this.src='${img}'}"` : ' class="brut"'}></div>`;
+}
 function mcRenderCal() {
   const el = document.getElementById('mcCal');
   if (!el) return;
@@ -8253,6 +8277,7 @@ function mcRenderCal() {
         <span class="mc-kicker mc-cal-ligue" style="--lc:${({ GTA: '#FF2E9A', WCNL: '#3D8BFF' })[c[1]] || (typeof MC_PP_COULEUR_LIGUE !== 'undefined' && MC_PP_COULEUR_LIGUE[c[1]]) || '#FF7A2E'}">${mcEsc(div.nom)} · Manche ${c[4]}/${c[5]}${j === 0 ? ' · <em>Ce soir</em>' : ''}</span>
         <b title="${mcEsc(c[3])}">${mcEsc(c[2])}</b>
       </div>
+      ${mcVoitureCalendrier(c, pilotes)}
       <div class="mc-cal-pilotes">${pilotes.length ? pilotes.map(n => `<span title="${mcEsc(n)}"><b>${mcEsc(mcNomCourt(n))}</b></span>`).join('') : `<span class="vide">${mcLigneRows().length ? 'Pilotes à confirmer' : 'Chargement des pilotes…'}</span>`}</div>
     </div>`;
   }).join('')}</div>`;
