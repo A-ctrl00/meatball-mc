@@ -79,10 +79,30 @@ function heureUTC(dateTxt, heure) {
 const slug = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80);
 const decoder = t => t.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&#(\d+);/g, (m, d) => String.fromCodePoint(+d)).replace(/\s+/g, ' ').trim();
 
+// Image de couverture d'un article (balise <img class="article-img" src="…"> de sa carte) : lue dans le dépôt,
+// sinon téléchargée sur le site. Renvoie { image, fichier } ou null.
+const TYPES_IMAGE = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif' };
+async function couverture(src) {
+  if (!src || /^data:/.test(src)) return null;
+  const chemin = src.split(/[?#]/)[0], ext = (chemin.match(/\.([a-z0-9]+)$/i) || [])[1]?.toLowerCase();
+  if (!TYPES_IMAGE[ext]) return null;
+  let image = null;
+  try { if (!/^https?:/.test(chemin)) image = fs.readFileSync(new URL('../' + chemin.replace(/^\.?\//, ''), import.meta.url)); } catch (e) {}
+  if (!image) { try { const r = await fetch(new URL(src, SITE)); if (r.ok) image = Buffer.from(await r.arrayBuffer()); } catch (e) {} }
+  return image ? { image, fichier: 'couverture.' + (ext === 'jpeg' ? 'jpg' : ext), type: TYPES_IMAGE[ext] } : null;
+}
+const srcCouverture = carte => (carte.match(/<img[^>]*class="article-img"[^>]*src="([^"]+)"/) || carte.match(/<img[^>]*src="([^"]+)"[^>]*class="article-img"/) || [])[1] || '';
+// Titre anglais d'un article (traductions du site, i18n/en.json) pour l'annonce du salon anglais
+let EN_TXT = null;
+function titreEn(titre) {
+  if (!EN_TXT) { try { EN_TXT = JSON.parse(fs.readFileSync(new URL('../i18n/en.json', import.meta.url), 'utf8')).txt || {}; } catch (e) { EN_TXT = {}; } }
+  return EN_TXT[String(titre).replace(/\s+/g, ' ').trim()] || titre;
+}
+
 // News d'une ligue : cartes d'article marquées data-ligue="<lg>" dans la page
 function newsDuSite(html, lg) {
   return [...html.matchAll(/<div class="article-card"[^>]*data-ligue="([a-z]+)"[^>]*>[\s\S]*?class="article-title"[^>]*>([\s\S]*?)<\/div>/g)]
-    .filter(m => m[1] === lg).map(m => decoder(m[2])).filter(Boolean).map(titre => ({ titre, id: slug(titre) }));
+    .filter(m => m[1] === lg).map(m => ({ titre: decoder(m[2]), img: srcCouverture(m[0]) })).filter(n => n.titre).map(n => ({ ...n, id: slug(n.titre) }));
 }
 
 async function main() {
@@ -125,8 +145,8 @@ async function main() {
             + (c.Heure ? `, green flag at ${heureUTC(c.Date, c.Heure) ? `${heureUTC(c.Date, c.Heure).replace('h', ':')} UTC (${String(c.Heure).replace('h', ':')} Paris${heureUS(c.Heure) ? `, ${heureUS(c.Heure)}` : ''})` : `${String(c.Heure).replace('h', ':')} Paris time${heureUS(c.Heure) ? ` (${heureUS(c.Heure)})` : ''}`}` : '') + `\n<${SITE}#${l.lg}>` });
       });
     newsDuSite(html, l.lg).forEach(n => items.push({ type: 'news', cle: `news|${n.id}`,
-      texte: `📰 **Nouvelle news ${l.nom} : ${n.titre}**\n<${SITE}#${l.lg}-news>`,
-      texteEn: `📰 **New ${l.nom} news: ${n.titre}**\n<${SITE}#${l.lg}-news>` }));
+      texte: `📰 **Nouvelle news ${l.nom} : ${n.titre}**\n<${SITE}#${l.lg}-news>`, img: n.img,
+      texteEn: `📰 **New ${l.nom} news: ${titreEn(n.titre)}**\n<${SITE}#${l.lg}-news>` }));
     let e = etat[l.lg];
     if (!e) {
       // premier passage : on note l'existant sans rien poster (les courses test restent à la demande)
@@ -160,7 +180,7 @@ async function main() {
   const poster = async (webhook, texte, image, fichier) => {
     const form = new FormData();
     form.append('payload_json', JSON.stringify(image ? { content: texte, attachments: [{ id: 0, filename: fichier }] } : { content: texte }));
-    if (image) form.append('files[0]', new Blob([image], { type: 'image/png' }), fichier);
+    if (image) form.append('files[0]', new Blob([image], { type: TYPES_IMAGE[(fichier.match(/\.([a-z]+)$/) || [])[1]] || 'image/png' }), fichier);
     const r = await fetch(webhook, { method: 'POST', body: form });
     if (!r.ok) throw new Error(`Discord a refusé l'annonce (${r.status}) : ${await r.text()}`);
     console.log('Posté :', texte.replace(/\n/g, ' '));
@@ -194,7 +214,9 @@ async function main() {
       await page.waitForTimeout(800);
       image = await page.locator('#mcAfficheLigue .mc-aff').screenshot();
     }
-    await poster(t.en ? t.l.webhookEn : t.l.webhook, t.texte, image, `${t.l.lg}-${t.type}${t.en ? '-en' : ''}.png`);
+    let fichier = `${t.l.lg}-${t.type}${t.en ? '-en' : ''}.png`;
+    if (t.type === 'news') { const couv = await couverture(t.img); if (couv) { image = couv.image; fichier = couv.fichier; } }   // news : image de couverture de l'article
+    await poster(t.en ? t.l.webhookEn : t.l.webhook, t.texte, image, fichier);
     if (t.test) (e.tests = e.tests || []).push(t.cle); else e.vus.push(t.cle);
     fs.writeFileSync(ETAT, JSON.stringify(etat, null, 1) + '\n');
   }

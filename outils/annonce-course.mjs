@@ -65,6 +65,20 @@ const decoder = t => t.replace(/<[^>]+>/g, '')
   .replace(/&([a-z]+);/gi, (m, n) => ENTITES[n.toLowerCase()] ?? m)
   .replace(/\s+/g, ' ').trim();
 
+// Image de couverture d'un article (balise <img class="article-img" src="…"> de sa carte) : lue dans le dépôt,
+// sinon téléchargée sur le site. Renvoie { image, fichier } ou null.
+const TYPES_IMAGE = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif' };
+async function couverture(src) {
+  if (!src || /^data:/.test(src)) return null;
+  const chemin = src.split(/[?#]/)[0], ext = (chemin.match(/\.([a-z0-9]+)$/i) || [])[1]?.toLowerCase();
+  if (!TYPES_IMAGE[ext]) return null;
+  let image = null;
+  try { if (!/^https?:/.test(chemin)) image = fs.readFileSync(new URL('../' + chemin.replace(/^\.?\//, ''), import.meta.url)); } catch (e) {}
+  if (!image) { try { const r = await fetch(new URL(src, SITE)); if (r.ok) image = Buffer.from(await r.arrayBuffer()); } catch (e) {} }
+  return image ? { image, fichier: 'couverture.' + (ext === 'jpeg' ? 'jpg' : ext), type: TYPES_IMAGE[ext] } : null;
+}
+const srcCouverture = carte => (carte.match(/<img[^>]*class="article-img"[^>]*src="([^"]+)"/) || carte.match(/<img[^>]*src="([^"]+)"[^>]*class="article-img"/) || [])[1] || '';
+
 // Titres des articles du site, lus dans la page sans navigateur (rapide)
 async function articlesDuSite() {
   const html = await (await fetch(SITE + '?v=' + Date.now(), { headers: { 'Cache-Control': 'no-cache' } })).text();
@@ -72,8 +86,8 @@ async function articlesDuSite() {
   const zone = debut >= 0 ? html.slice(debut) : html;
   // une carte par article ; les news de la WCNL (data-ligue="wcnl") sont annoncées par annonce-ligues.mjs, pas ici
   return [...zone.matchAll(/<div class="article-card"([^>]*)>[\s\S]*?class="article-title"[^>]*>([\s\S]*?)<\/div>/g)]
-    .filter(m => !/data-ligue="wcnl"/.test(m[1])).map(m => decoder(m[2])).filter(Boolean)
-    .map(titre => ({ titre, id: slug(titre) }));
+    .filter(m => !/data-ligue="wcnl"/.test(m[1])).map(m => ({ titre: decoder(m[2]), img: srcCouverture(m[0]) })).filter(a => a.titre)
+    .map(a => ({ ...a, id: slug(a.titre) }));
 }
 
 async function main() {
@@ -173,7 +187,7 @@ async function main() {
   const poster = async (texte, image, fichier) => {
     const form = new FormData();
     form.append('payload_json', JSON.stringify({ content: texte, attachments: [{ id: 0, filename: fichier }] }));
-    form.append('files[0]', new Blob([image], { type: 'image/png' }), fichier);
+    form.append('files[0]', new Blob([image], { type: TYPES_IMAGE[(fichier.match(/\.([a-z]+)$/) || [])[1]] || 'image/png' }), fichier);
     const r = await fetch(WEBHOOK, { method: 'POST', body: form });
     if (!r.ok) throw new Error(`Discord a refusé l'annonce (${r.status}) : ${await r.text()}`);
     console.log('Annonce postée :', texte.replace(/\n/g, ' '));
@@ -205,6 +219,12 @@ async function main() {
   if (nouveaux.length) {
     const vus = Array.isArray(dejaVus) ? dejaVus.slice() : [];
     for (const a of nouveaux.reverse()) { // du plus ancien au plus récent
+      // image de couverture de l'article telle quelle ; à défaut, photo de son cadre « à la une »
+      const couv = await couverture(a.img);
+      if (couv) {
+        await poster(`📰 **Nouvel article : ${a.titre}**\n<${SITE.replace(/\/?$/, '/')}#article-${a.id}>`, couv.image, couv.fichier);
+        vus.push(a.id); fs.writeFileSync(ETAT_ARTICLES, JSON.stringify(vus, null, 1) + '\n'); continue;
+      }
       const ok = await page.evaluate(id => {
         const s = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80);
         const art = (_mcArticles.length ? _mcArticles : mcCollectArticles()).find(x => s(x.titre) === id);
