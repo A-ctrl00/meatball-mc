@@ -2804,6 +2804,20 @@
   .mc-pr .mc-rank-row .n .pr-evo { font-size: 12px !important; text-shadow: none; }
   /* Grand écran : on utilise toute la largeur disponible */
   @media (min-width: 1600px) { .wrap { max-width: min(1880px, 94vw); } }
+  /* Victoires aux codes des affiches : fond bleu nuit et fumée, néon orange, chiffres italiques */
+  .mc-wins { background: linear-gradient(180deg, rgba(0,13,28,.55), rgba(0,13,28,.85)), #000d1c url(assets/fond-affiche-meatball-bleu.jpg) center / cover !important;
+    border-top: 1px solid rgba(255,109,26,.85); border-bottom: 1px solid rgba(255,109,26,.85); box-shadow: 0 0 18px rgba(255,109,26,.25), inset 0 0 40px rgba(255,109,26,.06); }
+  .mc-wins-titre { font-style: italic; }
+  .mc-win { border-radius: 4px; border: 1px solid rgba(255,109,26,.85); box-shadow: 0 0 16px rgba(255,109,26,.3), 0 24px 60px rgba(0,0,0,.5); }
+  .mc-win.precedente { transform: translate(-152%, 14%) rotate(-9deg) scale(.86); opacity: 1; }
+  .mc-wins-nombre { font-family: 'Saira Condensed', sans-serif; font-style: italic; font-weight: 800; letter-spacing: 0; text-shadow: 0 0 22px rgba(255,109,26,.55), 0 6px 30px rgba(0,0,0,.6); }
+  .mc-wins-nombre span { font-style: normal; display: inline-block; transform: skewX(-12deg); background: linear-gradient(90deg, var(--orange), var(--btn)); box-shadow: 3px 3px 0 rgba(0,0,0,.35);
+    padding: 3px 12px; font-family: 'Saira Condensed', sans-serif; font-weight: 700; letter-spacing: .1em; margin-top: 8px; }
+  .mc-wins-legende b { display: inline-block; transform: skewX(-12deg); background: linear-gradient(90deg, var(--orange), var(--btn)); box-shadow: 3px 3px 0 rgba(0,0,0,.35); padding: 2px 14px;
+    font-family: 'Saira Condensed', sans-serif; font-weight: 700; font-size: 18px; letter-spacing: .06em; text-transform: uppercase; }
+  .mc-wins-legende span { font-family: 'Saira Condensed', sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #ffd9c2; margin-top: 6px; }
+  .mc-arrow.mc-arrow-clair { background: rgba(0,13,28,.8); border: 1px solid rgba(255,109,26,.7); }
+  @media (max-width: 700px) { .mc-win.precedente { opacity: 0; } }
   /* Calendrier : photo du circuit dans la case de la date */
   .mc-cal-ligne { grid-template-columns: 100px minmax(0, 1fr) minmax(0, 1.2fr); padding-left: 14px; }
   @media (max-width: 760px) { .mc-cal-ligne { grid-template-columns: 80px minmax(0, 1fr); } .mc-cal-date.photo { min-width: 76px; } .mc-cal-ligne.photo::before { grid-column: 1 / -1; right: -22px; } }
