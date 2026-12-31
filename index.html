@@ -1451,7 +1451,7 @@
   .mc-car-img.detoure { -webkit-mask-image: none; mask-image: none; filter: drop-shadow(0 4px 3px rgba(0,0,0,.45)); }
   /* Ombre fondue derrière la voiture : passe sur le bas des lettres, sans aucun bord */
   .mc-car-om { position: absolute; left: -10%; right: -10%; top: 4%; bottom: -12%; pointer-events: none;
-    background: radial-gradient(ellipse 56% 64% at 50% 62%, rgba(5,11,22,.85) 0%, rgba(5,11,22,.72) 30%, rgba(5,11,22,.46) 55%, rgba(5,11,22,.18) 78%, rgba(5,11,22,0) 100%); }
+    background: radial-gradient(closest-side at 50% 58%, rgba(5,11,22,.85) 0%, rgba(5,11,22,.72) 30%, rgba(5,11,22,.46) 55%, rgba(5,11,22,.18) 78%, rgba(5,11,22,0) 100%); }
   .mc-car-info { display: flex; flex-direction: column; gap: 6px; }
   .mc-car-info .l { color: var(--text-dim); font-size: 15px; }
   .mc-car-info .nm { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 28px; line-height: 1.1; }
@@ -1714,8 +1714,8 @@
   .mc-count span { font-family: 'Saira Condensed', sans-serif; font-weight: 700; font-size: 22px; text-transform: uppercase; letter-spacing: .06em; }
   .mc-race-pil-t { font-family: 'Saira Condensed', sans-serif; font-weight: 700; font-size: 14px; letter-spacing: .22em; text-transform: uppercase; color: var(--amber); margin-bottom: 9px; }
   .mc-race-pils { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; padding: 0 6px 0 4px; }
-  .mc-race-pils span { display: block; min-width: 0; text-align: center; transform: skewX(-12deg); background: linear-gradient(90deg, var(--orange), var(--btn)); box-shadow: 4px 4px 0 rgba(0,0,0,.35); padding: 4px 8px; }
-  .mc-race-pils span b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transform: skewX(12deg); font-family: 'Saira Condensed', sans-serif; font-weight: 700; font-size: clamp(14px, 1.5vw, 18px); letter-spacing: .05em; text-transform: uppercase; color: #fff; }
+  .mc-race-pils span { display: block; min-width: 0; text-align: center; transform: skewX(-12deg); background: linear-gradient(90deg, var(--orange), var(--btn)); box-shadow: 4px 4px 0 rgba(0,0,0,.35); padding: 4px 5px; }
+  .mc-race-pils span b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transform: skewX(12deg); font-family: 'Saira Condensed', sans-serif; font-weight: 700; font-size: clamp(13px, 1.15vw, 17px); letter-spacing: .02em; text-transform: uppercase; color: #fff; }
 
   .mc-h { margin: 0; font-family: 'Outfit', sans-serif; font-weight: 800; font-size: clamp(30px, 3.2vw, 46px); }
   .mc-shop { padding: 64px 0 16px; }
@@ -2766,6 +2766,13 @@
   .mc-res-tag.pod { background: var(--orange); color: #fff; box-shadow: none; }
   .mc-res-sf span, .mc-res-f { color: #cbbfb7 !important; }
   .mc-race { background: #000d1c url(assets/fond-affiche-meatball-bleu.jpg) right center / cover !important; }
+  .mc-cal-liste { background: var(--mb-coin) right 22px top 0 / 14px 30px no-repeat, var(--mb-coin) right 38px top 0 / 10px 20px no-repeat, var(--mb-fond) !important;
+    border: 1px solid rgba(var(--mb-rgb), .85); box-shadow: 0 0 14px rgba(var(--mb-rgb), .2), inset 0 0 18px rgba(var(--mb-rgb), .05); }
+  .mc-cal-ligne { border-top-color: rgba(var(--mb-rgb), .22) !important; }
+  .mc-cal-info b { font-style: italic; }
+  .mc-cal-pilotes { gap: 7px 9px; }
+  .mc-cal-pilotes span:not(.vide) { display: block; transform: skewX(-12deg); background: linear-gradient(90deg, var(--orange), var(--btn)); box-shadow: 3px 3px 0 rgba(0,0,0,.35); padding: 3px 9px; border-radius: 0; }
+  .mc-cal-pilotes span:not(.vide) b { display: block; transform: skewX(12deg); white-space: nowrap; font-family: 'Saira Condensed', sans-serif; font-weight: 700; font-size: 14px; letter-spacing: .05em; text-transform: uppercase; color: #fff; }
   .mc-race-next { background: rgba(0,13,28,.8) !important; border-top: 1px solid rgba(255,109,26,.6); }
   .mc-race-main { background: transparent !important; }
   .mc-race-main h2, .mc-race-main h3 { font-style: italic; }
@@ -7216,6 +7223,8 @@ function mcVoitureDe(nom, code) {
 // Les lettres derrière la voiture restent visibles tout autour, sans rectangle sombre.
 function mcDetoure(src) { const m = String(src || '').match(/^(?:https?:\/\/(?:www\.)?meatball-mc\.fr\/)?assets\/(voiture-[^/]+)\.jpe?g$/i); return m ? 'assets/detoure/' + m[1] + '.webp?v=5' : src; }
 
+/* « Alexis Joube » → « A. Joube » (affiches et calendrier : tous les noms tiennent) */
+function mcNomCourt(nom) { const m = String(nom).trim().split(/\s+/); return m.length < 2 ? m[0] || '' : m[0][0].toUpperCase() + '. ' + m[m.length - 1]; }
 function mcInitiales(nom) { return String(nom).split(/\s+/).filter(Boolean).map(m => m[0].toUpperCase()).join('').slice(0, 3); }
 
 /** Bloc de présentation façon RB22 pour un pilote (avec ou sans rendu de voiture). */
@@ -7662,13 +7671,12 @@ const MC_VICTOIRES = [
 // Victoires déclarées sur Discord avec /victoire puis validées (ajoutées par le robot GitHub)
 async function mcChargerVictoires() {
   let liste = [];
-  try { liste = await (await fetch('assets/victoires.json', { cache: 'no-cache' })).json(); } catch (e) { return; }
-  if (!Array.isArray(liste) || !liste.length) return;
+  try { liste = await (await fetch('assets/victoires.json', { cache: 'no-cache' })).json(); } catch (e) { liste = []; }
+  if (!Array.isArray(liste)) liste = [];
   const vues = new Set(MC_VICTOIRES.map(v => v.img));
   liste.filter(v => v && v.img && v.pilote && !vues.has(v.img)).forEach(v => MC_VICTOIRES.push(v));
-  const t = v => { const m = String(v.date || '').match(/^(\d{2})\/(\d{2})\/(\d{4})$/); return m ? +(m[3] + m[2] + m[1]) : 0; };
-  const ordre = MC_VICTOIRES.map((v, i) => [v, i]).sort((a, b) => (t(b[0]) - t(a[0])) || (a[1] - b[1])).map(x => x[0]);
-  MC_VICTOIRES.splice(0, MC_VICTOIRES.length, ...ordre);
+  // ordre aléatoire, différent à chaque visite
+  for (let i = MC_VICTOIRES.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [MC_VICTOIRES[i], MC_VICTOIRES[j]] = [MC_VICTOIRES[j], MC_VICTOIRES[i]]; }
   const scene = document.getElementById('mcWinsScene');
   if (scene) {
     scene.querySelectorAll('.mc-win').forEach(f => f.remove());
@@ -7938,7 +7946,7 @@ function mcRenderRace(cible) {
     <div class="mc-race-next">
       <div><h3>Prochaine :</h3><span class="mc-race-sous">Course ${course[4]} sur ${course[5]}</span></div>
       <div class="mc-count"><b>${j === 0 ? "Ce soir" : 'J-' + j}</b><span>${j === 0 ? '' : (j === 1 ? 'jour' : 'jours')}</span></div>
-      ${pilotes.length ? `<div><div class="mc-race-pil-t">Pilotes engagés</div><div class="mc-race-pils">${pilotes.map(n => `<span><b>${mcEsc(n)}</b></span>`).join('')}</div></div>` : ''}
+      ${pilotes.length ? `<div><div class="mc-race-pil-t">Pilotes engagés</div><div class="mc-race-pils">${pilotes.map(n => `<span title="${mcEsc(n)}"><b>${mcEsc(mcNomCourt(n))}</b></span>`).join('')}</div></div>` : ''}
     </div>`;
 }
 
@@ -8084,7 +8092,7 @@ function mcRenderCal() {
         <b>${mcEsc(c[2])}</b>
         <span class="mc-note">${mcEsc(c[3])}</span>
       </div>
-      <div class="mc-cal-pilotes">${pilotes.length ? pilotes.map(n => `<span>${mcEsc(n)}</span>`).join('') : `<span class="vide">${mcLigneRows().length ? 'Pilotes à confirmer' : 'Chargement des pilotes…'}</span>`}</div>
+      <div class="mc-cal-pilotes">${pilotes.length ? pilotes.map(n => `<span title="${mcEsc(n)}"><b>${mcEsc(mcNomCourt(n))}</b></span>`).join('') : `<span class="vide">${mcLigneRows().length ? 'Pilotes à confirmer' : 'Chargement des pilotes…'}</span>`}</div>
     </div>`;
   }).join('')}</div>
   <p class="mc-note" style="margin-top:12px">La saison Virtual Oval est terminée : ses prochaines dates seront ajoutées dès leur publication.</p>`;
