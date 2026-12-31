@@ -2854,6 +2854,11 @@
   .mc-pr .mc-rank-car img { height: 100%; max-width: 100%; object-fit: contain; filter: drop-shadow(0 6px 6px rgba(0,0,0,.6)); }
   .mc-pr .mc-rank-car img.brut { border-radius: 4px; -webkit-mask-image: radial-gradient(ellipse 60% 55% at 50% 55%, #000 55%, transparent 100%); mask-image: radial-gradient(ellipse 60% 55% at 50% 55%, #000 55%, transparent 100%); }
   @media (max-width: 640px) { .mc-pr .mc-rank-car { display: none; } }
+  /* Calendrier : une carte par course, séparées par un espace */
+  .mc-cal-liste { display: flex; flex-direction: column; gap: 14px; background: none !important; border: 0 !important; box-shadow: none !important; overflow: visible !important; border-radius: 0 !important; }
+  .mc-cal-ligne { position: relative; overflow: hidden; isolation: isolate; border: 1px solid rgba(255,109,26,.75) !important; border-radius: 4px; background: rgba(0,13,28,.82);
+    box-shadow: 0 0 12px rgba(255,109,26,.18), inset 0 0 18px rgba(255,109,26,.04); }
+  .mc-cal-ligne + .mc-cal-ligne { border-top: 1px solid rgba(255,109,26,.75) !important; }
   /* Calendrier : photo du circuit dans la case de la date */
   .mc-cal-ligne { grid-template-columns: 100px minmax(0, 1fr) minmax(160px, 320px) minmax(0, 1.2fr); padding-left: 14px; }
   .mc-cal-voit { align-self: stretch; display: flex; align-items: center; justify-content: center; margin: -14px 0; min-height: 90px; }
