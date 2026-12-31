@@ -2769,7 +2769,7 @@
   .mc-cal-liste { background: var(--mb-coin) right 22px top 0 / 14px 30px no-repeat, var(--mb-coin) right 38px top 0 / 10px 20px no-repeat, var(--mb-fond) !important;
     border: 1px solid rgba(var(--mb-rgb), .85); box-shadow: 0 0 14px rgba(var(--mb-rgb), .2), inset 0 0 18px rgba(var(--mb-rgb), .05); }
   .mc-cal-ligne { border-top-color: rgba(var(--mb-rgb), .22) !important; }
-  .mc-cal-info b { font-style: italic; }
+  .mc-cal-info b { font-style: italic; font-size: clamp(22px, 1.9vw, 30px); line-height: 1.1; margin: 2px 0; text-shadow: 0 2px 10px rgba(0,0,0,.8); }
   .mc-cal-pilotes { gap: 7px 9px; }
   .mc-cal-pilotes span:not(.vide) { display: block; transform: skewX(-12deg); background: linear-gradient(90deg, var(--orange), var(--btn)); box-shadow: 3px 3px 0 rgba(0,0,0,.35); padding: 3px 9px; border-radius: 0; }
   .mc-cal-pilotes span:not(.vide) b { display: block; transform: skewX(12deg); white-space: nowrap; font-family: 'Saira Condensed', sans-serif; font-weight: 700; font-size: 14px; letter-spacing: .05em; text-transform: uppercase; color: #fff; }
@@ -2828,6 +2828,8 @@
   .mc-dcard-txt .nm { font-style: italic; text-shadow: 0 2px 12px rgba(0,0,0,.6); }
   .mc-dcard-txt .st { align-self: flex-end; transform: skewX(-12deg); border: 1px solid rgba(255,109,26,.6); background: rgba(0,13,28,.8); padding: 1px 10px;
     font-family: 'Saira Condensed', sans-serif; font-size: 16px; letter-spacing: .06em; text-transform: uppercase; color: #ffd9c2; }
+  .mc-cal-ligue { font-family: 'Saira Condensed', sans-serif !important; font-size: 19px !important; font-weight: 800 !important; letter-spacing: .08em !important; color: var(--lc) !important;
+    text-shadow: 0 1px 3px rgba(0,0,0,.95), 0 0 2px rgba(0,0,0,.9) !important; border-left: 4px solid var(--lc); padding-left: 8px; line-height: 1.1; }
   /* Calendrier : photo du circuit dans la case de la date */
   .mc-cal-ligne { grid-template-columns: 100px minmax(0, 1fr) minmax(0, 1.2fr); padding-left: 14px; }
   @media (max-width: 760px) { .mc-cal-ligne { grid-template-columns: 80px minmax(0, 1fr); } .mc-cal-date.photo { min-width: 76px; } .mc-cal-ligne.photo::before { grid-column: 1 / -1; right: -22px; } }
@@ -8224,14 +8226,13 @@ function mcRenderCal() {
     return `<div class="mc-cal-ligne${ph ? ' photo' : ''}"${ph ? ` style="--ph:url('${ph.url}');--php:${ph.pos}"${ph.credit ? ` title="${mcEsc(ph.credit)}"` : ''}` : ''}>
       <div class="mc-cal-date${ph ? ' photo' : ''}"><b>${d.getDate()}</b><span>${['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][d.getMonth()]}</span></div>
       <div class="mc-cal-info">
-        <span class="mc-kicker">${mcEsc(div.nom)} · Manche ${c[4]}/${c[5]}${j === 0 ? ' · <em>Ce soir</em>' : ''}</span>
+        <span class="mc-kicker mc-cal-ligue" style="--lc:${({ GTA: '#FF2E9A', WCNL: '#3D8BFF' })[c[1]] || (typeof MC_PP_COULEUR_LIGUE !== 'undefined' && MC_PP_COULEUR_LIGUE[c[1]]) || '#FF7A2E'}">${mcEsc(div.nom)} · Manche ${c[4]}/${c[5]}${j === 0 ? ' · <em>Ce soir</em>' : ''}</span>
         <b>${mcEsc(c[2])}</b>
         <span class="mc-note">${mcEsc(c[3])}</span>
       </div>
       <div class="mc-cal-pilotes">${pilotes.length ? pilotes.map(n => `<span title="${mcEsc(n)}"><b>${mcEsc(mcNomCourt(n))}</b></span>`).join('') : `<span class="vide">${mcLigneRows().length ? 'Pilotes à confirmer' : 'Chargement des pilotes…'}</span>`}</div>
     </div>`;
-  }).join('')}</div>
-  <p class="mc-note" style="margin-top:12px">La saison Virtual Oval est terminée : ses prochaines dates seront ajoutées dès leur publication.</p>`;
+  }).join('')}</div>`;
 }
 
 function mcStatsPilote(nom) {
