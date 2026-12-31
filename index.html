@@ -2802,6 +2802,8 @@
   .pr-evo.nouveau { color: #fff !important; background: linear-gradient(90deg, var(--orange), var(--btn)) !important; border-color: transparent; }
   .mc-pr .mc-rank-row .n { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 56px; line-height: 1; }
   .mc-pr .mc-rank-row .n .pr-evo { font-size: 12px !important; text-shadow: none; }
+  /* Grand écran : on utilise toute la largeur disponible */
+  @media (min-width: 1600px) { .wrap { max-width: min(1880px, 94vw); } }
   /* Calendrier : photo du circuit dans la case de la date */
   .mc-cal-ligne { grid-template-columns: 100px minmax(0, 1fr) minmax(0, 1.2fr); padding-left: 14px; }
   @media (max-width: 760px) { .mc-cal-ligne { grid-template-columns: 80px minmax(0, 1fr); } .mc-cal-date.photo { min-width: 76px; } .mc-cal-ligne.photo::before { width: 100%; } }
