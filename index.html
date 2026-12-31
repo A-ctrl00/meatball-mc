@@ -2958,7 +2958,12 @@
   .mc-voy-cap { display: flex; justify-content: space-between; align-items: baseline; margin: 18px 0 6px; font: italic 800 22px 'Saira Condensed', sans-serif; text-transform: uppercase; }
   .mc-voy-cap b { color: var(--orange); }
   .mc-voy-barre { height: 16px; background: rgba(0,13,28,.9); border: 1px solid rgba(255,109,26,.6); transform: skewX(-12deg); overflow: hidden; }
+  .mc-voy-barre { display: flex; }
   .mc-voy-barre i { display: block; height: 100%; background: var(--orange); box-shadow: 0 0 12px rgba(255,109,26,.8); }
+  .mc-voy-barre i.hub { background: #00BFA5; box-shadow: 0 0 12px rgba(0,191,165,.8); }
+  .mc-voy-leg { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 8px 0 2px; font: 600 15px 'Saira Condensed', sans-serif; color: #ffd9c2; }
+  .mc-voy-leg i { display: inline-block; width: 14px; height: 10px; margin-right: 6px; background: var(--orange); transform: skewX(-12deg); }
+  .mc-voy-leg .hub i { background: #00BFA5; }
   .mc-voy-etapes { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
   .mc-voy-etapes li { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 6px; border: 1px solid rgba(255,255,255,.12); background: rgba(0,13,28,.8); opacity: .55; font-family: 'Saira Condensed', sans-serif; }
   .mc-voy-etapes li span { font-size: 24px; }
@@ -8453,12 +8458,37 @@ function mcStatsFiltre(ls) {
     && (!f.voiture || l.voiture === f.voiture) && (!f.annee || String(l.date.getFullYear()) === f.annee));
 }
 function mcStatsGroupe(g) { _mcStGroupe = g; mcRenderStats(); }
+// Stats envoyées par Optima Hub (onglet OPTIMA HUB du Sheet : officielles, practices, qualifs…).
+// Elles ne comptent que dans les stats globales (voyage, stats fun), jamais dans les classements de pilotes ni le Panthéon.
+// Une course déjà présente dans RESULTATS LIGUE (même pilote, même jour) n'est pas comptée deux fois.
+let _mcHub = null, _mcHubDemande = false;
+function mcChargerHub() {
+  if (_mcHubDemande) return; _mcHubDemande = true;
+  fetchSheetTabCSVByGid('1579504950').then(rows => {
+    const vus = new Set();
+    _mcHub = rows.slice(1).filter(r => r && r[1]).map(r => ({
+      date: mcDate(r[0]), pilote: String(r[1]).trim(), type: String(r[3] || '').trim(), circuit: String(r[5] || '').trim(),
+      tours: parseInt(r[7], 10) || 0, km: parseFloat(String(r[8] || '').replace(',', '.')), x: parseFloat(String(r[11] || '').replace(',', '.')) || 0, sub: String(r[13] || '').trim()
+    })).filter(h => h.date && (!h.sub || !vus.has(h.sub + '|' + h.pilote) && vus.add(h.sub + '|' + h.pilote)))
+      .map(h => { if (isNaN(h.km)) { const lg = mcLongueurKm(h.circuit); h.km = lg ? h.tours * lg : 0; } return h; });
+    try { mcRenderStats(); } catch (e) {}
+  }).catch(() => { _mcHub = []; });
+}
+function mcHubSansDoublon(ligue) {
+  if (!_mcHub) return [];
+  const cle = (n, d) => mcCleNom(n) + '|' + d.toDateString();
+  const dejaLigue = new Set(ligue.map(l => cle(l.pilote, l.date)));
+  return _mcHub.filter(h => !(/course|race/i.test(h.type) && dejaLigue.has(cle(h.pilote, h.date))));
+}
 // Le voyage de l'équipe : km de toute l'équipe, en tours de la Terre puis en route vers la Lune et les planètes
 const MC_ETAPES = [
   ['🌍', 'Tour de la Terre', 40075], ['🌕', 'La Lune', 384400], ['🔁', 'Aller-retour Terre-Lune', 768800], ['🔭', 'Le télescope James Webb', 1500000], ['🚀', 'La mission Artemis I', 2250000], ['☄️', 'La comète de Halley (passage de 1910)', 22400000], ['♀️', 'Vénus', 38000000], ['🔴', 'Mars', 54600000], ['☿️', 'Mercure', 77000000],
   ['🟠', 'Jupiter', 588000000], ['🪐', 'Saturne', 1200000000], ['🔵', 'Uranus', 2600000000], ['🌀', 'Neptune', 4300000000]
 ];
-function mcVoyage(km, ls) {
+function mcVoyage(kmLigue, ls, hub) {
+  hub = hub || [];
+  const kmHub = hub.reduce((s, h) => s + (h.km || 0), 0);
+  const km = kmLigue + kmHub;
   const n = v => Math.round(v).toLocaleString('fr-FR');
   const tours = km / 40075;
   const i = MC_ETAPES.findIndex(e => km < e[2]);
@@ -8471,18 +8501,20 @@ function mcVoyage(km, ls) {
       <div class="mc-voy-terre"><span>🌍</span><div><b>${tours.toFixed(tours < 10 ? 2 : 1).replace('.', ',')}</b><i>tour${tours >= 2 ? 's' : ''} de la Terre</i></div></div>
     </div>
     ${cible ? `<div class="mc-voy-cap"><span>En route vers ${/^L[ae] /.test(cible[1]) ? cible[1].replace(/^L/, 'l') : cible[1]} ${cible[0]}</span><b>${pctTxt} %</b></div>
-    <div class="mc-voy-barre"><i style="width:${Math.max(pct, .6)}%"></i></div>
+    <div class="mc-voy-barre"><i style="width:${Math.max(kmLigue / cible[2] * 100, .6)}%"></i>${kmHub ? `<i class="hub" style="width:${kmHub / cible[2] * 100}%"></i>` : ''}</div>
+    <div class="mc-voy-leg"><span><i></i>Courses de ligue : ${n(kmLigue)} km</span><span class="hub"><i></i>Optima Hub (officielles, practices…) : ${n(kmHub)} km</span></div>
     <div class="mc-note">Encore ${n(cible[2] - km)} km avant d'arriver sur ${/^L[ae] /.test(cible[1]) ? cible[1].replace(/^L/, 'l') : cible[1]}.</div>` : '<div class="mc-voy-cap"><span>Le système solaire est conquis 🚀</span></div>'}
-    ${mcStatsFun(km, ls || [])}
+    ${mcStatsFun(km, ls || [], hub)}
     <ol class="mc-voy-etapes">${MC_ETAPES.slice(1).map(e => `<li class="${km >= e[2] ? 'ok' : cible && e === cible ? 'cours' : ''}"><span>${e[0]}</span><b>${e[1]}</b><i>${n(e[2])} km</i></li>`).join('')}</ol>
   </div>`;
 }
 // Stats fun de toute l'équipe, à partir des km et des résultats
-function mcStatsFun(km, ls) {
+function mcStatsFun(km, ls, hub) {
+  hub = hub || [];
   const n = v => Math.round(v).toLocaleString('fr-FR');
-  const tours = ls.reduce((s, l) => s + (l.tours2 || 0), 0);
+  const tours = ls.reduce((s, l) => s + (l.tours2 || 0), 0) + hub.reduce((s, h) => s + h.tours, 0);
   const heures = km / 190; // vitesse moyenne type d'une course sur ovale
-  const xTot = ls.reduce((s, l) => s + (isNaN(l.x) ? 0 : l.x), 0);
+  const xTot = ls.reduce((s, l) => s + (isNaN(l.x) ? 0 : l.x), 0) + hub.reduce((s, h) => s + h.x, 0);
   const essence = km / 1.9; // une NASCAR consomme environ 1 litre tous les 1,9 km
   const pneus = Math.round(km / 120) * 4; // un train de 4 pneus tous les 120 km environ
   const gain = ls.filter(l => l.pos !== null && l.qual !== null).reduce((s, l) => s + Math.max(0, l.qual - l.pos), 0);
@@ -8551,6 +8583,7 @@ function mcRenderStats() {
   const el = document.getElementById('mcStats');
   if (!el) return;
   if (!window._mcStLigues) { window._mcStLigues = 1; [typeof gtaCharger === 'function' && gtaCharger, typeof wcnlCharger === 'function' && wcnlCharger].filter(Boolean).forEach(f => { try { f().then(() => { try { mcRenderStats(); } catch (e) {} }).catch(() => {}); } catch (e) {} }); }
+  mcChargerHub();
   const tout = mcStatsLignes();
   if (!tout.length) { el.innerHTML = '<div class="mc-note">Chargement des résultats…</div>'; return; }
   // filtres (créés une fois, valeurs conservées)
@@ -8619,8 +8652,8 @@ function mcRenderStats() {
     { t: 'X', num: 1, f: l => isNaN(l.x) ? '–' : l.x, v: l => isNaN(l.x) ? '' : l.x }
   ], der, 'triable');
   el.innerHTML = `
-    ${mcVoyage(tout.reduce((s, l) => s + (l.km || 0), 0), tout)}
-    <div class="mc-st-bloc">${mcStatsKpis(a)}<p class="mc-note">Ces stats ne prennent en compte que les résultats des courses de ligue (pas les courses officielles iRacing).</p></div>
+    ${mcVoyage(tout.reduce((s, l) => s + (l.km || 0), 0), tout, mcHubSansDoublon(tout))}
+    <div class="mc-st-bloc">${mcStatsKpis(a)}<p class="mc-note">Ces stats ne prennent en compte que les résultats des courses de ligue. Les sessions envoyées par Optima Hub (officielles, practices…) ne comptent que dans les km de toute l'équipe.</p></div>
     ${pantheon}
     <div class="mc-st-bloc"><div class="mc-st-tete"><h3>Classement par</h3><div class="mc-st-chips">${Object.entries(MC_ST_GROUPES).map(([k, t]) => `<button type="button" class="${k === _mcStGroupe ? 'active' : ''}" onclick="mcStatsGroupe('${k}')">${t}</button>`).join('')}</div></div>
 ${table}</div>
