@@ -2215,6 +2215,24 @@
   .mc-aff .jc-h em { color: var(--a2) !important; }
   .mc-aff .jc-h small { font: 600 15px 'Saira Condensed', sans-serif; letter-spacing: .08em; }
   .mc-aff .jc-utc { font: 600 16px 'Saira Condensed', sans-serif; letter-spacing: .1em; }
+  /* Direction artistique du 31/12/2026, aux couleurs de chaque ligue : fond figé du fond animé du site (fumée + traits néon),
+     cadres de la couleur de base à 80 %, bordure fine néon avec lueur discrète, deux petits traits à 23° dans le coin haut droit */
+  .mc-aff-gta { --af-fond: rgba(7,2,8,.8); --af-bord: rgba(255,31,142,.85); --af-lueur: rgba(255,31,142,.22); --af-trait: #FF1F8E;
+    background: #070208 url(assets/fond-affiche-gta.jpg) center / cover; }
+  .mc-aff-wcnl { --af-fond: rgba(2,6,14,.8); --af-bord: rgba(30,168,255,.85); --af-lueur: rgba(30,168,255,.22); --af-trait: #FF7A00;
+    background: #02060e url(assets/fond-affiche-wcnl.jpg) center / cover; }
+  .mc-aff { --af-coin: linear-gradient(113deg, transparent calc(50% - 1.5px), var(--af-trait) calc(50% - 1.5px), var(--af-trait) calc(50% + 1.5px), transparent calc(50% + 1.5px)); }
+  .mc-aff .fond { display: none; }
+  .mc-aff .marche, .mc-aff .faits > div {
+    background: var(--af-coin) right 12px top 0 / 8px 18px no-repeat, var(--af-coin) right 22px top 0 / 6px 12px no-repeat, var(--af-fond);
+    border: 1px solid var(--af-bord); box-shadow: 0 0 14px var(--af-lueur); }
+  .mc-aff .marche { border-radius: 14px; }
+  .mc-aff .marche .gta-voit { background: radial-gradient(55% 14% at 50% 86%, rgba(var(--gl), .35), transparent 70%) !important; }
+  .mc-aff .marche.m1 { border-width: 1.5px; box-shadow: 0 0 26px var(--af-lueur), inset 0 0 22px var(--af-lueur); }
+  .mc-aff .faits > div { border-radius: 10px; padding-top: 10px;
+    background: var(--af-coin) right 7px top 0 / 5px 11px no-repeat, var(--af-coin) right 14px top 0 / 4px 8px no-repeat, var(--af-fond); }
+  .mc-aff .tete .logo { box-shadow: 0 0 0 1px var(--af-bord), 0 0 14px var(--af-lueur); }
+  .mc-aff .pied { color: #d6dbe6; }
   /* Fiche pilote : titres du Panthéon */
   .mc-fiche-titres { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; margin: 8px 0 12px; }
   .mc-ft { display: flex; gap: 10px; align-items: center; padding: 9px 12px; border-radius: 12px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); }
@@ -6581,7 +6599,7 @@ function mcAfficheClassement(lg) {
   const o = mcLigueOutils(lg), D = o.D;
   const l = D.classement.filter(r => r.Pilote && o.num(r.Rang)).sort((a, b) => o.num(a.Rang) - o.num(b.Rang));
   if (l.length < 3) return '';
-  const faites = D.calendrier.filter(c => c.Statut === 'Officiel').length;
+  const faites = D.calendrier.filter(c => c.Statut === 'Officiel' && !mcEstTest(c.Manche)).length;   // courses test non comptées
   const det = (r, i) => `<div class="det"><b class="pts">${o.num(r.Total) || 0} pts</b>${i ? `<span>${mcAffT('à', '')} ${(o.num(l[0].Total) || 0) - (o.num(r.Total) || 0)} pts${mcAffT('', ' back')}</span>` : ''}</div>`
     + `<div class="det2">${o.num(r.Victoires) || 0} ${mcAffT('victoire', 'win')}${o.num(r.Victoires) > 1 ? 's' : ''} · ${o.num(r['Top 5']) || 0} top 5</div>`;
   const corps = `<div class="vainq"><span>${mcAffT('En tête du championnat', 'Championship leader')}</span><b>${mcEsc(l[0].Pilote)}</b></div><div class="podium">${mcAffichePilote(lg, l[1], o.num(l[1].Rang), det(l[1], 1))}${mcAffichePilote(lg, l[0], o.num(l[0].Rang), det(l[0], 0))}${mcAffichePilote(lg, l[2], o.num(l[2].Rang), det(l[2], 2))}</div>`;
