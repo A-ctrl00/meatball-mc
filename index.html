@@ -2995,6 +2995,30 @@
   .mc-etape-eq.ok { border-left-color: #4ade80; background: rgba(74,222,128,.08); }
   .mc-etape-src { margin-top: auto; font: 700 15px 'Saira Condensed', sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #ffd9c2; }
   @media (max-width: 700px) { .mc-etape-fiche { flex-direction: column; } .mc-etape-img { min-height: 220px; } }
+  /* Stats équipe : même style que les stats GTA / WCNL (verre arrondi, lueur), aux couleurs Meatball */
+  .mc-st-sec { margin-bottom: 26px; }
+  .mc-st-sec > h3 { margin: 0 0 6px; font: italic 900 28px 'Outfit', sans-serif; }
+  #tab-stats .mc-titre, #tab-stats .gta-kpis.mc-histo-kpis > div, #mcCalStats .gta-kpis.mc-histo-kpis > div, #tab-stats .mc-st-bloc, #mcCalStats .mc-st-bloc, #tab-stats .mc-voy {
+    background: radial-gradient(120% 140% at 0% 0%, rgba(255,109,26,.16), transparent 60%), linear-gradient(160deg, rgba(255,255,255,.06), rgba(255,255,255,.015)) !important;
+    background-color: rgba(0,13,28,.35) !important; border: 1px solid rgba(255,109,26,.28) !important; border-radius: 16px !important; box-shadow: 0 0 18px rgba(255,109,26,.1); }
+  #tab-stats .gta-kpis.mc-histo-kpis span, #mcCalStats .gta-kpis.mc-histo-kpis span { color: #FF9A4D; font-family: 'Saira Condensed', sans-serif; }
+  #tab-stats .gta-kpis.mc-histo-kpis b, #mcCalStats .gta-kpis.mc-histo-kpis b { font: 900 30px 'Outfit', sans-serif; background-image: linear-gradient(90deg, #FF6D1A, #FFB020); filter: drop-shadow(0 0 8px rgba(255,109,26,.45)); }
+  #tab-stats .gta-kpis.mc-histo-kpis em, #mcCalStats .gta-kpis.mc-histo-kpis em { font-family: 'Saira Condensed', sans-serif; font-size: 15px; color: #cbbfb7; }
+  #tab-stats .mc-titre .t { font: italic 900 20px 'Outfit', sans-serif; width: fit-content; background-image: linear-gradient(90deg, #FF6D1A, #FFB020); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 8px rgba(255,109,26,.4)); }
+  #tab-stats .mc-titre .m { font-family: 'Saira Condensed', sans-serif; font-size: 14px; }
+  #tab-stats .mc-titre .gagnant { font-size: 20px; }
+  #tab-stats .mc-titre .gagnant em { color: #FF7A2E; font-family: 'Saira Condensed', sans-serif; font-size: 17px; }
+  #tab-stats .mc-titre ol li .nom, #tab-stats .mc-titre ol li .nom a { font-size: 16px; }
+  #tab-stats .mc-titre ol li .val { font-family: 'Saira Condensed', sans-serif; font-size: 14px; }
+  #tab-stats .gta-kpis.mc-fun2 { grid-template-columns: repeat(5, 1fr); margin: 16px 0; }
+  #tab-stats .gta-kpis.mc-fun2 span { font-size: 26px; letter-spacing: 0; }
+  #tab-stats .gta-kpis.mc-fun2 b { font-size: 26px; }
+  .gta-kpis.mc-histo-kpis.mc-kpi9 { grid-template-columns: repeat(3, 1fr); }
+  @media (max-width: 900px) { #tab-stats .gta-kpis.mc-fun2 { grid-template-columns: repeat(2, 1fr); } }
+  #tab-stats .mc-st-bloc { padding: 18px 20px; }
+  #tab-stats .mc-voy-etapes li, #tab-stats .mc-voy-terre { border-radius: 14px; }
+  #tab-stats .mc-voy-barre { border-radius: 8px; transform: none; }
+  #tab-stats .mc-voy-km, #tab-stats .mc-voy-terre b { font-family: 'Outfit', sans-serif; font-weight: 900; }
   /* Calendrier : photo du circuit dans la case de la date */
   .mc-cal-ligne { grid-template-columns: 100px minmax(0, 1fr) minmax(160px, 320px) minmax(0, 1.2fr); padding-left: 14px; }
   .mc-cal-voit { align-self: stretch; display: flex; align-items: center; justify-content: center; margin: -14px 0; min-height: 90px; }
@@ -8464,8 +8488,8 @@ const mcF1 = v => v === null || v === undefined || isNaN(v) ? '–' : v.toFixed(
 const mcPct = v => v === null ? '–' : Math.round(v * 100) + ' %';
 const mcGainTxt = v => v === null ? '–' : (v > 0 ? '+' : '') + mcF1(v);
 function mcStatsKpis(a) {
-  const t = (v, l, fort) => `<div class="mc-st-kpi${fort ? ' fort' : ''}"><b>${v}</b><span>${l}</span></div>`;
-  return `<div class="mc-st-kpis">${t(mcKm(a.km), Math.round(a.toursP).toLocaleString('fr-FR') + ' tours', true)}${t(a.n, a.n > 1 ? 'courses' : 'course')}${t(a.v, a.v > 1 ? 'victoires' : 'victoire', a.v)}${t(a.pod, 'podiums', a.pod)}${t(a.t5, 'top 5')}${t(a.t10, 'top 10')}${t(mcF1(a.moyPos), 'arrivée moy.')}${t(mcF1(a.moyQ), 'qualif moy.')}${t(a.poles, a.poles > 1 ? 'poles' : 'pole')}${t(mcPct(a.tour), 'dans le tour')}${t(mcGainTxt(a.gain), 'places / course')}${t(mcF1(a.x), 'X moy.')}</div>`;
+  const t = (l, v, sous) => `<div><span>${l}</span><b>${v}</b>${sous ? `<em>${sous}</em>` : ''}</div>`;
+  return `<div class="gta-kpis mc-histo-kpis mc-kpi9">${t('Kilomètres parcourus', mcKm(a.km), Math.round(a.toursP).toLocaleString('fr-FR') + ' tours')}${t('Courses', a.n)}${t('Victoires', a.v, a.pod + ' podiums')}${t('Top 5 / top 10', a.t5 + ' / ' + a.t10)}${t('Arrivée moyenne', mcF1(a.moyPos), 'meilleur : ' + (a.best ? 'P' + a.best : '–'))}${t('Qualif moyenne', mcF1(a.moyQ), a.poles + ' pole' + (a.poles > 1 ? 's' : ''))}${t('Dans le tour', mcPct(a.tour), 'des courses')}${t('Places +/-', mcGainTxt(a.gain), 'par course')}${t('Incidents', mcF1(a.x) + ' x', 'par course')}</div>`;
 }
 let _mcStGroupe = 'pilote';
 const MC_ST_GROUPES = { pilote: 'Pilote', circuit: 'Circuit', voiture: 'Voiture', ligue: 'Ligue' };
@@ -8570,7 +8594,7 @@ function mcStatsFun(km, ls, hub) {
     ['📈', n(gain), 'places gagnées en course'],
     ['🍝', n(km * 1000 / 0.25 / 500), 'paquets de spaghettis de 500 g (' + n(km * 1000 / 0.25 / 1e6) + ' millions de spaghettis de 25 cm mis bout à bout)']
   ];
-  return `<div class="mc-fun">${f.map(([ic, v, t]) => `<div><span>${ic}</span><b>${v}</b><i>${t}</i></div>`).join('')}</div>`;
+  return `<div class="gta-kpis mc-histo-kpis mc-fun2">${f.map(([ic, v, t]) => `<div><span>${ic}</span><b>${v}</b><em>${t}</em></div>`).join('')}</div>`;
 }
 function mcSerieMax(ls, test) {
   let m = 0, c = 0; [...ls].sort((a, b) => a.date - b.date).forEach(l => { if (test(l)) { c++; m = Math.max(m, c); } else c = 0; }); return m;
@@ -8614,10 +8638,12 @@ function mcPantheon(ls) {
   const cartes = cat.map(([ic, titre, sous, f, txt, asc]) => {
     const top = P.filter(p => f(p) !== null && f(p) !== undefined && !isNaN(f(p))).sort((a, b) => asc ? f(a) - f(b) : f(b) - f(a)).slice(0, 3);
     if (!top.length) return '';
-    return `<div class="mc-pan-carte"><div class="mc-pan-t"><span>${ic}</span><div><b>${titre}</b><i>${sous}</i></div></div>
-      <ol>${top.map((p, i) => `<li class="r${i + 1}" onclick="mcOuvrirPilote(${mcEsc(JSON.stringify(p.k))})"><em>${i + 1}</em><b>${mcEsc(p.k)}</b><span>${txt(p)}</span></li>`).join('')}</ol></div>`;
+    const lien = p => `<a class="gta-lien" href="#" onclick="mcOuvrirPilote(${mcEsc(JSON.stringify(p.k))});return false">${mcEsc(p.k)}</a>`;
+    return `<div class="mc-titre"><div class="ico">${ic}</div><div class="t">${titre}</div><div class="m">${sous}</div>
+      <div class="gagnant"><span class="nom">${lien(top[0])}</span><em>${txt(top[0])}</em></div>
+      ${top.length > 1 ? `<ol>${top.slice(1).map((p, i) => `<li><b class="rg">${i + 2}</b><div><span class="nom">${lien(p)}</span><span class="val">${txt(p)}</span></div></li>`).join('')}</ol>` : ''}</div>`;
   }).join('');
-  return cartes ? `<div class="mc-st-bloc mc-pan"><h3>Le Panthéon</h3><p class="mc-note">Le top 3 de chaque catégorie, selon les filtres choisis. Moyennes et pourcentages : au moins 5 courses.</p><div class="mc-pan-grille">${cartes}</div></div>` : '';
+  return cartes ? `<div class="mc-st-sec"><h3>Le Panthéon</h3><p class="mc-note">Le top 3 de chaque catégorie, selon les filtres choisis. Moyennes et pourcentages : au moins 5 courses.</p><div class="mc-titres">${cartes}</div></div>` : '';
 }
 function mcRenderStats() {
   const el = document.getElementById('mcStats');
@@ -8678,8 +8704,8 @@ function mcRenderStats() {
     ['Le plus propre', top(P3, p => p.x, true), p => `${mcF1(p.x)} X / course`],
     ['Toujours dans le tour', top(P3, p => p.tour), p => `${mcPct(p.tour)} des courses`],
     ['Le plus présent', top(P, p => p.n), p => `${p.n} courses`]
-  ].filter(r => r[1]).map(([t, p, f]) => `<div class="mc-st-rec" onclick="mcOuvrirPilote(${mcEsc(JSON.stringify(p.k))})"><span>${t}</span><b>${mcEsc(p.k)}</b><i>${f(p)}</i></div>`).join('')
-    + (rem && rem.qual - rem.pos > 0 ? `<div class="mc-st-rec" onclick="mcOuvrirPilote(${mcEsc(JSON.stringify(rem.pilote))})"><span>Plus grosse remontée</span><b>${mcEsc(rem.pilote)}</b><i>P${rem.qual} → P${rem.pos} · ${mcEsc(rem.circuit)}</i></div>` : '');
+  ].filter(r => r[1]).map(([t, p, f]) => `<div class="mc-titre" style="cursor:pointer" onclick="mcOuvrirPilote(${mcEsc(JSON.stringify(p.k))})"><div class="t">${t}</div><div class="gagnant" style="margin-top:10px"><span class="nom">${mcEsc(p.k)}</span><em>${f(p)}</em></div></div>`).join('')
+    + (rem && rem.qual - rem.pos > 0 ? `<div class="mc-titre" style="cursor:pointer" onclick="mcOuvrirPilote(${mcEsc(JSON.stringify(rem.pilote))})"><div class="ico">🚀</div><div class="t">Plus grosse remontée</div><div class="m">${mcEsc(rem.circuit)}</div><div class="gagnant"><span class="nom">${mcEsc(rem.pilote)}</span><em>P${rem.qual} → P${rem.pos}</em></div></div>` : '');
   // derniers résultats
   const der = [...ls].sort((x, y) => y.date - x.date).slice(0, 15);
   const derniers = gtaTable([
@@ -8693,11 +8719,11 @@ function mcRenderStats() {
   ], der, 'triable');
   el.innerHTML = `
     ${mcVoyage(tout.reduce((s, l) => s + (l.km || 0), 0), tout, mcHubSansDoublon(tout))}
-    <div class="mc-st-bloc">${mcStatsKpis(a)}<p class="mc-note">Ces stats ne prennent en compte que les résultats des courses de ligue. Les sessions envoyées par Optima Hub (officielles, practices…) ne comptent que dans les km de toute l'équipe.</p></div>
+    <div class="mc-st-sec">${mcStatsKpis(a)}<p class="mc-note">Ces stats ne prennent en compte que les résultats des courses de ligue. Les sessions envoyées par Optima Hub (officielles, practices…) ne comptent que dans les km de toute l'équipe.</p></div>
     ${pantheon}
     <div class="mc-st-bloc"><div class="mc-st-tete"><h3>Classement par</h3><div class="mc-st-chips">${Object.entries(MC_ST_GROUPES).map(([k, t]) => `<button type="button" class="${k === _mcStGroupe ? 'active' : ''}" onclick="mcStatsGroupe('${k}')">${t}</button>`).join('')}</div></div>
 ${table}</div>
-    ${rec ? `<div class="mc-st-bloc"><h3>Records d'une course et meilleurs profils</h3><div class="mc-st-recs">${rec}</div></div>` : ''}
+    ${rec ? `<div class="mc-st-sec"><h3>Meilleurs profils</h3><div class="mc-titres">${rec}</div></div>` : ''}
     <div class="mc-st-bloc"><h3>Derniers résultats</h3>${derniers}</div>`;
 }
 
