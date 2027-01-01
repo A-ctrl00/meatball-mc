@@ -8578,7 +8578,7 @@ function mcEtapeOuvrir(i, bot) {
     <div class="mc-etape-txt"><span class="mc-voy-k">${e[0]} Étape du voyage</span><h3>${mcEsc(e[1])}</h3><b class="mc-etape-km">${n(e[2])} km</b>
       <p>${mcEsc(inf[2] || '')}</p>
       ${fr ? `<div class="mc-etape-qui">🏁 Cap franchi par <b>${mcEsc(fr.pilote)}</b><span>le ${fr.date.toLocaleDateString('fr-FR')}${fr.circuit ? ' à ' + mcEsc(fr.circuit) : ''} (${mcEsc(fr.ligue === 'HUB' ? (fr.type || 'session Optima Hub') : mcNomLigue(fr.ligue))})</span></div>` : ''}
-      <div class="mc-etape-eq ${fait ? 'ok' : ''}">${fait ? `✓ Franchie ! L'équipe a parcouru ${ratio >= 2 ? n(ratio) + ' fois' : (ratio).toFixed(1).replace('.', ',') + ' fois'} cette distance.` : `L'équipe en est à ${(ratio * 100).toFixed(ratio < .01 ? 3 : 1).replace('.', ',')} % : encore ${n(e[2] - km)} km.`}</div>
+      ${bot && fait ? (() => { const suiv = MC_ETAPES[i + 1]; return suiv ? `<div class="mc-etape-eq ok">➡️ Prochaine étape : ${mcEsc(suiv[1])} ${suiv[0]}, encore ${n(suiv[2] - km)} km.</div>` : ''; })() : `<div class="mc-etape-eq ${fait ? 'ok' : ''}">${fait ? `✓ Franchie ! L'équipe a parcouru ${ratio >= 2 ? n(ratio) + ' fois' : (ratio).toFixed(1).replace('.', ',') + ' fois'} cette distance.` : `L'équipe en est à ${(ratio * 100).toFixed(ratio < .01 ? 3 : 1).replace('.', ',')} % : encore ${n(e[2] - km)} km.`}</div>`}
       ${inf[1] ? `<a class="mc-etape-src" href="${inf[1]}" target="_blank" rel="noopener">En savoir plus sur Wikipédia ↗</a>` : ''}</div></div>`;
   m.classList.add('open'); document.body.style.overflow = 'hidden';
 }
