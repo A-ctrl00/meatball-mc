@@ -1,0 +1,67 @@
+# Annonce Discord des étapes du voyage de l'équipe (km de toute l'équipe, onglet Stats équipe du site).
+# Toutes les 2 heures : si une nouvelle étape est franchie, la fiche de l'étape est postée avec le pilote
+# qui a fait franchir le cap. État noté dans etapes.json sur la branche etat-annonces.
+name: Annonces Discord (étapes du voyage)
+
+on:
+  schedule:
+    - cron: '44 */2 * * *'
+  workflow_dispatch:
+    inputs:
+      essai:
+        description: "Essai : poster tout de suite la dernière étape franchie (rien n'est noté)"
+        type: choice
+        options: ['non', 'oui']
+        default: 'non'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: annonce-etapes
+  cancel-in-progress: false
+
+jobs:
+  etapes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Lire l'état
+        run: |
+          mkdir -p etat
+          if git ls-remote --exit-code --heads origin etat-annonces >/dev/null; then
+            git fetch -q origin etat-annonces
+            git show origin/etat-annonces:etapes.json > etat/etapes.json 2>/dev/null || rm -f etat/etapes.json
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Installer le navigateur
+        run: cd outils && npm init -y >/dev/null && npm i -s playwright@1.47.2 >/dev/null && npx playwright install --with-deps chromium >/dev/null
+
+      - name: Vérifier et poster
+        id: poster
+        env:
+          ESSAI: ${{ inputs.essai || 'non' }}
+          DISCORD_WEBHOOK_COURSES: ${{ secrets.DISCORD_WEBHOOK_COURSES }}
+        run: cd outils && node annonce-etapes.mjs ../etat/etapes.json
+
+      - name: Enregistrer l'état
+        if: always() && steps.poster.outputs.etat_change == '1' && (inputs.essai || 'non') == 'non'
+        run: |
+          cp etat/etapes.json /tmp/etapes.json
+          git config user.name "Meatball MC"
+          git config user.email "actions@users.noreply.github.com"
+          for essai in 1 2 3; do
+            git fetch -q origin etat-annonces && git checkout -q -B etat-annonces origin/etat-annonces
+            cp /tmp/etapes.json etapes.json
+            git add etapes.json
+            git commit -qm "Étapes du voyage annoncées" || exit 0
+            git push -q origin etat-annonces && exit 0
+            sleep 5
+          done
+          exit 1

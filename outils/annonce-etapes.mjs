@@ -1,0 +1,60 @@
+// Annonce Discord des étapes du voyage de l'équipe (onglet Stats équipe du site) :
+// dès que les km de toute l'équipe (courses de ligue + sessions Optima Hub) dépassent une nouvelle étape
+// (ISS, tour de la Terre, Lune, planètes…), on poste la fiche de l'étape avec le nom du pilote
+// dont la course a fait franchir le cap. Webhook : secret DISCORD_WEBHOOK_COURSES.
+// Les étapes déjà annoncées sont notées dans le fichier passé en argument (etapes.json).
+// Au tout premier passage, les étapes déjà franchies sont seulement notées, rien n'est posté.
+import { chromium } from 'playwright';
+import fs from 'node:fs';
+
+const SITE = process.env.SITE_URL || 'https://meatball-mc.fr/';
+const WEBHOOK = process.env.DISCORD_WEBHOOK_COURSES;
+const ETAT = process.argv[2] || 'etapes.json';
+const ESSAI = process.env.ESSAI === 'oui'; // poste la dernière étape franchie, sans rien noter
+
+async function main() {
+  if (!WEBHOOK) { console.log('Secret DISCORD_WEBHOOK_COURSES absent : aucune annonce.'); return; }
+  let vus = null;
+  try { vus = JSON.parse(fs.readFileSync(ETAT, 'utf8')); } catch (e) {}
+
+  const navigateur = await chromium.launch();
+  const page = await navigateur.newPage({ viewport: { width: 900, height: 1000 }, deviceScaleFactor: 2 });
+  await page.goto(SITE, { waitUntil: 'load', timeout: 90000 });
+  await page.waitForLoadState('networkidle', { timeout: 30000 }).catch(() => {});
+  await page.waitForFunction(() => window._ligueRows && window._ligueRows.length && typeof mcEtapesPourBot === 'function', null, { timeout: 60000 });
+  const { km, franchis } = await page.evaluate(() => mcEtapesPourBot());
+  console.log(`${Math.round(km)} km, ${franchis.length} étapes franchies.`);
+  if (!franchis.length) { await navigateur.close(); return; }
+
+  let aPoster;
+  if (ESSAI) aPoster = franchis.slice(-1);
+  else if (!Array.isArray(vus)) {
+    fs.writeFileSync(ETAT, JSON.stringify(franchis.map(f => f.nom), null, 1) + '\n');
+    console.log('Premier passage : étapes déjà franchies notées, rien n\'est posté.');
+    if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, 'etat_change=1\n');
+    await navigateur.close(); return;
+  } else aPoster = franchis.filter(f => !vus.includes(f.nom));
+
+  for (const f of aPoster) {
+    await page.evaluate(i => mcEtapeOuvrir(i, true), f.i);
+    await page.waitForFunction(() => { const d = document.querySelector('#mcEtapeModal .mc-etape-img'); if (!d) return true;
+      const u = (getComputedStyle(d).backgroundImage.match(/url\("?(.*?)"?\)/) || [])[1]; if (!u) return true;
+      return new Promise(r => { const im = new Image(); im.onload = im.onerror = () => r(true); im.src = u; }); }, null, { timeout: 20000 }).catch(() => {});
+    await page.waitForTimeout(800);
+    const image = await page.locator('#mcEtapeModal .mc-etape-fiche').screenshot();
+    const kmTxt = f.km.toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ');
+    const texte = `${f.ico} **Nouvelle étape du voyage : ${f.nom} (${kmTxt} km) !**\n`
+      + `🏁 C'est **${f.pilote}** qui fait franchir le cap à l'équipe, le ${f.date}${f.circuit ? ' à ' + f.circuit : ''} (${f.ligue}).\n<${SITE.replace(/\/?$/, '/')}#stats>`;
+    const form = new FormData();
+    form.append('payload_json', JSON.stringify({ content: texte, attachments: [{ id: 0, filename: 'etape.png' }] }));
+    form.append('files[0]', new Blob([image], { type: 'image/png' }), 'etape.png');
+    const r = await fetch(WEBHOOK, { method: 'POST', body: form });
+    if (!r.ok) throw new Error(`Discord a refusé l'annonce (${r.status}) : ${await r.text()}`);
+    console.log('Annonce postée :', texte.replace(/\n/g, ' '));
+    if (!ESSAI) { vus.push(f.nom); fs.writeFileSync(ETAT, JSON.stringify(vus, null, 1) + '\n'); }
+    await page.evaluate(() => mcEtapeFermer());
+  }
+  if (aPoster.length && !ESSAI && process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, 'etat_change=1\n');
+  await navigateur.close();
+}
+main().catch(e => { console.error(e); process.exit(1); });
