@@ -3012,6 +3012,30 @@
   *::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
   *::-webkit-scrollbar-corner { background: transparent; }
   @supports (-moz-appearance: none) { * { scrollbar-width: thin; scrollbar-color: var(--mc-sb2) rgba(255,255,255,.05); } }
+  /* Affiche « Cap franchi » (Discord) : fond fumée, néons, tags inclinés */
+  .mc-cap { position: relative; width: 540px; height: 675px; overflow: hidden; padding: 26px 30px 0; box-sizing: border-box; color: #fff;
+    background: var(--mb-coin) right 22px top 0 / 14px 30px no-repeat, var(--mb-coin) right 38px top 0 / 10px 20px no-repeat, #000d1c url(assets/fond-affiche-meatball-bleu.jpg) center / cover;
+    border: 1px solid rgba(255,109,26,.85); box-shadow: inset 0 0 22px rgba(255,109,26,.12); font-family: 'Saira Condensed', sans-serif; }
+  .mc-cap-k { display: block; font: 700 13px 'Saira Condensed', sans-serif; letter-spacing: .2em; text-transform: uppercase; color: var(--orange); }
+  .mc-cap h2 { margin: 4px 0 0; font: italic 900 58px/0.95 'Outfit', sans-serif; text-transform: uppercase; letter-spacing: -.01em; text-shadow: 0 0 18px rgba(255,109,26,.45), 0 3px 0 rgba(0,0,0,.4); }
+  .mc-cap-etape { margin-top: 10px; display: flex; gap: 8px; align-items: baseline; font: italic 800 22px/1.1 'Saira Condensed', sans-serif; text-transform: uppercase; letter-spacing: .02em; max-width: 470px; }
+  .mc-cap-etape span { font-style: normal; }
+  .mc-cap-km { display: block; margin-top: 2px; font: italic 900 46px/1 'Saira Condensed', sans-serif; color: var(--orange); text-shadow: 0 0 16px rgba(255,109,26,.6); }
+  .mc-cap-photo { position: relative; margin: 14px 0 0; height: 165px; background: center / cover no-repeat; border: 1px solid rgba(255,109,26,.85); box-shadow: 0 0 14px rgba(255,109,26,.35); clip-path: polygon(0 0, 100% 0, 100% 100%, 22px 100%, 0 calc(100% - 22px)); }
+  .mc-cap-voit { position: relative; z-index: 2; height: 250px; margin: -92px -30px 0; display: flex; justify-content: center; }
+  .mc-cap-voit img { height: 100%; max-width: 100%; object-fit: contain; filter: drop-shadow(0 10px 10px rgba(0,0,0,.7)); }
+  .mc-cap-voit img.brut { -webkit-mask-image: radial-gradient(ellipse 62% 56% at 50% 55%, #000 55%, transparent 100%); mask-image: radial-gradient(ellipse 62% 56% at 50% 55%, #000 55%, transparent 100%); }
+  .mc-cap-pil { position: relative; z-index: 3; margin-top: -34px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+  .mc-cap-par { font: 700 14px 'Saira Condensed', sans-serif; letter-spacing: .18em; text-transform: uppercase; color: #ffd9c2; }
+  .mc-cap-nom { display: inline-block; transform: skewX(-12deg); background: linear-gradient(90deg, var(--orange), var(--btn)); box-shadow: 4px 4px 0 rgba(0,0,0,.4); padding: 4px 16px; }
+  .mc-cap-nom b { display: block; transform: skewX(12deg); font: 800 30px/1.1 'Saira Condensed', sans-serif; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; }
+  .mc-cap-ou { font: 600 14px 'Saira Condensed', sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #cbbfb7; }
+  .mc-cap-bas { position: absolute; left: 0; right: 0; bottom: 0; display: flex; gap: 0; background: rgba(0,13,28,.88); border-top: 1px solid rgba(255,109,26,.7); }
+  .mc-cap-bas > div { flex: 1; padding: 11px 18px 12px 30px; display: flex; flex-direction: column; }
+  .mc-cap-bas > div + div { border-left: 1px solid rgba(255,109,26,.35); padding-left: 18px; flex: 1.5; }
+  .mc-cap-bas span { font: 700 11px 'Saira Condensed', sans-serif; letter-spacing: .18em; text-transform: uppercase; color: var(--orange); }
+  .mc-cap-bas b { font: italic 800 20px/1.15 'Saira Condensed', sans-serif; text-transform: uppercase; }
+  .mc-cap-bas em { font: 600 13px 'Saira Condensed', sans-serif; font-style: normal; color: #cbbfb7; letter-spacing: .04em; }
   /* Stats équipe : classement complet d'une catégorie du Panthéon */
   .mc-pan-fiche { width: min(640px, 100%); flex-direction: column; padding: 26px 24px 22px; }
   .mc-pan-fiche .mc-pan-tete h2 { margin: 2px 0 0; font: italic 900 30px/1.05 'Outfit', sans-serif; background: linear-gradient(90deg, #FF8A3D, #FF6D1A); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -8585,6 +8609,39 @@ function mcEtapeOuvrir(i, bot) {
 function mcEtapeFermer() { const m = document.getElementById('mcEtapeModal'); if (m && m.classList.contains('open')) { m.classList.remove('open'); document.body.style.overflow = ''; } }
 // Qui a fait franchir chaque étape : on rejoue toutes les courses (ligue + Optima Hub) dans l'ordre des dates
 // et on note la course qui fait passer le cumul au-dessus de l'étape. Même soirée : ordre de l'arrivée, le vainqueur en dernier.
+// Affiche « Cap franchi » (annonce Discord des étapes du voyage), aux codes des affiches du site
+function mcVoitureCap(fr) {
+  const p = fr.pilote, lg = fr.ligue;
+  let img = '';
+  if (lg === 'GTA' && typeof GTA_VOITURES !== 'undefined') img = mcVoitureLigue(GTA_VOITURES, p);
+  if (lg === 'WCNL' && typeof WCNL_VOITURES !== 'undefined') img = mcVoitureLigue(WCNL_VOITURES, p);
+  if (!img && lg && lg !== 'HUB') { const v = mcVoitureDe(p, lg); img = v && v.img; }
+  if (!img) { // session Optima Hub ou pas de voiture de la catégorie : une de ses voitures au hasard
+    const pool = MC_VOITURES.filter(v => v.pilote === p && v.img).map(v => v.img);
+    img = pool.length ? pool[Math.floor(Math.random() * pool.length)] : (mcVoitureDe(p) || {}).img || '';
+  }
+  return img;
+}
+function mcAfficheCap(i) {
+  const e = MC_ETAPES[i], inf = MC_ETAPES_INFO[e[1]] || [], fr = (window._mcFranchis || {})[i];
+  if (!fr) return '';
+  const n = v => Math.round(v).toLocaleString('fr-FR'), km = window._mcVoyKm || e[2], suiv = MC_ETAPES[i + 1];
+  const img = mcVoitureCap(fr), det = img ? mcDetoure(img) : '';
+  const lig = fr.ligue === 'HUB' ? (fr.type || 'Session Optima Hub') : mcNomLigue(fr.ligue);
+  return `<div class="mc-cap">
+    <div class="mc-cap-haut"><span class="mc-cap-k">Meatball MC · Le voyage de l'équipe</span>
+      <h2>Cap franchi !</h2>
+      <div class="mc-cap-etape"><span>${e[0]}</span>${mcEsc(e[1])}</div>
+      <b class="mc-cap-km">${n(e[2])} km</b></div>
+    <div class="mc-cap-photo" style="background-image:url('${inf[0] || ''}')"></div>
+    <div class="mc-cap-voit">${img ? `<img src="${det}" alt=""${det !== img ? ` onerror="if(!this.dataset.e){this.dataset.e=1;this.classList.add('brut');this.src='${img}'}"` : ' class="brut"'}>` : ''}</div>
+    <div class="mc-cap-pil"><span class="mc-cap-par">Cap franchi par</span>
+      <span class="mc-cap-nom"><b>${mcEsc(fr.pilote)}</b></span>
+      <span class="mc-cap-ou">${fr.date.toLocaleDateString('fr-FR')}${fr.circuit ? ' · ' + mcEsc(fr.circuit) : ''} · ${mcEsc(lig)}</span></div>
+    <div class="mc-cap-bas"><div><span>L'équipe a parcouru</span><b>${n(km)} km</b></div>
+      ${suiv ? `<div><span>Prochaine étape</span><b>${suiv[0]} ${mcEsc(suiv[1])}</b><em>encore ${n(suiv[2] - km)} km</em></div>` : ''}</div>
+  </div>`;
+}
 function mcVoyageFranchis(ls, hub) {
   const tout = [...ls.map(l => ({ date: l.date, pilote: l.pilote, circuit: l.circuit, ligue: l.ligue, km: l.km || 0, pos: l.pos || 99 })),
     ...(hub || []).map(h => ({ date: h.date, pilote: h.pilote, circuit: h.circuit, ligue: 'HUB', type: h.type, km: h.km || 0, pos: 99 }))]
