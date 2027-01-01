@@ -8597,7 +8597,45 @@ function mcStatsLignes() {
         posTours: String(r['Positions par tour'] || '').split(',').map(v => parseInt(v, 10) || null), mene: parseInt(r['Tours en tête'], 10) || 0, arrets: parseInt(r['Arrêts'], 10), statut: String(r.Statut || '').trim(), test: /^-?\d+$/.test(String(r.Manche)) ? Number(r.Manche) < 1 : true });
     });
   });
-  return ls.concat(ajout).sort((a, b) => a.date - b.date);
+  const tous = ls.concat(ajout);
+  return tous.concat(mcFusionOfficielles(tous)).sort((a, b) => a.date - b.date);
+}
+// Cartes RacePulse (#Race-Results) : une course de ligue déjà connue est seulement complétée (les infos des ligues restent prioritaires),
+// une course de ligue absente du Sheet est ajoutée (reconnue par le CALENDRIER : date, circuit, heure),
+// le reste est une course officielle (stats globales seulement, voir mcHubSansDoublon).
+const MC_MOTS_VIDES = new Set(['international', 'speedway', 'motor', 'raceway', 'circuit', 'superspeedway', 'park', 'race', 'course', 'the', 'de', 'du', 'la', 'of', 'grand', 'prix', 'gp', 'road', 'oval', 'international', 'speedweek']);
+function mcMotsCircuit(c) { return String(c || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\(\d{4}\)/g, '').split(/[^a-z0-9]+/).filter(m => m.length > 2 && !MC_MOTS_VIDES.has(m)); }
+function mcMemeCircuitNom(a, b) { const A = mcMotsCircuit(a), B = new Set(mcMotsCircuit(b)); return A.some(m => B.has(m)); }
+function mcFusionOfficielles(ls) {
+  window._mcOffLies = new Set();
+  if (!_mcOff || !_mcOff.length) return [];
+  const extra = [], jour = d => d.toDateString();
+  _mcOff.forEach((o, i) => {
+    const k = mcCleNom(o.pilote);
+    const lie = ls.find(l => mcCleNom(l.pilote) === k && jour(l.date) === jour(o.date) && (!l.circuit || mcMemeCircuitNom(l.circuit, o.circuit)));
+    if (lie) {
+      const estime = lie.kmEst || !['GTA', 'WCNL'].includes(lie.ligue);
+      if ((lie.kmEst || !lie.tours2) && o.tours) { lie.km = o.km; lie.tours2 = o.tours; lie.kmEst = false; }
+      if (estime && o.sec) lie.sec = o.sec;
+      if (isNaN(lie.x) && o.x !== undefined) lie.x = o.x;
+      if (lie.qual === null && o.qual) lie.qual = o.qual;
+      if (lie.pos === null && o.pos) lie.pos = o.pos;
+      if (!lie.voiture && o.voiture) lie.voiture = o.voiture;
+      window._mcOffLies.add(i); return;
+    }
+    const hOff = o.date.getHours() * 60 + o.date.getMinutes();
+    const cal = (typeof MC_CALENDRIER !== 'undefined' ? MC_CALENDRIER : []).find(c => {
+      if (c[0] !== mcDateIso(o.date.toLocaleDateString('fr-FR')) || !mcMemeCircuitNom(c[3], o.circuit)) return false;
+      if (!c[6]) return true;
+      const [h, m] = c[6].split(':').map(Number); return Math.abs(h * 60 + m - hOff) <= 150;
+    });
+    if (cal && !ls.some(l => mcCleNom(l.pilote) === k && l.ligue === cal[1] && jour(l.date) === jour(o.date))) {
+      extra.push({ date: o.date, dateTxt: o.date.toLocaleDateString('fr-FR'), pilote: o.pilote, ligue: cal[1], pos: o.pos, qual: o.qual, nq: false,
+        tour: o.tourLeader, x: o.x, circuit: cal[3], voiture: o.voiture, pts: NaN, km: o.km, tours2: o.tours, kmEst: false, sec: o.sec || null, source: 'RacePulse' });
+      window._mcOffLies.add(i);
+    }
+  });
+  return extra;
 }
 function mcNomLigue(c) { return ((typeof MC_DIVISIONS !== 'undefined' ? MC_DIVISIONS : []).find(x => x.code === c) || { nom: c }).nom; }
 function mcStatsAgg(ls) {
@@ -8665,7 +8703,8 @@ function mcHubSansDoublon(ligue) {
   if (!_mcHub && !_mcOff) return [];
   const cle = (n, d) => mcCleNom(n) + '|' + d.toDateString();
   const dejaLigue = new Set(ligue.map(l => cle(l.pilote, l.date)));
-  const off = (_mcOff || []).filter(o => !dejaLigue.has(cle(o.pilote, o.date)));
+  const lies = window._mcOffLies || new Set();
+  const off = (_mcOff || []).filter((o, i) => !lies.has(i));
   const dejaOff = new Set(off.map(o => cle(o.pilote, o.date)));
   return (_mcHub || []).filter(h => !(/course|race/i.test(h.type) && (dejaLigue.has(cle(h.pilote, h.date)) || dejaOff.has(cle(h.pilote, h.date))))).concat(off);
 }
