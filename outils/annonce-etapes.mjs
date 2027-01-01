@@ -26,10 +26,22 @@ async function photographier(page, f) {
   await page.waitForTimeout(900);
 }
 const CADRE = '#mcCapAnnonce .mc-cap';
-function texteDe(f) {
+// ID Discord du pilote (colonne « ID Discord » de TABLEAU_DE_BORD_MC), pour le taguer dans l'annonce
+async function idDiscord(page, pilote) {
+  return page.evaluate(async nom => {
+    try {
+      const rows = await mcTableau(), tete = rows.find(r => r[0] === 'Membre') || [];
+      const col = tete.findIndex(c => /discord/i.test(String(c))), c = col >= 0 ? col : 6;
+      const r = rows.find(x => x[0] && mcCleNom(x[0]) === mcCleNom(nom));
+      const id = r && String(r[c] || '').trim();
+      return /^\d{15,21}$/.test(id) ? id : null;
+    } catch (e) { return null; }
+  }, pilote);
+}
+function texteDe(f, id) {
   const kmTxt = f.km.toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ');
   return `${f.ico} **Nouvelle étape du voyage : ${f.nom} (${kmTxt} km) !**\n`
-    + `🏁 C'est **${f.pilote}** qui fait franchir le cap à l'équipe, le ${f.date}${f.circuit ? ' à ' + f.circuit : ''} (${f.ligue}).\n<${SITE.replace(/\/?$/, '/')}#stats>`;
+    + `🏁 C'est ${id ? `<@${id}>` : `**${f.pilote}**`} qui fait franchir le cap à l'équipe, le ${f.date}${f.circuit ? ' à ' + f.circuit : ''} (${f.ligue}).\n<${SITE.replace(/\/?$/, '/')}#stats>`;
 }
 
 async function main() {
@@ -68,9 +80,10 @@ async function main() {
   for (const f of aPoster) {
     await photographier(page, f);
     const image = await page.locator(CADRE).screenshot();
-    const texte = texteDe(f);
+    const id = await idDiscord(page, f.pilote);
+    const texte = texteDe(f, id);
     const form = new FormData();
-    form.append('payload_json', JSON.stringify({ content: texte, attachments: [{ id: 0, filename: 'etape.png' }] }));
+    form.append('payload_json', JSON.stringify({ content: texte, allowed_mentions: { parse: [], users: id ? [id] : [] }, attachments: [{ id: 0, filename: 'etape.png' }] }));
     form.append('files[0]', new Blob([image], { type: 'image/png' }), 'etape.png');
     const r = await fetch(WEBHOOK, { method: 'POST', body: form });
     if (!r.ok) throw new Error(`Discord a refusé l'annonce (${r.status}) : ${await r.text()}`);
