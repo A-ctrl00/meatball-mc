@@ -50,12 +50,17 @@ jobs:
           DISCORD_WEBHOOK_COURSES: ${{ secrets.DISCORD_WEBHOOK_COURSES }}
         run: cd outils && node annonce-etapes.mjs ../etat/etapes.json
 
-      - name: Aperçu (image seulement)
+      - name: Aperçu (image seulement, sur la branche apercus)
         if: (inputs.essai || 'non') == 'apercu'
-        uses: actions/upload-artifact@v4
-        with:
-          name: apercu-etape
-          path: outils/apercu-etape.*
+        run: |
+          cp outils/apercu-etape.* /tmp/
+          git config user.name "Meatball MC"
+          git config user.email "actions@users.noreply.github.com"
+          git checkout -q --orphan apercus && git rm -rqf .
+          cp /tmp/apercu-etape.* .
+          git add apercu-etape.*
+          git commit -qm "Aperçu de l'annonce d'étape"
+          git push -qf origin apercus
 
       - name: Enregistrer l'état
         if: always() && steps.poster.outputs.etat_change == '1' && (inputs.essai || 'non') == 'non'
