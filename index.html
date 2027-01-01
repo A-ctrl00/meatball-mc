@@ -3012,6 +3012,10 @@
   #tab-stats .mc-titre ol li .val { font-family: 'Saira Condensed', sans-serif; font-size: 14px; }
   #tab-stats .gta-kpis.mc-fun2 { grid-template-columns: repeat(5, 1fr); margin: 16px 0; }
   #tab-stats .gta-kpis.mc-fun2 span { font-size: 26px; letter-spacing: 0; }
+  #tab-stats .gta-kpis.mc-fun2 > div.img { position: relative; overflow: hidden; isolation: isolate; min-height: 150px; display: flex; flex-direction: column; justify-content: flex-end; }
+  #tab-stats .gta-kpis.mc-fun2 > div.img::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(0,13,28,.05) 0%, rgba(0,13,28,.55) 45%, rgba(0,13,28,.95) 100%), var(--im) center / cover; transition: transform .4s; }
+  #tab-stats .gta-kpis.mc-fun2 > div.img:hover::before { transform: scale(1.06); }
+  #tab-stats .gta-kpis.mc-fun2 > div.img em { color: #f0e6df; text-shadow: 0 1px 4px rgba(0,0,0,.9); }
   #tab-stats .gta-kpis.mc-fun2 b { font-size: 26px; }
   .gta-kpis.mc-histo-kpis.mc-kpi9 { grid-template-columns: repeat(3, 1fr); }
   @media (max-width: 900px) { #tab-stats .gta-kpis.mc-fun2 { grid-template-columns: repeat(2, 1fr); } }
@@ -8583,18 +8587,18 @@ function mcStatsFun(km, ls, hub) {
   const pneus = Math.round(km / 120) * 4; // un train de 4 pneus tous les 120 km environ
   const gain = ls.filter(l => l.pos !== null && l.qual !== null).reduce((s, l) => s + Math.max(0, l.qual - l.pos), 0);
   const f = [
-    ['🚗', n(km / 775), 'allers Paris → Marseille'],
-    ['🏎️', (km / 5400).toFixed(1).replace('.', ','), '24 Heures du Mans enchaînées'],
-    ['🚴', (km / 3400).toFixed(1).replace('.', ','), 'Tours de France cyclistes'],
-    ['🔄', n(tours), 'tours de piste bouclés'],
-    ['⏱️', n(heures), 'heures au volant (environ ' + n(heures / 24) + ' jours non-stop)'],
-    ['⛽', n(essence), 'litres d\'essence virtuelle'],
-    ['🛞', n(pneus), 'pneus usés jusqu\'à la corde'],
-    ['💥', n(xTot), 'X récoltés, soit ' + n(xTot / 4) + ' Meatballs cabossées'],
-    ['📈', n(gain), 'places gagnées en course'],
-    ['🍝', n(km * 1000 / 0.25 / 500), 'paquets de spaghettis de 500 g (' + n(km * 1000 / 0.25 / 1e6) + ' millions de spaghettis de 25 cm mis bout à bout)']
+    ['🚗', n(km / 775), 'allers Paris → Marseille', 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/Marseille_Old_Port.jpg/960px-Marseille_Old_Port.jpg'],
+    ['🏎️', (km / 5400).toFixed(1).replace('.', ','), '24 Heures du Mans enchaînées', 'assets/circuits/le-mans.jpg'],
+    ['🚴', (km / 3400).toFixed(1).replace('.', ','), 'Tours de France cyclistes', 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Peloton_of_Tour_de_France_2023_in_Tourmalet.jpg/960px-Peloton_of_Tour_de_France_2023_in_Tourmalet.jpg'],
+    ['🔄', n(tours), 'tours de piste bouclés', 'assets/circuits/daytona.jpg'],
+    ['⏱️', n(heures), 'heures au volant (environ ' + n(heures / 24) + ' jours non-stop)', 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Stopwatch%2C_1810201155%2C_ako.jpg/960px-Stopwatch%2C_1810201155%2C_ako.jpg'],
+    ['⛽', n(essence), 'litres d\'essence virtuelle', 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/Jim_Beam_Pit_Stop_%28395563737%29.jpg/960px-Jim_Beam_Pit_Stop_%28395563737%29.jpg'],
+    ['🛞', n(pneus), 'pneus usés jusqu\'à la corde', 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/NASCAR_Goodyear_Eagles_%287160044492%29.jpg/960px-NASCAR_Goodyear_Eagles_%287160044492%29.jpg'],
+    ['💥', n(xTot), 'X récoltés, soit ' + n(xTot / 4) + ' Meatballs cabossées', 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/2020_FanShield_500_wreck.jpg/960px-2020_FanShield_500_wreck.jpg'],
+    ['📈', n(gain), 'places gagnées en course', 'assets/circuits/michigan.jpg'],
+    ['🍝', n(km * 1000 / 0.25 / 500), 'paquets de spaghettis de 500 g (' + n(km * 1000 / 0.25 / 1e6) + ' millions de spaghettis de 25 cm mis bout à bout)', 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Spaghetti2.jpg/960px-Spaghetti2.jpg']
   ];
-  return `<div class="gta-kpis mc-histo-kpis mc-fun2">${f.map(([ic, v, t]) => `<div><span>${ic}</span><b>${v}</b><em>${t}</em></div>`).join('')}</div>`;
+  return `<div class="gta-kpis mc-histo-kpis mc-fun2">${f.map(([ic, v, t, im]) => `<div class="img" style="--im:url('${im}')"><span>${ic}</span><b>${v}</b><em>${t}</em></div>`).join('')}</div>`;
 }
 function mcSerieMax(ls, test) {
   let m = 0, c = 0; [...ls].sort((a, b) => a.date - b.date).forEach(l => { if (test(l)) { c++; m = Math.max(m, c); } else c = 0; }); return m;
