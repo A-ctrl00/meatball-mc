@@ -2995,6 +2995,13 @@
   .mc-etape-eq.ok { border-left-color: #4ade80; background: rgba(74,222,128,.08); }
   .mc-etape-src { margin-top: auto; font: 700 15px 'Saira Condensed', sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #ffd9c2; }
   @media (max-width: 700px) { .mc-etape-fiche { flex-direction: column; } .mc-etape-img { min-height: 220px; } }
+  /* Stats équipe : classement complet d'une catégorie du Panthéon */
+  .mc-pan-fiche { width: min(640px, 100%); flex-direction: column; padding: 26px 24px 22px; }
+  .mc-pan-fiche .mc-pan-tete h2 { margin: 2px 0 0; font: italic 900 30px/1.05 'Outfit', sans-serif; background: linear-gradient(90deg, #FF8A3D, #FF6D1A); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .mc-pan-fiche .mc-pan-liste { max-height: 62vh; padding-right: 4px !important; }
+  .mc-pan-fiche .mc-pan-liste li { border: 1px solid rgba(255,255,255,.06); }
+  .mc-pan-fiche .mc-pan-liste .pil, .mc-pan-fiche .mc-pan-liste .pil a { font: 700 17px 'Outfit', sans-serif; color: #fff; }
+  .mc-pan-fiche .mc-pan-liste .val { font: 700 16px 'Saira Condensed', sans-serif; color: #FF8A3D; }
   /* Stats équipe : même style que les stats GTA / WCNL (verre arrondi, lueur), aux couleurs Meatball */
   .mc-st-sec { margin-bottom: 26px; }
   .mc-st-sec > h3 { margin: 0 0 6px; font: italic 900 28px 'Outfit', sans-serif; }
@@ -8596,7 +8603,7 @@ function mcStatsFun(km, ls, hub) {
     ['⏱️', n(heures), 'heures au volant (environ ' + n(heures / 24) + ' jours non-stop)', 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Stopwatch%2C_1810201155%2C_ako.jpg/960px-Stopwatch%2C_1810201155%2C_ako.jpg'],
     ['⛽', n(essence), 'litres d\'essence virtuelle', 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/Jim_Beam_Pit_Stop_%28395563737%29.jpg/960px-Jim_Beam_Pit_Stop_%28395563737%29.jpg'],
     ['🛞', n(pneus), 'pneus usés jusqu\'à la corde', 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/NASCAR_Goodyear_Eagles_%287160044492%29.jpg/960px-NASCAR_Goodyear_Eagles_%287160044492%29.jpg'],
-    ['🟠', n((_mcHub || []).reduce((s, h) => s + h.meatball, 0)), 'drapeaux meatball reçus (voiture à réparer)', 'assets/stats/drapeau-meatball.jpg'],
+    ['🟠', n((_mcHub || []).reduce((s, h) => s + h.meatball, 0)), 'drapeaux meatball reçus', 'assets/stats/drapeau-meatball.jpg'],
     ['🏴', n((_mcHub || []).reduce((s, h) => s + h.noir, 0)), 'drapeaux noirs (drive-through, stop and go)', 'assets/stats/drapeau-noir.jpg'],
     ['🔙', n((_mcHub || []).reduce((s, h) => s + h.eol, 0)), 'renvois en fond de peloton (EOL)', 'assets/circuits/bowman-gray.jpg'],
     ['💥', n(xTot), 'X récoltés', 'assets/gta-news-auto-club-accrochage.jpg'],
@@ -8635,6 +8642,18 @@ function mcFunOuvrir(i) {
 function mcSerieMax(ls, test) {
   let m = 0, c = 0; [...ls].sort((a, b) => a.date - b.date).forEach(l => { if (test(l)) { c++; m = Math.max(m, c); } else c = 0; }); return m;
 }
+function mcPanOuvrir(i, ev) {
+  if (ev && ev.target.closest('a')) return; // un clic sur un pilote ouvre sa fiche
+  const c = (window._mcPanCat || [])[i]; if (!c) return;
+  let m = document.getElementById('mcEtapeModal');
+  if (!m) { mcEtapeOuvrir(0); mcEtapeFermer(); m = document.getElementById('mcEtapeModal'); }
+  // rang partagé en cas d'égalité
+  let rg = 0; const rangs = c.rangs.map((r, k) => { if (k === 0 || r.v !== c.rangs[k - 1].v) rg = k + 1; return { ...r, rang: rg }; });
+  m.innerHTML = `<div class="mc-cal-modal-in mc-etape-fiche mc-pan-fiche" role="dialog" aria-modal="true"><button type="button" class="mc-cal-modal-x" aria-label="Fermer" onclick="mcEtapeFermer()">×</button>
+    <div class="mc-pan-tete"><span class="ico">${c.ic}</span><div><span class="mc-voy-k">Panthéon de l'équipe</span><h2>${c.titre}</h2><p>${c.sous} · classement complet, ${rangs.length} pilote${rangs.length > 1 ? 's' : ''}</p></div></div>
+    <ol class="mc-pan-liste">${rangs.map(r => `<li><b class="rg r${r.rang}">${r.rang}</b><span class="pil"><a class="gta-lien" href="#" onclick="mcEtapeFermer();mcOuvrirPilote(${mcEsc(JSON.stringify(r.nom))});return false">${mcEsc(r.nom)}</a></span><span class="val">${r.val}</span></li>`).join('')}</ol></div>`;
+  m.classList.add('open'); document.body.style.overflow = 'hidden';
+}
 function mcPantheon(ls) {
   const parP = {}; ls.forEach(l => (parP[l.pilote] = parP[l.pilote] || []).push(l));
   const P = Object.entries(parP).map(([k, g]) => {
@@ -8671,11 +8690,14 @@ function mcPantheon(ls) {
     ['🔧', 'Les abonnés des stands', 'arrêts aux stands (GTA, WCNL)', p => p.arrets || null, p => `${p.arrets} arrêts · ${mcF1(p.moyArrets)} / course`],
     ['🕰️', 'Les anciens', 'première course', p => -p.premiere, p => `depuis le ${new Date(p.premiere).toLocaleDateString('fr-FR')}`]
   ];
+  window._mcPanCat = [];
   const cartes = cat.map(([ic, titre, sous, f, txt, asc]) => {
-    const top = P.filter(p => f(p) !== null && f(p) !== undefined && !isNaN(f(p))).sort((a, b) => asc ? f(a) - f(b) : f(b) - f(a)).slice(0, 3);
+    const tous = P.filter(p => f(p) !== null && f(p) !== undefined && !isNaN(f(p))).sort((a, b) => asc ? f(a) - f(b) : f(b) - f(a));
+    const top = tous.slice(0, 3);
     if (!top.length) return '';
     const lien = p => `<a class="gta-lien" href="#" onclick="mcOuvrirPilote(${mcEsc(JSON.stringify(p.k))});return false">${mcEsc(p.k)}</a>`;
-    return `<div class="mc-titre"><div class="ico">${ic}</div><div class="t">${titre}</div><div class="m">${sous}</div>
+    const idx = window._mcPanCat.push({ ic, titre, sous, rangs: tous.map(p => ({ nom: p.k, val: txt(p), v: f(p) })) }) - 1;
+    return `<div class="mc-titre" role="button" tabindex="0" onclick="mcPanOuvrir(${idx}, event)" onkeydown="if(event.key==='Enter')mcPanOuvrir(${idx}, event)"><div class="ico">${ic}</div><div class="t">${titre}</div><div class="m">${sous}</div>
       <div class="gagnant"><span class="nom">${lien(top[0])}</span><em>${txt(top[0])}</em></div>
       ${top.length > 1 ? `<ol>${top.slice(1).map((p, i) => `<li><b class="rg">${i + 2}</b><div><span class="nom">${lien(p)}</span><span class="val">${txt(p)}</span></div></li>`).join('')}</ol>` : ''}</div>`;
   }).join('');
