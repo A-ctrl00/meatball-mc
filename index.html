@@ -8811,7 +8811,7 @@ function mcPantheon(ls) {
       <div class="gagnant"><span class="nom">${lien(top[0])}</span><em>${txt(top[0])}</em></div>
       ${top.length > 1 ? `<ol>${top.slice(1).map((p, i) => `<li><b class="rg">${i + 2}</b><div><span class="nom">${lien(p)}</span><span class="val">${txt(p)}</span></div></li>`).join('')}</ol>` : ''}</div>`;
   }).join('');
-  return cartes ? `<div class="mc-st-sec"><h3>Le Panthéon</h3><p class="mc-note">Le top 3 de chaque catégorie, selon les filtres choisis. Moyennes et pourcentages : au moins 5 courses.</p><div class="mc-titres">${cartes}</div></div>` : '';
+  return cartes ? `<div class="mc-st-sec"><h3>Le Panthéon</h3><div class="mc-titres">${cartes}</div></div>` : '';
 }
 function mcRenderStats() {
   const el = document.getElementById('mcStats');
