@@ -21,6 +21,8 @@ def http(url, discord=True):
             with urllib.request.urlopen(req, timeout=30) as r: return r.read()
         except urllib.error.HTTPError as e:
             if e.code == 429: time.sleep(float(json.loads(e.read() or b'{}').get('retry_after', 2)) + .5); continue
+            if discord and e.code in (401, 403):
+                raise SystemExit(f'Discord refuse l\'accès ({e.code} : {e.read()[:200]!r}). 401 = token invalide ; 403 = le bot n\'est pas sur le serveur ou ne voit pas le salon.')
             raise
     raise RuntimeError('Discord ne répond pas')
 
