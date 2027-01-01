@@ -10,7 +10,7 @@ on:
       apercu:
         description: "Aperçu : lire sans enregistrer sur le site"
         type: choice
-        options: ['oui', 'non']
+        options: ['oui', 'non', 'debug']
         default: 'oui'
 
 permissions:
@@ -32,17 +32,19 @@ jobs:
         env:
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
           RACE_RESULTS_CHANNEL: ${{ vars.RACE_RESULTS_CHANNEL || secrets.RACE_RESULTS_CHANNEL }}
+          DEBUG: ${{ inputs.apercu == 'debug' && 'oui' || 'non' }}
         run: python3 outils/officielles.py
       - name: Aperçu (sur la branche apercus)
-        if: inputs.apercu == 'oui'
+        if: inputs.apercu == 'oui' || inputs.apercu == 'debug'
         run: |
           cp data/officielles.json /tmp/o.json 2>/dev/null || echo '{}' > /tmp/o.json
+          cp debug.json /tmp/debug.json 2>/dev/null || echo '{}' > /tmp/debug.json
           git config user.name "Meatball MC"
           git config user.email "actions@users.noreply.github.com"
-          git checkout -q --orphan apercus && git rm -rqf . && cp /tmp/o.json officielles.json
-          git add officielles.json && git commit -qm "Aperçu des courses officielles" && git push -qf origin apercus
+          git checkout -q --orphan apercus && git rm -rqf . && cp /tmp/o.json officielles.json && cp /tmp/debug.json debug.json
+          git add officielles.json debug.json && git commit -qm "Aperçu des courses officielles" && git push -qf origin apercus
       - name: Enregistrer
-        if: inputs.apercu != 'oui'
+        if: inputs.apercu == 'non' || github.event_name == 'schedule'
         run: |
           git config user.name "Meatball MC"
           git config user.email "actions@users.noreply.github.com"

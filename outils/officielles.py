@@ -65,25 +65,35 @@ def main():
     try: etat = json.load(open(FICHIER, encoding='utf-8'))
     except Exception: etat = {'dernier': None, 'courses': []}
     qui = membres(); vus = {c['message'] for c in etat['courses']}
+    DEBUG = os.environ.get('DEBUG') == 'oui'; dbg = {'sans_image': [], 'entete': [], 'auteurs': {}}
+    if DEBUG: etat = {'dernier': None, 'courses': []}; vus = set()
     nouveaux = 0
     for m in messages(etat.get('dernier')):
         etat['dernier'] = m['id']
         auteur = m.get('author', {}); nom = ((auteur.get('username') or '') + ' ' + (auteur.get('global_name') or '')).lower()
+        if DEBUG: dbg['auteurs'][nom] = dbg['auteurs'].get(nom, 0) + 1
         if not auteur.get('bot') or 'racepulse' not in nom: continue
         if m['id'] in vus: continue
         ids = [u['id'] for u in m.get('mentions', [])] + [t.strip('<@!>') for t in (m.get('content') or '').split() if t.startswith('<@')]
         pilote = next((qui[i] for i in ids if i in qui), None)
         if not pilote: continue
         im = image_de(m)
-        if im is None: continue
+        if im is None:
+            if DEBUG and len(dbg['sans_image']) < 6: dbg['sans_image'].append(m)
+            continue
         with tempfile.NamedTemporaryFile(suffix='.png', delete=False) as f: im.save(f.name)
-        try: d = lire(f.name)
+        try:
+            d = lire(f.name)
+            if DEBUG and not d.get('circuit') and len(dbg['entete']) < 6:
+                from officielles_lecture import _ocr
+                dbg['entete'].append({'id': m['id'], 'texte': _ocr(f.name)[:900]})
         finally: os.unlink(f.name)
         if not d.get('tours') or not d.get('arrivee') or not d.get('date'):
             print('Carte illisible, ignorée :', m['id'], pilote); continue
         d.update({'message': m['id'], 'pilote': pilote, 'posté': m['timestamp'][:19]})
         etat['courses'].append(d); vus.add(m['id']); nouveaux += 1
         print('Course ajoutée :', pilote, d['date'], d.get('serie'), d.get('circuit'), 'P' + str(d['arrivee']))
+    if DEBUG: json.dump(dbg, open('debug.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     os.makedirs(os.path.dirname(FICHIER), exist_ok=True)
     json.dump(etat, open(FICHIER, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print(nouveaux, 'nouvelle(s) course(s).')
