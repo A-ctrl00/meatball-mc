@@ -8552,7 +8552,7 @@ function mcDistanceCourse(l) {
 const mcKm = v => v === null || isNaN(v) ? '–' : Math.round(v).toLocaleString('fr-FR') + ' km';
 
 // ===== Stats de l'équipe : tous les résultats de RESULTATS LIGUE, filtrables et regroupables =====
-function mcStatsLignes() {
+function mcStatsLignesFeuille() {
   const nb = v => { const n = parseInt(String(v || '').trim(), 10); return isNaN(n) ? null : n; };
   return mcLigneRows().map(r => {
     const q = String(r[4] || '').trim();
@@ -8563,6 +8563,36 @@ function mcStatsLignes() {
       circuit: String(r[9] || '').trim(), voiture: String(r[10] || '').trim(), pts: parseFloat(r[26])
     };
   }).filter(l => l.pilote && l.date).map(l => { const d = mcDistanceCourse(l); l.km = d.km; l.tours2 = d.tours; l.kmEst = d.est; l.sec = d.sec || (d.tours && mcLongueurKm(l.circuit) ? d.tours * mcTourEstime(mcLongueurKm(l.circuit)) : l.km / 190 * 3600); return l; });
+}
+// Stats de l'équipe : résultats de RESULTATS LIGUE, complétés par les courses GTA et WCNL (tests compris)
+// des membres du club qui n'y sont pas encore (lues dans les Sheets des ligues, sans doublon)
+function mcStatsLignes() {
+  const ls = mcStatsLignesFeuille();
+  const membres = new Set([...ls.map(l => mcCleNom(l.pilote)), ...(typeof MC_VOITURES !== 'undefined' ? MC_VOITURES : []).map(v => mcCleNom(v.pilote))]);
+  const deja = new Set(ls.map(l => l.ligue + '|' + mcCleNom(l.pilote) + '|' + l.date.toDateString()));
+  const nm = v => parseFloat(String(v ?? '').replace(',', '.'));
+  const ajout = [];
+  [['GTA', typeof GTA !== 'undefined' ? GTA : null], ['WCNL', typeof WCNL !== 'undefined' ? WCNL : null]].forEach(([code, L]) => {
+    if (!L || !L.ok) return;
+    const toutes = [...(L.tests || []), ...(L.resultats || []).map(r => {
+      const c = (L.calendrier || []).find(x => String(x.Manche) === String(r.Manche)) || {};
+      return { ...r, Date: r.Date || c.Date, Circuit: r.Circuit || c.Circuit };
+    })];
+    const maxTours = {};
+    toutes.forEach(r => { const k = r.Manche + '|' + r.Date; maxTours[k] = Math.max(maxTours[k] || 0, nm(r.Tours) || 0); });
+    toutes.forEach(r => {
+      const date = mcDate(r.Date); if (!date || !membres.has(mcCleNom(r.Pilote))) return;
+      const pilote = ls.find(l => mcCleNom(l.pilote) === mcCleNom(r.Pilote))?.pilote || String(r.Pilote).trim();
+      const cle = code + '|' + mcCleNom(pilote) + '|' + date.toDateString(); if (deja.has(cle)) return; deja.add(cle);
+      const circuit = String(r.Circuit || '').replace(/\s*\(\d{4}\)\s*$/, '').trim(), lg = mcLongueurKm(circuit), t = nm(r.Tours) || 0;
+      const tm = nm(r['Tour moyen (s)']) || nm(r['Meilleur tour (s)']) * 1.04;
+      ajout.push({ date, dateTxt: r.Date, pilote, ligue: code, pos: parseInt(r.Position, 10) || null, qual: parseInt(r['Départ'], 10) || null, nq: false,
+        tour: t > 0 && t >= (maxTours[r.Manche + '|' + r.Date] || 0), x: nm(r['Incidents (x)']), circuit, voiture: '', pts: NaN,
+        km: lg ? t * lg : 0, tours2: t, kmEst: false, sec: tm > 0 ? t * tm : (lg ? t * mcTourEstime(lg) : 0),
+        mene: parseInt(r['Tours en tête'], 10) || 0, arrets: parseInt(r['Arrêts'], 10), statut: String(r.Statut || '').trim(), test: /^-?\d+$/.test(String(r.Manche)) ? Number(r.Manche) < 1 : true });
+    });
+  });
+  return ls.concat(ajout).sort((a, b) => a.date - b.date);
 }
 function mcNomLigue(c) { return ((typeof MC_DIVISIONS !== 'undefined' ? MC_DIVISIONS : []).find(x => x.code === c) || { nom: c }).nom; }
 function mcStatsAgg(ls) {
