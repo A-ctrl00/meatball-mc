@@ -41,7 +41,7 @@ async function idDiscord(page, pilote) {
 function texteDe(f, id) {
   const kmTxt = f.km.toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ');
   return `${f.ico} **Nouvelle étape du voyage : ${f.nom} (${kmTxt} km) !**\n`
-    + `🏁 C'est ${id ? `<@${id}>` : `**${f.pilote}**`} qui fait franchir le cap à l'équipe, le ${f.date}${f.circuit ? ' à ' + f.circuit : ''} (${f.ligue}).\n<${SITE.replace(/\/?$/, '/')}#stats>`;
+    + `🏁 C'est ${id ? `<@${id}>` : `**${f.pilote}**`} qui fait franchir le cap à l'équipe${f.tour ? ` au tour ${f.tour}` : ''}, le ${f.date}${f.circuit ? ' à ' + f.circuit : ''} (${f.ligue}).\n<${SITE.replace(/\/?$/, '/')}#stats>`;
 }
 
 async function main() {

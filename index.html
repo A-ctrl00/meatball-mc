@@ -8533,6 +8533,7 @@ function mcDistanceCourse(l) {
     if (r) {
       const t = parseInt(r.Tours, 10);
       l.mene = parseInt(r['Tours en tête'], 10) || 0; l.arrets = parseInt(r['Arrêts'], 10); l.statut = String(r.Statut || '').trim();
+      l.posTours = String(r['Positions par tour'] || '').split(',').map(v => parseInt(v, 10) || null);
       const nm = v => parseFloat(String(v || '').replace(',', '.')) || 0;
       const tm = nm(r['Tour moyen (s)']) || nm(r['Meilleur tour (s)']) * 1.04;
       if (t && lg) return { km: t * lg, tours: t, est: false, sec: tm > 0 ? t * tm : null };
@@ -8589,7 +8590,7 @@ function mcStatsLignes() {
       ajout.push({ date, dateTxt: r.Date, pilote, ligue: code, pos: parseInt(r.Position, 10) || null, qual: parseInt(r['Départ'], 10) || null, nq: false,
         tour: t > 0 && t >= (maxTours[r.Manche + '|' + r.Date] || 0), x: nm(r['Incidents (x)']), circuit, voiture: '', pts: NaN,
         km: lg ? t * lg : 0, tours2: t, kmEst: false, sec: tm > 0 ? t * tm : (lg ? t * mcTourEstime(lg) : 0),
-        mene: parseInt(r['Tours en tête'], 10) || 0, arrets: parseInt(r['Arrêts'], 10), statut: String(r.Statut || '').trim(), test: /^-?\d+$/.test(String(r.Manche)) ? Number(r.Manche) < 1 : true });
+        posTours: String(r['Positions par tour'] || '').split(',').map(v => parseInt(v, 10) || null), mene: parseInt(r['Tours en tête'], 10) || 0, arrets: parseInt(r['Arrêts'], 10), statut: String(r.Statut || '').trim(), test: /^-?\d+$/.test(String(r.Manche)) ? Number(r.Manche) < 1 : true });
     });
   });
   return ls.concat(ajout).sort((a, b) => a.date - b.date);
@@ -8727,14 +8728,32 @@ function mcAfficheCap(i) {
   </div>`;
 }
 function mcVoyageFranchis(ls, hub) {
-  const tout = [...ls.map(l => ({ date: l.date, pilote: l.pilote, circuit: l.circuit, ligue: l.ligue, km: l.km || 0, pos: l.pos || 99 })),
-    ...(hub || []).map(h => ({ date: h.date, pilote: h.pilote, circuit: h.circuit, ligue: 'HUB', type: h.type, km: h.km || 0, pos: 99 }))]
-    .filter(r => r.km > 0).sort((a, b) => a.date - b.date || b.pos - a.pos || a.pilote.localeCompare(b.pilote));
+  // On rejoue le voyage course par course, et tour par tour dans une course : tous les membres engagés roulent en même temps.
+  // Le cap est franchi au tour précis où le cumul dépasse l'étape, et c'est le membre devant les autres à ce tour-là qui le franchit
+  // (positions tour par tour en GTA et WCNL, sinon position à l'arrivée parmi ceux encore en piste).
+  const courses = {};
+  ls.forEach(l => { if (!(l.km > 0)) return; const k = l.date.toDateString() + '|' + l.ligue + '|' + l.circuit; (courses[k] = courses[k] || []).push(l); });
+  const blocs = [
+    ...(hub || []).filter(h => h.km > 0).map(h => ({ date: h.date, hub: true, rows: [{ date: h.date, pilote: h.pilote, circuit: h.circuit, ligue: 'HUB', type: h.type, km: h.km, tours2: h.tours || 1, pos: 99 }] })),
+    ...Object.values(courses).map(rows => ({ date: rows[0].date, rows }))
+  ].sort((a, b) => a.date - b.date || (b.hub ? 1 : 0) - (a.hub ? 1 : 0));
   const res = {}; let cum = 0, i = 0;
-  for (const r of tout) {
-    const avant = cum; cum += r.km;
-    while (i < MC_ETAPES.length && cum >= MC_ETAPES[i][2]) { if (avant < MC_ETAPES[i][2]) res[i] = { ...r, cum }; i++; }
-    if (i >= MC_ETAPES.length) break;
+  for (const b of blocs) {
+    if (i >= MC_ETAPES.length || MC_ETAPES[i][2] === Infinity) break;
+    const rows = b.rows.map(r => ({ r, n: Math.max(1, Math.round(r.tours2 || 1)), lg: r.km / Math.max(1, Math.round(r.tours2 || 1)) }));
+    const max = Math.max(...rows.map(x => x.n));
+    for (let t = 1; t <= max && i < MC_ETAPES.length; t++) {
+      const enPiste = rows.filter(x => x.n >= t);
+      const avant = cum; cum += enPiste.reduce((s, x) => s + x.lg, 0);
+      while (i < MC_ETAPES.length && MC_ETAPES[i][2] !== Infinity && cum >= MC_ETAPES[i][2]) {
+        if (avant < MC_ETAPES[i][2]) {
+          const pos = x => (x.r.posTours && x.r.posTours[t - 1]) || x.r.pos || 99;
+          const devant = enPiste.slice().sort((a, c) => pos(a) - pos(c) || (c.r.pos || 99) - (a.r.pos || 99))[0];
+          res[i] = { ...devant.r, cum, tour: t, autres: enPiste.filter(x => x !== devant).map(x => x.r.pilote) };
+        }
+        i++;
+      }
+    }
   }
   return res;
 }
@@ -8748,7 +8767,7 @@ async function mcEtapesPourBot() {
   const km = ls.reduce((s, l) => s + (l.km || 0), 0) + hub.reduce((s, h) => s + (h.km || 0), 0);
   window._mcVoyKm = km; window._mcFranchis = mcVoyageFranchis(ls, hub);
   return { km, franchis: Object.entries(window._mcFranchis).map(([i, r]) => ({ i: +i, nom: MC_ETAPES[i][1], ico: MC_ETAPES[i][0], km: MC_ETAPES[i][2],
-    pilote: r.pilote, date: r.date.toLocaleDateString('fr-FR'), circuit: r.circuit, ligue: r.ligue === 'HUB' ? (r.type || 'session Optima Hub') : mcNomLigue(r.ligue) })) };
+    pilote: r.pilote, tour: r.ligue === 'HUB' ? null : r.tour, date: r.date.toLocaleDateString('fr-FR'), circuit: r.circuit, ligue: r.ligue === 'HUB' ? (r.type || 'session Optima Hub') : mcNomLigue(r.ligue) })) };
 }
 function mcVoyage(kmLigue, ls, hub) {
   hub = hub || [];
