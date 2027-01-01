@@ -3000,6 +3000,18 @@
   .mc-etape-qui { margin: 14px 0 0; padding: 10px 14px; border-radius: 10px; background: rgba(255,109,26,.12); border: 1px solid rgba(255,109,26,.45); font: 600 17px 'Saira Condensed', sans-serif; color: #fff; }
   .mc-etape-qui b { font: italic 900 20px 'Outfit', sans-serif; color: #FF8A3D; }
   .mc-etape-qui span { display: block; font-size: 14px; color: var(--text-dim); margin-top: 2px; }
+  /* Barres de défilement du site : fines, néon aux couleurs de la page (orange, GTA magenta, WCNL bleu) */
+  :root { --mc-sb1: #FF8A3D; --mc-sb2: #FF5A00; --mc-sbg: rgba(255,109,26,.45); }
+  body.mc-theme-gta { --mc-sb1: #FF4FB8; --mc-sb2: #EC07C4; --mc-sbg: rgba(236,7,196,.45); }
+  body.mc-theme-wcnl { --mc-sb1: #4FB6FF; --mc-sb2: #1E7BFF; --mc-sbg: rgba(30,168,255,.45); }
+  *::-webkit-scrollbar { width: 10px; height: 10px; }
+  *::-webkit-scrollbar-track { background: rgba(255,255,255,.04); border-radius: 99px; margin: 6px; }
+  *::-webkit-scrollbar-thumb { background: linear-gradient(180deg, var(--mc-sb1), var(--mc-sb2)); border-radius: 99px; border: 2px solid transparent; background-clip: padding-box; box-shadow: 0 0 8px var(--mc-sbg); }
+  *::-webkit-scrollbar-thumb:horizontal { background: linear-gradient(90deg, var(--mc-sb1), var(--mc-sb2)); background-clip: padding-box; }
+  *::-webkit-scrollbar-thumb:hover { background: var(--mc-sb1); background-clip: padding-box; border-width: 1px; }
+  *::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+  *::-webkit-scrollbar-corner { background: transparent; }
+  @supports (-moz-appearance: none) { * { scrollbar-width: thin; scrollbar-color: var(--mc-sb2) rgba(255,255,255,.05); } }
   /* Stats équipe : classement complet d'une catégorie du Panthéon */
   .mc-pan-fiche { width: min(640px, 100%); flex-direction: column; padding: 26px 24px 22px; }
   .mc-pan-fiche .mc-pan-tete h2 { margin: 2px 0 0; font: italic 900 30px/1.05 'Outfit', sans-serif; background: linear-gradient(90deg, #FF8A3D, #FF6D1A); -webkit-background-clip: text; background-clip: text; color: transparent; }

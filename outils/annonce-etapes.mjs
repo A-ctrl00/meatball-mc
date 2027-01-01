@@ -11,9 +11,23 @@ const SITE = process.env.SITE_URL || 'https://meatball-mc.fr/';
 const WEBHOOK = process.env.DISCORD_WEBHOOK_COURSES;
 const ETAT = process.argv[2] || 'etapes.json';
 const ESSAI = process.env.ESSAI === 'oui'; // poste la dernière étape franchie, sans rien noter
+const APERCU = process.env.ESSAI === 'apercu'; // simule la prochaine étape et enregistre seulement l'image (rien n'est posté)
+
+async function photographier(page, f) {
+  await page.evaluate(i => mcEtapeOuvrir(i, true), f.i);
+  await page.waitForFunction(() => { const d = document.querySelector('#mcEtapeModal .mc-etape-img'); if (!d) return true;
+    const u = (getComputedStyle(d).backgroundImage.match(/url\("?(.*?)"?\)/) || [])[1]; if (!u) return true;
+    return new Promise(r => { const im = new Image(); im.onload = im.onerror = () => r(true); im.src = u; }); }, null, { timeout: 20000 }).catch(() => {});
+  await page.waitForTimeout(800);
+}
+function texteDe(f) {
+  const kmTxt = f.km.toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ');
+  return `${f.ico} **Nouvelle étape du voyage : ${f.nom} (${kmTxt} km) !**\n`
+    + `🏁 C'est **${f.pilote}** qui fait franchir le cap à l'équipe, le ${f.date}${f.circuit ? ' à ' + f.circuit : ''} (${f.ligue}).\n<${SITE.replace(/\/?$/, '/')}#stats>`;
+}
 
 async function main() {
-  if (!WEBHOOK) { console.log('Secret DISCORD_WEBHOOK_COURSES absent : aucune annonce.'); return; }
+  if (!WEBHOOK && !APERCU) { console.log('Secret DISCORD_WEBHOOK_COURSES absent : aucune annonce.'); return; }
   let vus = null;
   try { vus = JSON.parse(fs.readFileSync(ETAT, 'utf8')); } catch (e) {}
 
@@ -26,6 +40,16 @@ async function main() {
   console.log(`${Math.round(km)} km, ${franchis.length} étapes franchies.`);
   if (!franchis.length) { await navigateur.close(); return; }
 
+  if (APERCU) {
+    const f = await page.evaluate(() => {
+      const ls = mcStatsLignes(), der = [...ls].sort((a, b) => b.date - a.date)[0];
+      const i = MC_ETAPES.findIndex(e => window._mcVoyKm < e[2]); if (i < 0 || !der) return null;
+      window._mcVoyKm = MC_ETAPES[i][2] + 180; window._mcFranchis[i] = { ...der, cum: window._mcVoyKm };
+      return { i, nom: MC_ETAPES[i][1], ico: MC_ETAPES[i][0], km: MC_ETAPES[i][2], pilote: der.pilote, date: der.date.toLocaleDateString('fr-FR'), circuit: der.circuit, ligue: mcNomLigue(der.ligue) };
+    });
+    if (f) { await photographier(page, f); fs.writeFileSync('apercu-etape.png', await page.locator('#mcEtapeModal .mc-etape-fiche').screenshot()); fs.writeFileSync('apercu-etape.txt', texteDe(f)); console.log(texteDe(f)); }
+    await navigateur.close(); return;
+  }
   let aPoster;
   if (ESSAI) aPoster = franchis.slice(-1);
   else if (!Array.isArray(vus)) {
@@ -36,15 +60,9 @@ async function main() {
   } else aPoster = franchis.filter(f => !vus.includes(f.nom));
 
   for (const f of aPoster) {
-    await page.evaluate(i => mcEtapeOuvrir(i, true), f.i);
-    await page.waitForFunction(() => { const d = document.querySelector('#mcEtapeModal .mc-etape-img'); if (!d) return true;
-      const u = (getComputedStyle(d).backgroundImage.match(/url\("?(.*?)"?\)/) || [])[1]; if (!u) return true;
-      return new Promise(r => { const im = new Image(); im.onload = im.onerror = () => r(true); im.src = u; }); }, null, { timeout: 20000 }).catch(() => {});
-    await page.waitForTimeout(800);
+    await photographier(page, f);
     const image = await page.locator('#mcEtapeModal .mc-etape-fiche').screenshot();
-    const kmTxt = f.km.toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ');
-    const texte = `${f.ico} **Nouvelle étape du voyage : ${f.nom} (${kmTxt} km) !**\n`
-      + `🏁 C'est **${f.pilote}** qui fait franchir le cap à l'équipe, le ${f.date}${f.circuit ? ' à ' + f.circuit : ''} (${f.ligue}).\n<${SITE.replace(/\/?$/, '/')}#stats>`;
+    const texte = texteDe(f);
     const form = new FormData();
     form.append('payload_json', JSON.stringify({ content: texte, attachments: [{ id: 0, filename: 'etape.png' }] }));
     form.append('files[0]', new Blob([image], { type: 'image/png' }), 'etape.png');

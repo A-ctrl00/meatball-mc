@@ -11,7 +11,7 @@ on:
       essai:
         description: "Essai : poster tout de suite la dernière étape franchie (rien n'est noté)"
         type: choice
-        options: ['non', 'oui']
+        options: ['non', 'oui', 'apercu']
         default: 'non'
 
 permissions:
@@ -49,6 +49,13 @@ jobs:
           ESSAI: ${{ inputs.essai || 'non' }}
           DISCORD_WEBHOOK_COURSES: ${{ secrets.DISCORD_WEBHOOK_COURSES }}
         run: cd outils && node annonce-etapes.mjs ../etat/etapes.json
+
+      - name: Aperçu (image seulement)
+        if: (inputs.essai || 'non') == 'apercu'
+        uses: actions/upload-artifact@v4
+        with:
+          name: apercu-etape
+          path: outils/apercu-etape.*
 
       - name: Enregistrer l'état
         if: always() && steps.poster.outputs.etat_change == '1' && (inputs.essai || 'non') == 'non'
