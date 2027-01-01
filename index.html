@@ -8516,7 +8516,7 @@ function mcChargerHub() {
     const vus = new Set();
     _mcHub = rows.slice(1).filter(r => r && r[1]).map(r => ({
       date: mcDate(r[0]), pilote: String(r[1]).trim(), type: String(r[3] || '').trim(), circuit: String(r[5] || '').trim(),
-      tours: parseInt(r[7], 10) || 0, km: parseFloat(String(r[8] || '').replace(',', '.')), x: parseFloat(String(r[11] || '').replace(',', '.')) || 0, sub: String(r[13] || '').trim(), meatball: parseInt(r[14], 10) || 0, noir: parseInt(r[15], 10) || 0
+      tours: parseInt(r[7], 10) || 0, km: parseFloat(String(r[8] || '').replace(',', '.')), x: parseFloat(String(r[11] || '').replace(',', '.')) || 0, sub: String(r[13] || '').trim(), meatball: parseInt(r[14], 10) || 0, noir: parseInt(r[15], 10) || 0, eol: parseInt(r[16], 10) || 0
     })).filter(h => h.date && (!h.sub || !vus.has(h.sub + '|' + h.pilote) && vus.add(h.sub + '|' + h.pilote)))
       .map(h => { if (isNaN(h.km)) { const lg = mcLongueurKm(h.circuit); h.km = lg ? h.tours * lg : 0; } return h; });
     try { mcRenderStats(); } catch (e) {}
@@ -8597,7 +8597,8 @@ function mcStatsFun(km, ls, hub) {
     ['⛽', n(essence), 'litres d\'essence virtuelle', 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/Jim_Beam_Pit_Stop_%28395563737%29.jpg/960px-Jim_Beam_Pit_Stop_%28395563737%29.jpg'],
     ['🛞', n(pneus), 'pneus usés jusqu\'à la corde', 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/NASCAR_Goodyear_Eagles_%287160044492%29.jpg/960px-NASCAR_Goodyear_Eagles_%287160044492%29.jpg'],
     ['🟠', n((_mcHub || []).reduce((s, h) => s + h.meatball, 0)), 'drapeaux meatball reçus (voiture à réparer)', 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Auto_Racing_Orange_Circle.svg/960px-Auto_Racing_Orange_Circle.svg.png'],
-    ['🏴', n((_mcHub || []).reduce((s, h) => s + h.noir, 0)), 'drapeaux noirs reçus (pénalités)', 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/48/Auto_Racing_Black.svg/960px-Auto_Racing_Black.svg.png'],
+    ['🏴', n((_mcHub || []).reduce((s, h) => s + h.noir, 0)), 'drapeaux noirs (drive-through, stop and go)', 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/48/Auto_Racing_Black.svg/960px-Auto_Racing_Black.svg.png'],
+    ['🔙', n((_mcHub || []).reduce((s, h) => s + h.eol, 0)), 'renvois en fond de peloton (EOL)', 'assets/circuits/bowman-gray.jpg'],
     ['💥', n(xTot), 'X récoltés', 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/2020_FanShield_500_wreck.jpg/960px-2020_FanShield_500_wreck.jpg'],
     ['📈', n(gain), 'places gagnées en course', 'assets/circuits/michigan.jpg'],
     ['🍝', n(km * 1000 / 0.25 / 500), 'paquets de spaghettis de 500 g (' + n(km * 1000 / 0.25 / 1e6) + ' millions de spaghettis de 25 cm mis bout à bout)', 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Spaghetti2.jpg/960px-Spaghetti2.jpg']
@@ -8613,7 +8614,8 @@ const MC_FUN_INFO = [
   ["Litres d'essence", "Une NASCAR consomme environ 1 litre tous les 1,9 km, soit à peu près 4,5 miles par gallon. Calcul : km ÷ 1,9."],
   ['Pneus usés', "On compte un train de 4 pneus tous les 120 km environ, la durée type d'un relais sur ovale. Calcul : km ÷ 120 × 4."],
   ['Drapeaux meatball', "Le drapeau noir avec un rond orange : iRacing le montre quand la voiture est trop abîmée et doit passer au stand pour réparer. Compté par Optima Hub pendant les sessions des membres."],
-  ['Drapeaux noirs', "Le drapeau noir : une pénalité à purger (passage par les stands, stop and go…), par exemple pour excès de vitesse dans les stands ou coupure de piste. Compté par Optima Hub pendant les sessions des membres."],
+  ['Drapeaux noirs', "Le vrai drapeau noir : une pénalité à purger en course, drive-through (traversée des stands) ou stop and go (arrêt au stand), par exemple pour excès de vitesse dans les stands ou coupure de piste. Compté par Optima Hub pendant les sessions des membres."],
+  ['Renvois en fond de peloton', "Sous drapeau jaune, la pénalité ne se purge pas par un passage aux stands : le pilote est renvoyé à la fin de la file (End Of Line) avant la relance. Compté à part des vrais drapeaux noirs par Optima Hub."],
   ['X récoltés', "Tous les incidents (X) récoltés en course dans les résultats de l'équipe, plus ceux des sessions envoyées par Optima Hub."],
   ['Places gagnées', "Le total des places gagnées entre le départ et l'arrivée, sur toutes les courses où le pilote a fini devant sa position de départ."],
   ['Spaghettis', "Un spaghetti mesure environ 25 cm et un paquet de 500 g en contient à peu près 500. Calcul : km en mètres ÷ 0,25 pour les spaghettis, puis ÷ 500 pour les paquets."]
