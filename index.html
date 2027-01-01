@@ -2944,6 +2944,11 @@
   #tab-stats .gta-table, #mcCalStats .gta-table { font-family: 'Saira Condensed', sans-serif; font-size: 16px; }
   #tab-stats .gta-table th, #mcCalStats .gta-table th { color: var(--orange); letter-spacing: .06em; text-transform: uppercase; font: 700 17px 'Saira Condensed', sans-serif !important; padding-top: 12px; padding-bottom: 12px; }
   #tab-stats .gta-table td, #mcCalStats .gta-table td { font-size: 18px; padding-top: 11px; padding-bottom: 11px; }
+  /* Tableaux des stats : les colonnes se resserrent avec la fenêtre (titres sur deux lignes, texte qui rétrécit), défilement en dernier recours */
+  #tab-stats .gta-scroll, #mcCalStats .gta-scroll { overflow-x: auto; }
+  #tab-stats .gta-table th, #mcCalStats .gta-table th { white-space: normal !important; font-size: clamp(12px, .82vw, 17px) !important; line-height: 1.15; padding-left: clamp(4px, .45vw, 10px); padding-right: clamp(4px, .45vw, 10px); vertical-align: bottom; }
+  #tab-stats .gta-table td, #mcCalStats .gta-table td { font-size: clamp(13px, .95vw, 18px); padding-left: clamp(4px, .45vw, 10px); padding-right: clamp(4px, .45vw, 10px); }
+  #tab-stats .gta-table td:first-child, #mcCalStats .gta-table td:first-child { white-space: normal; min-width: 130px; }
   @media (max-width: 640px) { .mc-cal-hist li { grid-template-columns: 70px 1fr 80px; } .mc-cal-hist li i { display: none; } }
   /* En-tête : place réservée au bouton de langue, le menu ne passe plus dessous */
   @media (min-width: 1501px) { .site-header { grid-template-columns: minmax(max-content, 1fr) auto minmax(150px, 1fr); } }
