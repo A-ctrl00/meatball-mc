@@ -8745,6 +8745,10 @@ function mcStatsFun(km, ls, hub) {
   const essence = km / 1.9; // une NASCAR consomme environ 1 litre tous les 1,9 km
   const pneus = Math.round(km / 120) * 4; // un train de 4 pneus tous les 120 km environ
   const gain = ls.filter(l => l.pos !== null && l.qual !== null).reduce((s, l) => s + Math.max(0, l.qual - l.pos), 0);
+  const podiums = ls.filter(l => l.pos >= 1 && l.pos <= 3).length, victoires = ls.filter(l => l.pos === 1).length;
+  const ALEXIS = 'Alexis Joube';
+  const kmAlexis = ls.filter(l => l.pilote === ALEXIS).reduce((s, l) => s + (l.km || 0), 0) + hub.filter(h => h.pilote === ALEXIS).reduce((s, h) => s + (h.km || 0), 0);
+  const cafes = kmAlexis / 190 * 2; // deux cafés par heure de course : un grand buveur
   const f = [
     ['🚗', n(km / 775), 'allers Paris → Marseille', 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/Marseille_Old_Port.jpg/960px-Marseille_Old_Port.jpg'],
     ['🏎️', (km / 5400).toFixed(1).replace('.', ','), '24 Heures du Mans enchaînées', 'assets/circuits/le-mans.jpg'],
@@ -8758,7 +8762,10 @@ function mcStatsFun(km, ls, hub) {
     ['🔙', n((_mcHub || []).reduce((s, h) => s + h.eol, 0)), 'renvois en fond de peloton (EOL)', 'assets/circuits/bowman-gray.jpg'],
     ['💥', n(xTot), 'X récoltés', 'assets/gta-news-auto-club-accrochage.jpg'],
     ['📈', n(gain), 'places gagnées en course', 'assets/circuits/michigan.jpg'],
-    ['🍝', n(km * 1000 / 0.25 / 500), 'paquets de spaghettis de 500 g (' + n(km * 1000 / 0.25 / 1e6) + ' millions de spaghettis de 25 cm mis bout à bout)', 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Spaghetti2.jpg/960px-Spaghetti2.jpg']
+    ['🍝', n(km * 1000 / 0.25 / 500), 'paquets de spaghettis de 500 g (' + n(km * 1000 / 0.25 / 1e6) + ' millions de spaghettis de 25 cm mis bout à bout)', 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Spaghetti2.jpg/960px-Spaghetti2.jpg'],
+    ['🍾', n(podiums), 'bouteilles de champagne sabrées (une par podium, dont ' + n(victoires) + ' pour une victoire)', 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/TSM_-_Kyle_Busch_-_2015_-_Stierch_-_06.jpg/960px-TSM_-_Kyle_Busch_-_2015_-_Stierch_-_06.jpg'],
+    ['☕', n(cafes), 'cafés avalés par Alexis Joube pendant ses courses', 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/be/Close-up_of_espresso_machine_with_two_brown_coffee_cups.jpg/960px-Close-up_of_espresso_machine_with_two_brown_coffee_cups.jpg'],
+    ['🔥', n(heures), 'heures de moteur à plein régime au compteur de l\'équipe', 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/08/NASCAR_motor.jpg/960px-NASCAR_motor.jpg']
   ];
   return `${(window._mcFun = f, '')}<div class="gta-kpis mc-histo-kpis mc-fun2">${f.map(([ic, v, t, im], i) => `<div class="img" role="button" tabindex="0" onclick="mcFunOuvrir(${i})" style="--im:url('${im}')"><span>${ic}</span><b>${v}</b><em>${t}</em></div>`).join('')}</div>`;
 }
@@ -8775,7 +8782,10 @@ const MC_FUN_INFO = [
   ['Renvois en fond de peloton', "Sous drapeau jaune, la pénalité ne se purge pas par un passage aux stands : le pilote est renvoyé à la fin de la file (End Of Line) avant la relance. Compté à part des vrais drapeaux noirs par Optima Hub."],
   ['X récoltés', "Tous les incidents (X) récoltés en course dans les résultats de l'équipe, plus ceux des sessions envoyées par Optima Hub."],
   ['Places gagnées', "Le total des places gagnées entre le départ et l'arrivée, sur toutes les courses où le pilote a fini devant sa position de départ."],
-  ['Spaghettis', "Un spaghetti mesure environ 25 cm et un paquet de 500 g en contient à peu près 500. Calcul : km en mètres ÷ 0,25 pour les spaghettis, puis ÷ 500 pour les paquets."]
+  ['Spaghettis', "Un spaghetti mesure environ 25 cm et un paquet de 500 g en contient à peu près 500. Calcul : km en mètres ÷ 0,25 pour les spaghettis, puis ÷ 500 pour les paquets."],
+  ['Champagne', "Une bouteille sabrée à chaque podium d'un pilote du club en course de ligue. Les victoires, elles, méritent la plus grosse bouteille."],
+  ['Les cafés d\'Alexis', "Grand buveur de café devant l'éternel, Alexis Joube carbure à deux cafés par heure de course. Calcul : ses km (ligue et Optima Hub) ÷ 190 km/h pour les heures au volant, × 2 cafés."],
+  ['Heures moteur', "Le temps cumulé pendant lequel les moteurs de tous les pilotes du club ont tourné en course, ligue et sessions Optima Hub comprises. Calcul : km de toute l'équipe ÷ 190 km/h."]
 ];
 function mcFunOuvrir(i) {
   const f = (window._mcFun || [])[i], inf = MC_FUN_INFO[i];
