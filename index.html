@@ -8770,7 +8770,7 @@ function mcStatsFun(km, ls, hub) {
     ['🍝', n(km * 1000 / 0.25 / 500), 'paquets de spaghettis de 500 g (' + n(km * 1000 / 0.25 / 1e6) + ' millions de spaghettis de 25 cm mis bout à bout)', 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Spaghetti2.jpg/960px-Spaghetti2.jpg'],
     ['🍾', n(podiums), 'bouteilles de champagne sabrées (une par podium, dont ' + n(victoires) + ' pour une victoire)', 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/TSM_-_Kyle_Busch_-_2015_-_Stierch_-_06.jpg/960px-TSM_-_Kyle_Busch_-_2015_-_Stierch_-_06.jpg'],
     ['☕', n(cafes), 'cafés avalés par Alexis Joube pendant ses courses', 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/be/Close-up_of_espresso_machine_with_two_brown_coffee_cups.jpg/960px-Close-up_of_espresso_machine_with_two_brown_coffee_cups.jpg'],
-    ['🔥', n(heures), 'heures de moteur à plein régime au compteur de l\'équipe', 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/08/NASCAR_motor.jpg/960px-NASCAR_motor.jpg']
+    ['🏁', n(ls.filter(l => l.tour).length), 'arrivées dans le tour du leader (' + Math.round(ls.filter(l => l.tour).length / Math.max(1, ls.length) * 100) + ' % des courses)', 'assets/circuits/indianapolis.jpg']
   ];
   return `${(window._mcFun = f, '')}<div class="gta-kpis mc-histo-kpis mc-fun2">${f.map(([ic, v, t, im], i) => `<div class="img" role="button" tabindex="0" onclick="mcFunOuvrir(${i})" style="--im:url('${im}')"><span>${ic}</span><b>${v}</b><em>${t}</em></div>`).join('')}</div>`;
 }
@@ -8790,7 +8790,7 @@ const MC_FUN_INFO = [
   ['Spaghettis', "Un spaghetti mesure environ 25 cm et un paquet de 500 g en contient à peu près 500. Calcul : km en mètres ÷ 0,25 pour les spaghettis, puis ÷ 500 pour les paquets."],
   ['Champagne', "Une bouteille sabrée à chaque podium d'un pilote du club en course de ligue. Les victoires, elles, méritent la plus grosse bouteille."],
   ['Les cafés d\'Alexis', "Grand buveur de café devant l'éternel, Alexis Joube carbure à deux cafés par heure de course. Calcul : son temps passé à rouler (tours bouclés × temps au tour, ligue et Optima Hub) × 2 cafés par heure."],
-  ['Heures moteur', "Le temps cumulé pendant lequel les moteurs de tous les pilotes du club ont tourné en course, ligue et sessions Optima Hub comprises, d'après les tours bouclés et les temps au tour."]
+  ['Dans le tour du leader', "Le nombre de courses de ligue terminées dans le même tour que le vainqueur, sans prendre de tour de retard. La meilleure mesure de la régularité de l'équipe."]
 ];
 function mcFunOuvrir(i) {
   const f = (window._mcFun || [])[i], inf = MC_FUN_INFO[i];
