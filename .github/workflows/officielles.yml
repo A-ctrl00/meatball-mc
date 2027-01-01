@@ -1,0 +1,38 @@
+# Courses officielles des membres : lues dans le salon #Race-Results (cartes de RacePulseBot), rangées dans data/officielles.json
+# pour les stats de l'équipe sur le site. Secret : DISCORD_BOT_TOKEN. Variable du dépôt : RACE_RESULTS_CHANNEL (ID du salon).
+name: Courses officielles (RacePulse)
+
+on:
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: officielles
+  cancel-in-progress: false
+
+jobs:
+  lire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Installer la lecture d'image
+        run: sudo apt-get install -y -qq tesseract-ocr >/dev/null && pip install -q pillow
+      - name: Lire les nouvelles cartes
+        env:
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          RACE_RESULTS_CHANNEL: ${{ vars.RACE_RESULTS_CHANNEL || secrets.RACE_RESULTS_CHANNEL }}
+        run: python3 outils/officielles.py
+      - name: Enregistrer
+        run: |
+          git config user.name "Meatball MC"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/officielles.json 2>/dev/null || exit 0
+          git diff --cached --quiet && exit 0
+          git commit -qm "Courses officielles (RacePulse) mises à jour"
+          for essai in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 5; done
+          exit 1

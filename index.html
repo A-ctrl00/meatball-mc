@@ -8510,6 +8510,10 @@ const MC_PISTES_MI = [
   ['atlanta', 1.54], ['echopark', 1.54], ['echo park', 1.54], ['charlotte', 1.5], ['chicagoland', 1.5], ['homestead', 1.5], ['kansas', 1.5], ['kentucky', 1.5], ['las vegas', 1.5],
   ['texas', 1.5], ['motegi', 1.549], ['darlington', 1.366], ['nashville', 1.333], ['gateway', 1.25], ['world wide technology', 1.25], ['new hampshire', 1.058], ['dover', 1.0],
   ['phoenix', 1.0], ['milwaukee', 1.0], ['iowa', 0.875], ['richmond', 0.75], ['usa international', 0.75], ['lucas oil', 0.686], ['north wilkesboro', 0.625], ['bristol', 0.533],
+  ['paul ricard', 3.63], ['spa', 4.352], ['monza', 3.6], ['nurburgring nordschleife', 12.9], ['nurburgring', 3.2], ['silverstone', 3.66], ['suzuka', 3.6], ['interlagos', 2.68], ['imola', 3.05],
+  ['barcelona', 2.89], ['catalunya', 2.89], ['zandvoort', 2.65], ['red bull ring', 2.69], ['hungaroring', 2.72], ['mount panorama', 3.86], ['bathurst', 3.86], ['laguna seca', 2.24], ['road atlanta', 2.54],
+  ['circuit of the americas', 3.43], ['cota', 3.43], ['mid-ohio', 2.26], ['virginia international', 3.27], ['okayama', 2.3], ['oulton', 2.69], ['brands hatch', 2.43], ['donington', 2.5], ['le mans', 8.47],
+  ['fuji', 2.84], ['sonoma', 2.52], ['portimao', 2.87], ['algarve', 2.87], ['misano', 2.63], ['hockenheim', 2.84], ['valencia', 2.49], ['snetterton', 1.98], ['knockhill', 1.27], ['navarra', 2.43],
   ['martinsville', 0.526], ['kern', 0.5], ['bullring', 0.375], ['oxford', 0.375], ['bowman gray', 0.25], ['southern national', 0.4], ['langley', 0.395], ['lanier', 0.375]
 ];
 function mcLongueurKm(circuit) {
@@ -8642,7 +8646,30 @@ function mcChargerHub() {
     try { mcRenderStats(); } catch (e) {}
   }).catch(() => { _mcHub = []; });
 }
+// Courses officielles des membres (cartes RacePulse lues par le bot GitHub, fichier data/officielles.json)
+let _mcOff = null, _mcOffDemande = false;
+function mcChargerOfficielles() {
+  if (_mcOffDemande) return; _mcOffDemande = true;
+  fetch('data/officielles.json?' + Date.now()).then(r => r.ok ? r.json() : { courses: [] }).then(j => {
+    _mcOff = (j.courses || []).map(c => {
+      const date = c.date ? new Date(c.date + 'T' + (c.heure || '12:00') + ':00Z') : null, lg = mcLongueurKm(c.circuit), t = c.tours || 0;
+      return { off: true, date, pilote: c.pilote, type: 'Course officielle', serie: c.serie || '', circuit: c.circuit || '', voiture: c.voiture || '', tours: t,
+        km: lg ? t * lg : (c.moyen ? t * c.moyen / 3600 * 150 : 0), mt: c.moyen ? c.moyen / 1.04 : (c.meilleur || 0), x: c.incidents || 0, pos: c.arrivee || null, qual: c.depart || null,
+        tourLeader: !!c.dans_le_tour, contacts: c.contacts || 0, sorties: c.sorties || 0, arrets: c.arrets, perdu: c.perdu_incidents || 0, sec: c.duree_s || null, meatball: 0, noir: 0, eol: 0 };
+    }).filter(c => c.date && !isNaN(c.date));
+    try { mcRenderStats(); } catch (e) {}
+  }).catch(() => { _mcOff = []; });
+}
 function mcHubSansDoublon(ligue) {
+  mcChargerOfficielles();
+  if (!_mcHub && !_mcOff) return [];
+  const cle = (n, d) => mcCleNom(n) + '|' + d.toDateString();
+  const dejaLigue = new Set(ligue.map(l => cle(l.pilote, l.date)));
+  const off = (_mcOff || []).filter(o => !dejaLigue.has(cle(o.pilote, o.date)));
+  const dejaOff = new Set(off.map(o => cle(o.pilote, o.date)));
+  return (_mcHub || []).filter(h => !(/course|race/i.test(h.type) && (dejaLigue.has(cle(h.pilote, h.date)) || dejaOff.has(cle(h.pilote, h.date))))).concat(off);
+}
+function mcHubSansDoublonAncien(ligue) {
   if (!_mcHub) return [];
   const cle = (n, d) => mcCleNom(n) + '|' + d.toDateString();
   const dejaLigue = new Set(ligue.map(l => cle(l.pilote, l.date)));
@@ -8799,13 +8826,14 @@ function mcStatsFun(km, ls, hub) {
   const n = v => Math.round(v).toLocaleString('fr-FR');
   const tours = ls.reduce((s, l) => s + (l.tours2 || 0), 0) + hub.reduce((s, h) => s + h.tours, 0);
   // temps réellement passé à rouler : tours × tour moyen (GTA, WCNL), tours × meilleur tour (Optima Hub), sinon tours × temps au tour estimé
-  const secHub = h => h.tours && h.mt ? h.tours * h.mt * 1.04 : (h.km || 0) / 190 * 3600;
+  const secHub = h => h.sec ? h.sec : h.tours && h.mt ? h.tours * h.mt * 1.04 : (h.km || 0) / 190 * 3600;
+  const off = hub.filter(h => h.off);
   const heures = (ls.reduce((s, l) => s + (l.sec || 0), 0) + hub.reduce((s, h) => s + secHub(h), 0)) / 3600;
   const xTot = ls.reduce((s, l) => s + (isNaN(l.x) ? 0 : l.x), 0) + hub.reduce((s, h) => s + h.x, 0);
   const essence = km / 1.9; // une NASCAR consomme environ 1 litre tous les 1,9 km
   const pneus = Math.round(km / 120) * 4; // un train de 4 pneus tous les 120 km environ
-  const gain = ls.filter(l => l.pos !== null && l.qual !== null).reduce((s, l) => s + Math.max(0, l.qual - l.pos), 0);
-  const podiums = ls.filter(l => l.pos >= 1 && l.pos <= 3).length, victoires = ls.filter(l => l.pos === 1).length;
+  const gain = [...ls, ...off].filter(l => l.pos && l.qual).reduce((s, l) => s + Math.max(0, l.qual - l.pos), 0);
+  const podiums = [...ls, ...off].filter(l => l.pos >= 1 && l.pos <= 3).length, victoires = [...ls, ...off].filter(l => l.pos === 1).length;
   const ALEXIS = 'Alexis Joube';
   const cafes = (ls.filter(l => l.pilote === ALEXIS).reduce((s, l) => s + (l.sec || 0), 0) + hub.filter(h => h.pilote === ALEXIS).reduce((s, h) => s + secHub(h), 0)) / 3600 * 2; // deux cafés par heure de course : un grand buveur
   const f = [
@@ -8824,7 +8852,7 @@ function mcStatsFun(km, ls, hub) {
     ['🍝', n(km * 1000 / 0.25 / 500), 'paquets de spaghettis de 500 g (' + n(km * 1000 / 0.25 / 1e6) + ' millions de spaghettis de 25 cm mis bout à bout)', 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Spaghetti2.jpg/960px-Spaghetti2.jpg'],
     ['🍾', n(podiums), 'bouteilles de champagne sabrées (une par podium, dont ' + n(victoires) + ' pour une victoire)', 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/TSM_-_Kyle_Busch_-_2015_-_Stierch_-_06.jpg/960px-TSM_-_Kyle_Busch_-_2015_-_Stierch_-_06.jpg'],
     ['☕', n(cafes), 'cafés avalés par Alexis Joube pendant ses courses', 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/be/Close-up_of_espresso_machine_with_two_brown_coffee_cups.jpg/960px-Close-up_of_espresso_machine_with_two_brown_coffee_cups.jpg'],
-    ['🏁', n(ls.filter(l => l.tour).length), 'arrivées dans le tour du leader (' + Math.round(ls.filter(l => l.tour).length / Math.max(1, ls.length) * 100) + ' % des courses)', 'assets/circuits/indianapolis.jpg']
+    ['🏁', n(ls.filter(l => l.tour).length + off.filter(o => o.tourLeader).length), 'arrivées dans le tour du leader (' + Math.round((ls.filter(l => l.tour).length + off.filter(o => o.tourLeader).length) / Math.max(1, ls.length + off.length) * 100) + ' % des courses)', 'assets/circuits/indianapolis.jpg']
   ];
   return `${(window._mcFun = f, '')}<div class="gta-kpis mc-histo-kpis mc-fun2">${f.map(([ic, v, t, im], i) => `<div class="img" role="button" tabindex="0" onclick="mcFunOuvrir(${i})" style="--im:url('${im}')"><span>${ic}</span><b>${v}</b><em>${t}</em></div>`).join('')}</div>`;
 }
