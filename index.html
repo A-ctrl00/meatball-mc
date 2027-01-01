@@ -3038,12 +3038,35 @@
   .mc-cap-bas b { font: italic 800 20px/1.15 'Saira Condensed', sans-serif; text-transform: uppercase; }
   .mc-cap-bas em { font: 600 13px 'Saira Condensed', sans-serif; font-style: normal; color: #cbbfb7; letter-spacing: .04em; }
   /* Stats équipe : classement complet d'une catégorie du Panthéon */
+
   .mc-pan-fiche { width: min(640px, 100%); flex-direction: column; padding: 26px 24px 22px; }
   .mc-pan-fiche .mc-pan-tete h2 { margin: 2px 0 0; font: italic 900 30px/1.05 'Outfit', sans-serif; background: linear-gradient(90deg, #FF8A3D, #FF6D1A); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .mc-pan-fiche .mc-pan-liste { max-height: 62vh; padding-right: 4px !important; }
   .mc-pan-fiche .mc-pan-liste li { border: 1px solid rgba(255,255,255,.06); }
   .mc-pan-fiche .mc-pan-liste .pil, .mc-pan-fiche .mc-pan-liste .pil a { font: 700 17px 'Outfit', sans-serif; color: #fff; }
   .mc-pan-fiche .mc-pan-liste .val { font: 700 16px 'Saira Condensed', sans-serif; color: #FF8A3D; }
+  /* Fiches (étapes, stats fun, Panthéon) aux codes des affiches : fond fumée, néons, tags inclinés */
+  .mc-etape-fiche { background: var(--mb-coin) right 60px top 0 / 14px 30px no-repeat, var(--mb-coin) right 76px top 0 / 10px 20px no-repeat, linear-gradient(90deg, rgba(0,13,28,.35), rgba(0,13,28,.6)), #000d1c url(assets/fond-affiche-meatball-bleu.jpg) center / cover !important;
+    border: 1px solid rgba(255,109,26,.85); box-shadow: 0 0 26px rgba(255,109,26,.3), inset 0 0 22px rgba(255,109,26,.1); }
+  .mc-etape-fiche .mc-etape-img { flex: 0 0 44%; margin: 22px 0 22px 22px; min-height: 340px; border: 2px solid #FF6D1A; box-shadow: 0 0 20px rgba(255,109,26,.5);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 26px 100%, 0 calc(100% - 26px)); }
+  .mc-etape-fiche .mc-etape-txt h3, .mc-pan-fiche .mc-pan-tete h2 { font: italic 900 34px/1 'Outfit', sans-serif !important; text-transform: uppercase; letter-spacing: -.01em; color: #fff !important; background: none !important;
+    -webkit-text-fill-color: #fff; text-shadow: 0 0 16px rgba(255,109,26,.45), 0 3px 0 rgba(0,0,0,.4); }
+  .mc-etape-fiche .mc-voy-k { letter-spacing: .2em; }
+  .mc-etape-fiche .mc-etape-km { font: italic 900 44px/1 'Saira Condensed', sans-serif; text-shadow: 0 0 16px rgba(255,109,26,.6); }
+  .mc-etape-qui { margin: 10px 0 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+  .mc-etape-qui .par { display: block; font: 700 13px 'Saira Condensed', sans-serif !important; letter-spacing: .18em; text-transform: uppercase; color: #ffd9c2 !important; margin: 0 !important; }
+  .mc-etape-qui .nom { display: inline-block; transform: skewX(-12deg); background: linear-gradient(90deg, var(--orange), var(--btn)); box-shadow: 4px 4px 0 rgba(0,0,0,.4); padding: 3px 14px; }
+  .mc-etape-qui .nom b { display: block; transform: skewX(12deg); font: 800 24px/1.1 'Saira Condensed', sans-serif !important; letter-spacing: .05em; text-transform: uppercase; color: #fff !important; white-space: nowrap; }
+  .mc-etape-qui .ou { display: block; font: 600 13px 'Saira Condensed', sans-serif !important; letter-spacing: .06em; text-transform: uppercase; color: #cbbfb7 !important; margin: 0 !important; }
+  .mc-etape-fiche .mc-etape-eq, .mc-etape-fiche .mc-etape-eq.ok { border: 1px solid rgba(255,109,26,.75); border-left: 4px solid var(--orange); background: rgba(0,13,28,.85); box-shadow: 0 0 10px rgba(255,109,26,.18);
+    font: 700 16px 'Saira Condensed', sans-serif; letter-spacing: .03em; text-transform: uppercase; color: #fff; }
+  .mc-etape-fiche .mc-etape-src { align-self: flex-start; display: inline-block; transform: skewX(-12deg); background: linear-gradient(90deg, var(--orange), var(--btn)); box-shadow: 3px 3px 0 rgba(0,0,0,.35); padding: 6px 14px; color: #fff; text-decoration: none; }
+  .mc-pan-fiche .mc-pan-liste li { background: rgba(0,13,28,.78) !important; border: 1px solid rgba(255,109,26,.35) !important; border-radius: 0 !important; }
+  .mc-pan-fiche .mc-pan-liste .rg { border-radius: 0 !important; transform: skewX(-12deg); }
+  .mc-pan-fiche .mc-pan-liste .pil, .mc-pan-fiche .mc-pan-liste .pil a { font: 700 19px 'Saira Condensed', sans-serif !important; letter-spacing: .05em; text-transform: uppercase; }
+  .mc-pan-fiche .mc-pan-liste .val { font: italic 800 18px 'Saira Condensed', sans-serif !important; text-transform: uppercase; }
+  @media (max-width: 700px) { .mc-etape-fiche .mc-etape-img { margin: 16px 16px 0; min-height: 200px; } }
   /* Stats équipe : même style que les stats GTA / WCNL (verre arrondi, lueur), aux couleurs Meatball */
   .mc-st-sec { margin-bottom: 26px; }
   .mc-st-sec > h3 { margin: 0 0 6px; font: italic 900 28px 'Outfit', sans-serif; }
@@ -8606,7 +8629,7 @@ function mcEtapeOuvrir(i, bot) {
     ${inf[0] ? `<div class="mc-etape-img" style="background:url('${inf[0]}') ${mcCadrageEtape(e[1], '92%')}"></div>` : ''}
     <div class="mc-etape-txt"><span class="mc-voy-k">${e[0]} Étape du voyage</span><h3>${mcEsc(e[1])}</h3><b class="mc-etape-km">${n(e[2])} km</b>
       <p>${mcEsc(inf[2] || '')}</p>
-      ${fr ? `<div class="mc-etape-qui">🏁 Cap franchi par <b>${mcEsc(fr.pilote)}</b><span>le ${fr.date.toLocaleDateString('fr-FR')}${fr.circuit ? ' à ' + mcEsc(fr.circuit) : ''} (${mcEsc(fr.ligue === 'HUB' ? (fr.type || 'session Optima Hub') : mcNomLigue(fr.ligue))})</span></div>` : ''}
+      ${fr ? `<div class="mc-etape-qui"><span class="par">Cap franchi par</span><span class="nom"><b>${mcEsc(fr.pilote)}</b></span><span class="ou">${fr.date.toLocaleDateString('fr-FR')}${fr.circuit ? ' · ' + mcEsc(fr.circuit) : ''} · ${mcEsc(fr.ligue === 'HUB' ? (fr.type || 'session Optima Hub') : mcNomLigue(fr.ligue))}</span></div>` : ''}
       ${bot && fait ? (() => { const suiv = MC_ETAPES[i + 1]; return suiv ? `<div class="mc-etape-eq ok">➡️ Prochaine étape : ${mcEsc(suiv[1])} ${suiv[0]}, encore ${n(suiv[2] - km)} km.</div>` : ''; })() : `<div class="mc-etape-eq ${fait ? 'ok' : ''}">${fait ? `✓ Franchie ! L'équipe a parcouru ${ratio >= 2 ? n(ratio) + ' fois' : (ratio).toFixed(1).replace('.', ',') + ' fois'} cette distance.` : `L'équipe en est à ${(ratio * 100).toFixed(ratio < .01 ? 3 : 1).replace('.', ',')} % : encore ${n(e[2] - km)} km.`}</div>`}
       ${inf[1] ? `<a class="mc-etape-src" href="${inf[1]}" target="_blank" rel="noopener">En savoir plus sur Wikipédia ↗</a>` : ''}</div></div>`;
   m.classList.add('open'); document.body.style.overflow = 'hidden';
