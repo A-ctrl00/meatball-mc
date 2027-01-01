@@ -3014,6 +3014,8 @@
   #tab-stats .gta-kpis.mc-fun2 span { font-size: 26px; letter-spacing: 0; }
   #tab-stats .gta-kpis.mc-fun2 > div.img { position: relative; overflow: hidden; isolation: isolate; min-height: 150px; display: flex; flex-direction: column; justify-content: flex-end; }
   #tab-stats .gta-kpis.mc-fun2 > div.img::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(0,13,28,.05) 0%, rgba(0,13,28,.55) 45%, rgba(0,13,28,.95) 100%), var(--im) center / cover; transition: transform .4s; }
+  #tab-stats .gta-kpis.mc-fun2 > div.img { cursor: pointer; transition: transform .15s; }
+  #tab-stats .gta-kpis.mc-fun2 > div.img:hover { transform: translateY(-3px); }
   #tab-stats .gta-kpis.mc-fun2 > div.img:hover::before { transform: scale(1.06); }
   #tab-stats .gta-kpis.mc-fun2 > div.img em { color: #f0e6df; text-shadow: 0 1px 4px rgba(0,0,0,.9); }
   #tab-stats .gta-kpis.mc-fun2 b { font-size: 26px; }
@@ -8598,7 +8600,31 @@ function mcStatsFun(km, ls, hub) {
     ['📈', n(gain), 'places gagnées en course', 'assets/circuits/michigan.jpg'],
     ['🍝', n(km * 1000 / 0.25 / 500), 'paquets de spaghettis de 500 g (' + n(km * 1000 / 0.25 / 1e6) + ' millions de spaghettis de 25 cm mis bout à bout)', 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Spaghetti2.jpg/960px-Spaghetti2.jpg']
   ];
-  return `<div class="gta-kpis mc-histo-kpis mc-fun2">${f.map(([ic, v, t, im]) => `<div class="img" style="--im:url('${im}')"><span>${ic}</span><b>${v}</b><em>${t}</em></div>`).join('')}</div>`;
+  return `${(window._mcFun = f, '')}<div class="gta-kpis mc-histo-kpis mc-fun2">${f.map(([ic, v, t, im], i) => `<div class="img" role="button" tabindex="0" onclick="mcFunOuvrir(${i})" style="--im:url('${im}')"><span>${ic}</span><b>${v}</b><em>${t}</em></div>`).join('')}</div>`;
+}
+const MC_FUN_INFO = [
+  ['Paris → Marseille', "Le trajet Paris → Marseille par l'autoroute fait environ 775 km. Calcul : km de toute l'équipe ÷ 775."],
+  ['Les 24 Heures du Mans', "Les 24 Heures du Mans se courent sur le circuit de la Sarthe (13,6 km par tour). La voiture gagnante parcourt environ 5 400 km en une journée. Calcul : km ÷ 5 400."],
+  ['Le Tour de France', "Le Tour de France cycliste représente environ 3 400 km en trois semaines de course. Calcul : km ÷ 3 400."],
+  ['Tours de piste', "Tous les tours bouclés par les pilotes du club en course de ligue, plus ceux envoyés par Optima Hub (officielles, practices…)."],
+  ['Heures au volant', "Estimation : km de toute l'équipe ÷ 190 km/h, la vitesse moyenne type d'une course sur ovale, drapeaux jaunes et arrêts compris."],
+  ["Litres d'essence", "Une NASCAR consomme environ 1 litre tous les 1,9 km, soit à peu près 4,5 miles par gallon. Calcul : km ÷ 1,9."],
+  ['Pneus usés', "On compte un train de 4 pneus tous les 120 km environ, la durée type d'un relais sur ovale. Calcul : km ÷ 120 × 4."],
+  ['X récoltés', "Tous les incidents (X) récoltés en course dans les résultats de l'équipe. Au Meatball MC, on a décidé qu'il fallait 4 X pour cabosser une Meatball."],
+  ['Places gagnées', "Le total des places gagnées entre le départ et l'arrivée, sur toutes les courses où le pilote a fini devant sa position de départ."],
+  ['Spaghettis', "Un spaghetti mesure environ 25 cm et un paquet de 500 g en contient à peu près 500. Calcul : km en mètres ÷ 0,25 pour les spaghettis, puis ÷ 500 pour les paquets."]
+];
+function mcFunOuvrir(i) {
+  const f = (window._mcFun || [])[i], inf = MC_FUN_INFO[i];
+  if (!f || !inf) return;
+  let m = document.getElementById('mcEtapeModal');
+  if (!m) { mcEtapeOuvrir(0); mcEtapeFermer(); m = document.getElementById('mcEtapeModal'); }
+  m.innerHTML = `<div class="mc-cal-modal-in mc-etape-fiche" role="dialog" aria-modal="true"><button type="button" class="mc-cal-modal-x" aria-label="Fermer" onclick="mcEtapeFermer()">×</button>
+    <div class="mc-etape-img" style="background-image:url('${f[3]}')"></div>
+    <div class="mc-etape-txt"><span class="mc-voy-k">${f[0]} Stat fun de l'équipe</span><h3>${inf[0]}</h3><b class="mc-etape-km">${f[1]}</b>
+      <p style="color:#ffd9c2">${mcEsc(f[2])}</p><p>${mcEsc(inf[1])}</p>
+      <div class="mc-etape-eq">Calculé sur les km de toute l'équipe : courses de ligue et sessions Optima Hub.</div></div></div>`;
+  m.classList.add('open'); document.body.style.overflow = 'hidden';
 }
 function mcSerieMax(ls, test) {
   let m = 0, c = 0; [...ls].sort((a, b) => a.date - b.date).forEach(l => { if (test(l)) { c++; m = Math.max(m, c); } else c = 0; }); return m;
