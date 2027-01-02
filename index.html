@@ -6041,16 +6041,8 @@ function mcDuelTable(pilotes, courses, lien, numero) {
   return `<div class="mc-duel-boite"><div class="gta-scroll"><table class="mc-duel" onclick="mcDuelClic(event)"><thead><tr><th class="nom"></th>${tete}<th class="bilan">${en ? 'Total' : 'Bilan'}</th></tr></thead><tbody>${lignes}</tbody></table></div></div>`;
 }
 
-// Longueur des circuits en km (pour les kilomètres parcourus) ; clé = mot reconnaissable du nom du circuit
-const MC_CIRCUITS_KM = [
-  [/talladega/i, 4.281], [/daytona.*road|road.*daytona/i, 5.73], [/daytona/i, 4.023], [/indianapolis.*road|road.*indianapolis/i, 3.925], [/indianapolis/i, 4.023],
-  [/pocono/i, 4.023], [/auto club|fontana/i, 3.219], [/michigan/i, 3.219], [/watkins/i, 3.94], [/sonoma/i, 3.2], [/charlotte.*roval|roval/i, 3.669],
-  [/atlanta|echopark/i, 2.478], [/darlington/i, 2.198], [/homestead|miami/i, 2.414], [/charlotte/i, 2.414], [/kansas/i, 2.414], [/las vegas/i, 2.414],
-  [/texas/i, 2.414], [/kentucky/i, 2.414], [/chicagoland/i, 2.414], [/nashville/i, 2.141], [/gateway|world wide technology/i, 2.012],
-  [/rockingham/i, 1.637], [/new hampshire|loudon/i, 1.703], [/dover/i, 1.609], [/phoenix/i, 1.609], [/milwaukee/i, 1.609], [/iowa/i, 1.408],
-  [/richmond/i, 1.207], [/north wilkesboro/i, 1.006], [/martinsville/i, 0.847], [/bristol/i, 0.858], [/south boston/i, 0.644], [/lanier|bullring|kern/i, 0.6],
-];
-function mcKmCircuit(nom) { const c = MC_CIRCUITS_KM.find(([re]) => re.test(String(nom || ''))); return c ? c[1] : 0; }
+// Longueur des circuits en km : table unique MC_CIRCUITS_KM (voir mcLongueurKm)
+function mcKmCircuit(nom) { return mcLongueurKm(nom) || 0; }
 
 // Statistiques de carrière à partir des résultats de toutes les saisons : [{ saison, manche, circuit, r (ligne RESULTATS) }]
 function mcHistorique(lignes, num) {
@@ -8511,25 +8503,42 @@ function mcChargerInscritsLigues(courses) {
 }
 
 // ===== Distances : longueur des pistes (miles) pour les km et les tours parcourus =====
-const MC_PISTES_MI = [
-  ['talladega', 2.66], ['daytona', 2.5], ['pocono', 2.5], ['indianapolis motor speedway (road', 2.439], ['indianapolis', 2.5], ['michigan', 2.0], ['auto club', 2.0], ['fontana', 2.0],
-  ['watkins glen', 3.4], ['road america', 4.048], ['sebring', 3.74], ['summit point', 2.0], ['lime rock', 1.53], ['long beach', 1.968], ['detroit', 2.35], ['belle isle', 2.35],
-  ['atlanta', 1.54], ['echopark', 1.54], ['echo park', 1.54], ['charlotte', 1.5], ['chicagoland', 1.5], ['homestead', 1.5], ['kansas', 1.5], ['kentucky', 1.5], ['las vegas', 1.5],
-  ['texas', 1.5], ['motegi', 1.549], ['darlington', 1.366], ['nashville', 1.333], ['gateway', 1.25], ['world wide technology', 1.25], ['new hampshire', 1.058], ['dover', 1.0],
-  ['phoenix', 1.0], ['milwaukee', 1.0], ['iowa', 0.875], ['richmond', 0.75], ['usa international', 0.75], ['lucas oil', 0.686], ['north wilkesboro', 0.625], ['bristol', 0.533],
-  ['paul ricard', 3.63], ['spa', 4.352], ['monza', 3.6], ['nurburgring nordschleife', 12.9], ['nurburgring', 3.2], ['silverstone', 3.66], ['suzuka', 3.6], ['interlagos', 2.68], ['imola', 3.05],
-  ['barcelona', 2.89], ['catalunya', 2.89], ['zandvoort', 2.65], ['red bull ring', 2.69], ['hungaroring', 2.72], ['mount panorama', 3.86], ['bathurst', 3.86], ['laguna seca', 2.24], ['road atlanta', 2.54],
-  ['circuit of the americas', 3.43], ['cota', 3.43], ['mid-ohio', 2.26], ['virginia international', 3.27], ['okayama', 2.3], ['oulton', 2.69], ['brands hatch', 2.43], ['donington', 2.5], ['le mans', 8.47],
-  ['fuji', 2.84], ['sonoma', 2.52], ['portimao', 2.87], ['algarve', 2.87], ['misano', 2.63], ['hockenheim', 2.84], ['valencia', 2.49], ['snetterton', 1.98], ['knockhill', 1.27], ['navarra', 2.43],
-  ['martinsville', 0.526], ['kern', 0.5], ['bullring', 0.375], ['oxford', 0.375], ['bowman gray', 0.25], ['southern national', 0.4], ['langley', 0.395], ['lanier', 0.375]
+// Longueur réelle (km) des circuits iRacing, variantes comprises. Ordre important : les variantes précises d'abord.
+// Plusieurs longueurs possibles (variante non précisée) : on garde celle qui donne une vitesse moyenne plausible avec le tour moyen.
+const MC_CIRCUITS_KM = [
+  [/daytona.*(road|routier)/, 5.729], [/daytona.*(rallycross|dirt)/, null], [/daytona/, 4.023],
+  [/charlotte.*roval/, 3.669], [/charlotte/, 2.414],
+  [/indianapolis.*(road|routier)/, 3.925], [/lucas oil|indianapolis raceway park/, 1.104], [/indianapolis/, 4.023],
+  [/talladega/, 4.281], [/echo ?park|atlanta motor/, 2.478], [/road atlanta/, 4.088], [/auto club|fontana/, 3.219], [/bristol/, 0.858],
+  [/chicagoland/, 2.414], [/darlington/, 2.198], [/dover/, 1.609], [/homestead/, 2.414], [/iowa/, 1.408], [/kansas/, 2.414], [/kentucky/, 2.414],
+  [/kern/, 0.805], [/langley/, 0.636], [/lanier/, 0.604], [/las vegas/, 2.414], [/lime rock/, 2.462], [/martinsville/, 0.847], [/michigan/, 3.219],
+  [/milwaukee/, 1.609], [/motegi/, [2.493, 4.801]], [/nashvil/, 2.145], [/new hampshire/, 1.703], [/north wilkesboro/, 1.006], [/oxford/, 0.604],
+  [/phoenix.*2008|legacy.*phoenix/, 1.609], [/phoenix/, 1.645], [/pocono/, 4.023], [/richmond/, 1.207], [/rockingham/, 1.637], [/texas motor/, 2.414],
+  [/bullring/, 0.604], [/usa international/, 1.207], [/gateway|world wide technology/, 2.012], [/southern national/, 0.644], [/concord/, 0.805],
+  [/eldora/, 0.805], [/limaland/, 0.402], [/wild west/, 0.604], [/thompson/, 1.006], [/south boston/, 0.644], [/stafford/, 0.805], [/myrtle beach/, 0.805],
+  [/hickory/, 0.586], [/irwindale/, 0.805], [/five flags/, 0.805], [/knoxville/, 0.805], [/volusia/, 0.805], [/williams grove/, 0.805], [/bowman gray/, 0.402],
+  [/road america/, 6.515], [/watkins glen.*(cup|short)/, 3.945], [/watkins glen/, [5.435, 3.945]], [/sonoma.*cup/, 3.203], [/sonoma/, [4.055, 3.203]],
+  [/spa/, 7.004], [/monza/, 5.793], [/paul ricard/, 5.842], [/silverstone/, 5.891], [/suzuka/, 5.807], [/(24 heures du mans|le mans)/, 13.626],
+  [/nurburgring.*combined|gesamtstrecke/, 25.378], [/nordschleife/, 20.832], [/nurburgring/, 5.148], [/hockenheim/, 4.574], [/fuji/, 4.563],
+  [/brands hatch/, 3.908], [/oulton/, 4.307], [/okayama/, 3.703], [/red bull ring/, 4.318], [/barcelona|catalunya/, 4.657], [/misano/, 4.226],
+  [/circuit of the americas|\bcota\b/, 5.513], [/algarve|portimao/, 4.653], [/imola|enzo e dino/, 4.909], [/interlagos|jose carlos pace/, 4.309],
+  [/navarra/, 3.933], [/ledenon/, 3.150], [/laguna seca/, 3.602], [/sebring/, 6.019], [/virginia international/, 5.263], [/summit point/, 3.219],
+  [/tsukuba/, 2.045], [/oschersleben/, 3.696], [/rudskogen/, 3.254], [/canadian tire|mosport/, 3.957], [/donington/, 4.020], [/zandvoort/, 4.259],
+  [/hungaroring/, 4.381], [/mount panorama|bathurst/, 6.213], [/mid-ohio/, 3.634], [/belle isle|detroit/, 3.782], [/long beach/, 3.167],
+  [/snetterton/, 4.778], [/knockhill/, 2.092], [/zolder/, 4.011], [/magny/, 4.411], [/phillip island/, 4.445], [/winton/, 3.000], [/sandown/, 3.104],
+  [/miami international/, 5.412], [/jeddah/, 6.174], [/gilles villeneuve/, 4.361]
 ];
-function mcLongueurKm(circuit) {
-  const n = String(circuit || '').toLowerCase();
-  const e = MC_PISTES_MI.find(([k]) => n.includes(k));
-  return e ? e[1] * 1.609344 : null;
+function mcLongueurKm(circuit, tourMoyen) {
+  const n = String(circuit || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  if (!n) return null;
+  const e = MC_CIRCUITS_KM.find(([re]) => re.test(n));
+  if (!e || e[1] === null) return null;
+  if (!Array.isArray(e[1])) return e[1];
+  if (tourMoyen > 0) { const ok = e[1].find(km => { const v = km / tourMoyen * 3600; return v >= 90 && v <= 330; }); if (ok) return ok; }
+  return e[1][0];
 }
-// Distance d'une course de l'équipe (km) : IFRN = km du nom de la course, HRL = tours du nom, GTA/WCNL = tours réels du pilote,
-// sinon estimation (moyenne connue de la ligue, ou valeur type). Un pilote hors du tour du leader est compté à 85 %.
+// Distance d'une course de l'équipe (km) = tours bouclés × longueur réelle du circuit. Tours : GTA/WCNL (résultats de la ligue), carte RacePulse,
+// sinon tours prévus au calendrier (exacts pour un pilote dans le tour du leader). Sans tours connus : estimation (valeur type de la ligue).
 const MC_KM_TYPE = { 'Ifrn 1': 240, 'Ifrn 2': 220, 'Ifrn 3': 200, 'Ifrn 4': 180, SBG: 80, 'Virtual Oval': 250, 'HRL ARCA': 200, 'HRL Grand National': 220, 'EuroAmerican 532': 300, GTA: 250, WCNL: 300, 'SBG Indy': 250 };
 // Temps au tour estimé d'après la longueur de la piste (vitesse moyenne de course, jaunes compris)
 function mcTourEstime(km) { const v = km < 1 ? 130 : km < 1.6 ? 165 : km < 2.6 ? 215 : km < 4 ? 240 : 170; return km / v * 3600; }
@@ -8553,10 +8562,8 @@ function mcDistanceCourse(l) {
   const iso = l.date.getFullYear() + '-' + String(l.date.getMonth() + 1).padStart(2, '0') + '-' + String(l.date.getDate()).padStart(2, '0');
   const c = (typeof MC_CALENDRIER !== 'undefined' ? MC_CALENDRIER : []).find(x => x[0] === iso && x[1] === l.ligue);
   const part = l.tour ? 1 : 0.85;
-  const nbNom = c && (String(c[2]).match(/(\d{2,3})\s*$/) || [])[1];
-  if (/^Ifrn/.test(l.ligue)) { const km = parseFloat(nbNom) || MC_KM_TYPE[l.ligue] || 200; return { km: km * part, tours: lg ? Math.round(km / lg * part) : null, est: !nbNom || !l.tour }; }
   const toursCal = c && parseInt(c[7], 10);
-  const tours = toursCal || (/^HRL/.test(l.ligue) && parseInt(nbNom, 10)) || null;
+  const tours = toursCal || null;
   if (tours && lg) return { km: tours * lg * part, tours: Math.round(tours * part), est: !l.tour };
   const km = (MC_KM_TYPE[l.ligue] || 200) * part;
   return { km, tours: lg ? Math.round(km / lg) : null, est: true };
@@ -8704,7 +8711,7 @@ function mcChargerOfficielles() {
   if (_mcOffDemande) return; _mcOffDemande = true;
   fetch('data/officielles.json?' + Date.now()).then(r => r.ok ? r.json() : { courses: [] }).then(j => {
     _mcOff = (j.courses || []).map(c => {
-      const date = c.date ? new Date(c.date + 'T' + (c.heure || '12:00') + ':00Z') : null, lg = mcLongueurKm(c.circuit), t = c.tours || 0;
+      const date = c.date ? new Date(c.date + 'T' + (c.heure || '12:00') + ':00Z') : null, lg = mcLongueurKm(c.circuit, c.moyen), t = c.tours || 0;
       return { off: true, date, pilote: c.pilote, type: 'Course officielle', serie: c.serie || '', circuit: c.circuit || '', voiture: c.voiture || '', tours: t,
         km: lg ? t * lg : (c.moyen ? t * c.moyen / 3600 * 150 : 0), mt: c.moyen ? c.moyen / 1.04 : (c.meilleur || 0), x: c.incidents || 0, pos: c.arrivee || null, qual: c.depart || null,
         tourLeader: !!c.dans_le_tour, contacts: c.contacts || 0, sorties: c.sorties || 0, arrets: c.arrets, perdu: c.perdu_incidents || 0, sec: c.duree_s || null, meatball: 0, noir: 0, eol: 0 };
