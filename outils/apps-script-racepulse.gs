@@ -11,7 +11,7 @@
  * Installation (une seule fois) :
  * 1. Extensions > Apps Script : remplacer tout le fichier racepulse.gs par celui-ci, enregistrer.
  * 2. Roue dentée « Paramètres du projet » > Propriétés du script > Ajouter une propriété :
- *    nom GITHUB_TOKEN, valeur = la clé GitHub (à ne donner à personne, ni dans un message).
+ *    nom GITHUB_TOKEN_ROBOT, valeur = la clé GitHub (à ne donner à personne, ni dans un message).
  * 3. Choisir la fonction « installer » dans la liste en haut, cliquer sur Exécuter, accepter les autorisations.
  */
 const RP_URLS = ['https://meatball-mc.fr/data/officielles.json', 'https://meatball-mc.fr/data/officielles-manuelles.json'];
@@ -40,10 +40,10 @@ function toutesLes15Minutes() {
   lancerRobot();
 }
 
-// Demande au robot GitHub de relire #Race-Results (il faut la propriété du script GITHUB_TOKEN)
+// Demande au robot GitHub de relire #Race-Results (il faut la propriété du script GITHUB_TOKEN_ROBOT)
 function lancerRobot() {
-  const jeton = PropertiesService.getScriptProperties().getProperty('GITHUB_TOKEN');
-  if (!jeton) { console.log('GITHUB_TOKEN absent : le robot GitHub n\'est pas lancé.'); return; }
+  const jeton = PropertiesService.getScriptProperties().getProperty('GITHUB_TOKEN_ROBOT');
+  if (!jeton) { console.log('GITHUB_TOKEN_ROBOT absent : le robot GitHub n\'est pas lancé.'); return; }
   const rep = UrlFetchApp.fetch(`https://api.github.com/repos/${RP_DEPOT}/actions/workflows/${RP_ROBOT}/dispatches`, {
     method: 'post', muteHttpExceptions: true, contentType: 'application/json',
     headers: { Authorization: 'Bearer ' + jeton, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' },
