@@ -9260,9 +9260,11 @@ function mcRenderStats() {
   ls.concat(offG).forEach(l => {
     const brut = l[_mcStGroupe]; if (!brut && _mcStGroupe !== 'ligue') return;
     const n = _mcStGroupe === 'ligue' ? brut || '–' : _mcStGroupe === 'circuit' ? mcCleCircuit(brut) : mcCleVoiture(brut);
-    const k = nomsG[n] = nomsG[n] || brut || '–';
-    (groupes[k] = groupes[k] || []).push(l);
+    (groupes[n] = groupes[n] || []).push(l);
   });
+  // nom affiché : l'écriture la plus fréquente du groupe
+  Object.keys(groupes).forEach(n => { const c = {}; groupes[n].forEach(l => { const b = l[_mcStGroupe] || '–'; c[b] = (c[b] || 0) + 1; });
+    const k = Object.entries(c).sort((a, b) => b[1] - a[1])[0][0]; if (k !== n) { groupes[k] = (groupes[k] || []).concat(groupes[n]); delete groupes[n]; } });
   const lignes = Object.entries(groupes).map(([k, g]) => ({ k, ...mcStatsAgg(g) })).sort((x, y) => y.n - x.n);
   window._mcStGroupesData = groupes;
   const nomG = k => _mcStGroupe === 'pilote' ? `<a class="gta-lien" href="#" onclick="mcOuvrirPilote(${mcEsc(JSON.stringify(k))});return false">${mcEsc(k)}</a>`
