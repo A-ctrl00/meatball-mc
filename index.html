@@ -144,6 +144,7 @@
     border-bottom: 3px solid var(--orange);
     padding: 10px 20px 0;
   }
+  .tab-btn[hidden], .mc-chip[hidden] { display: none !important; }
   .tab-btn {
     font-family: 'Outfit', sans-serif;
     font-weight: 600;
@@ -3302,7 +3303,8 @@
     <button class="tab-btn" data-tab="ressources" id="tabBtnRessources" style="display:none;">Ressources Graphiques</button>
     <button class="tab-btn" data-tab="gta">GTA</button>
     <button class="tab-btn" data-tab="wcnl">WCNL</button>
-    <button class="tab-btn" data-tab="cartes">Cartes Pilotes</button>
+    <!-- Onglet Cartes Pilotes caché le 02/01/2027 à la demande d'Alexis (tout le code est gardé) : pour le remettre, enlever « hidden » ici et sur le raccourci de l'accueil -->
+    <button class="tab-btn" data-tab="cartes" hidden>Cartes Pilotes</button>
     <button class="tab-btn" data-tab="shop">Shop</button>
     <button class="tab-btn" data-tab="rejoindre">Nous rejoindre</button>
     <button class="tab-btn" data-tab="login" id="tabBtnLogin">S'identifier</button>
@@ -8373,7 +8375,7 @@ function mcBuildHome() {
     <nav class="mc-chips" aria-label="Raccourcis">
       <button type="button" class="mc-chip" onclick="mcTab('ranking')">Power Ranking</button>
       <button type="button" class="mc-chip" onclick="mcTab('chapitre')">Le Convoi</button>
-      <button type="button" class="mc-chip" onclick="mcTab('cartes')">Cartes Pilotes</button>
+      <button type="button" class="mc-chip" onclick="mcTab('cartes')" hidden>Cartes Pilotes</button>
       <button type="button" class="mc-chip" onclick="mcTab('shop')">Boutique</button>
       <button type="button" class="mc-chip" onclick="mcTab('rejoindre')">Nous rejoindre</button>
     </nav>
