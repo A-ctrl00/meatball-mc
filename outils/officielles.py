@@ -93,8 +93,10 @@ def main():
     IDS_DEBUG = set(filter(None, os.environ.get('IDS_DEBUG', '').split(',')))
     from concurrent.futures import ThreadPoolExecutor
     pool = ThreadPoolExecutor(max_workers=os.cpu_count() or 4); a_lire = []
-    for m in messages(etat.get('dernier')):
-        etat['dernier'] = m['id']
+    liste = [json.loads(http(f'https://discord.com/api/v10/channels/{SALON}/messages/{i}')) for i in IDS_DEBUG] if IDS_DEBUG else messages(etat.get('dernier'))
+    if IDS_DEBUG: etat = {'dernier': etat.get('dernier'), 'courses': []}; vus = set()
+    for m in liste:
+        if not IDS_DEBUG: etat['dernier'] = m['id']
         auteur = m.get('author', {}); nom = ((auteur.get('username') or '') + ' ' + (auteur.get('global_name') or '')).lower()
         if not auteur.get('bot') or 'racepulse' not in nom: continue
         mentions = [u['id'] for u in m.get('mentions', [])]
