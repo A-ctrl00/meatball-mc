@@ -63,37 +63,86 @@ def _cases(im):
     ligne = [b for b in blocs if abs(b[0] - blocs[0][0]) < blocs[0][3]]
     return sum(1 for b in ligne if b[2] == 'r'), sum(1 for b in ligne if b[2] == 'j')
 
+def _duree(s):
+    if not s: return None
+    s = s.lower()
+    h = re.search(r'(\d+)\s*h', s); mi = re.search(r'(\d+)\s*m(?:in|\b|\s|$)', s); se = re.search(r'(\d+)\s*s', s)
+    t = (int(h.group(1)) * 3600 if h else 0) + (int(mi.group(1)) * 60 if mi else 0) + (int(se.group(1)) if se else 0)
+    return t or None
+
+def _temps2(s):
+    """« 2:06.462 », « 0:21,1 », « 1:05.8834 » en secondes."""
+    m = re.search(r'(\d+):(\d{2})[.,](\d+)', s or '')
+    return int(m.group(1)) * 60 + int(m.group(2)) + float('0.' + m.group(3)) if m else None
+
+def _dans_le_tour(ecart):
+    if not ecart: return None
+    return not re.search(r'lap|tour', ecart, re.I)
+
 def lire(chemin):
     t = _ocr(chemin)
-    g = lambda motif, f=str: (lambda m: f(m.group(1)) if m else None)(re.search(motif, t, re.I | re.M))
-    num = lambda s: int(re.sub(r'\D', '', s)) if s and re.sub(r'\D', '', s) else None
+    g = lambda motif, f=str, txt=None: (lambda m: f(m.group(1)) if m else None)(re.search(motif, txt or t, re.I | re.M))
     d = {
-        'arrivee': g(r'Finish\s*P(\d+)', int), 'depart': g(r'Qualifying\s*P(\d+)', int),
-        'serie_circuit': g(r'^(.*?(?:by|Series|Cup|Challenge|Fixed|Open|Trophy).*?)\s*$'),
+        'arrivee': g(r'Finish\s*P(\d+)', int), 'depart': g(r'Quali(?:fying)?\s*P(\d+)', int),
         'date': g(r'(\d{4}-\d{2}-\d{2})'), 'heure': g(r'\d{4}-\d{2}-\d{2}\s+(\d{1,2}:\d{2})'),
-        'partants': g(r'Entries:\s*(\d+)', int), 'sof': g(r'SoF:\s*(\d+)', int), 'tours': g(r'Laps:\s*(\d+)', int),
-        'voiture': g(r'Car:\s*(.+?)\s*(?:Q lap|$)'), 'duree': g(r'Length:\s*([0-9hms ]+)'),
-        'ecart': g(r'Gap:\s*(\S+(?:\s+laps?)?)'), 'meilleur': _temps(g(r'Best lap:\s*(\S+)')), 'moyen': _temps(g(r'Avg lap:\s*(\S+)')),
-        'incidents': g(r'Incidents:\s*(\d+)', int) if g(r'Incidents:\s*(\d+)', int) is not None else g(r'Incident points:\s*(\d+)', int),
-        'arrets': 0 if re.search(r'PIT STOPS[\s\S]{0,200}?\bNone\b', t) else None,
-        'perdu_incidents': None,
+        'partants': g(r'Entries:\s*(\d+)', int), 'sof': g(r'So[Ff]:\s*(\d+)', int), 'tours': g(r'^\s*Laps:\s*(\d+)', int),
+        'mene': g(r'Laps led:\s*(\d+)', int),
+        'voiture': g(r'Car:\s*(.+?)\s*(?:Q lap|Avg lap|Pace|Best lap|$)'), 'duree_s': _duree(g(r'Length:\s*([0-9HhMmSsinec ]+?)(?:\s+(?:Best|Laps|Pace|Gap)|$)')),
+        'ecart': g(r'Gap:\s*([-+]?\S+(?:\s+laps?)?)'), 'meilleur': _temps2(g(r'Best lap:\s*(\S+)')), 'moyen': _temps2(g(r'Avg lap:\s*(\S+)')),
+        'incidents': g(r'^\s*Incidents:\s*(\d+)', int), 'arrets': 0 if re.search(r'PIT STOPS[\s\S]{0,200}?\bNone\b', t) else None, 'perdu_incidents': None,
     }
+    if d['incidents'] is None: d['incidents'] = g(r'Incident points:\s*(\d+)', int)
+    res = re.search(r'Result:\s*P(\d+)\s*\S+\s*P(\d+)', t)
+    if res:
+        d['depart'] = d['depart'] or int(res.group(1)); d['arrivee'] = d['arrivee'] or int(res.group(2))
     m = re.search(r'LOST TO INCIDENTS[^\n]*\n\s*(.+)', t)
     if m:
         vals = re.findall(r'(\d+(?:[.,]\d+)?)\s*s\b', m.group(1))
         if len(vals) >= 3: d['perdu_incidents'] = float(vals[2].replace(',', '.'))
-        arr = re.search(r'(\d+)\s*(?:stops?|arr)', m.group(1) + ' ' + t[m.end():m.end() + 80], re.I)
+        arr = re.search(r'(\d+)\s*stops?', t[m.start():m.end() + 200], re.I)
         if d['arrets'] is None and arr: d['arrets'] = int(arr.group(1))
-    if d['serie_circuit'] and ' - ' in d['serie_circuit'].replace('·', '-'):
-        s, c = d['serie_circuit'].replace('·', '-').rsplit(' - ', 1); d['serie'], d['circuit'] = s.strip(), re.sub(r'\s+\S$', '', c.strip())
-    else:
-        d['serie'] = d['circuit'] = None
-    del d['serie_circuit']
-    if d['duree']:
-        h = re.search(r'(\d+)\s*h', d['duree']); mi = re.search(r'(\d+)\s*m', d['duree']); s = re.search(r'(\d+)\s*s', d['duree'])
-        d['duree_s'] = (int(h.group(1)) * 3600 if h else 0) + (int(mi.group(1)) * 60 if mi else 0) + (int(s.group(1)) if s else 0)
-    d['dans_le_tour'] = bool(d['ecart'] and not re.search(r'lap|tour|L\b', d['ecart'], re.I))
+    # série et circuit : « Série · Circuit » sur une ligne, ou « Série @ » puis « Circuit » à la ligne suivante
+    d['serie'] = d['circuit'] = None
+    lignes = [l.strip() for l in t.splitlines() if l.strip()]
+    for k, l in enumerate(lignes[:12]):
+        if '@' in l:
+            a, b = l.split('@', 1); b = b.strip() or (lignes[k + 1] if k + 1 < len(lignes) else '')
+            d['serie'], d['circuit'] = a.strip(' -·'), b; break
+        mm = re.match(r'(.+?(?:by|Series|Cup|Challenge|Fixed|Open|Trophy|Meister|League).*?)\s+[-·•]\s+(.+)$', l)
+        if mm and not re.search(r'Finish|Quali', l): d['serie'], d['circuit'] = mm.group(1), mm.group(2); break
+    if d['circuit']:
+        c = re.sub(r'\s+[^A-Za-z0-9()]*[a-z]{0,3}[^A-Za-z0-9()]*$', lambda x: '' if len(x.group(0).strip()) <= 4 else x.group(0), d['circuit'])
+        c = re.sub(r'[^\w()\'.&-]+$', '', c).replace('Soeedway', 'Speedway').replace('Soeed', 'Speed')
+        d['circuit'] = c.strip()
+    d['dans_le_tour'] = _dans_le_tour(d['ecart'])
     d['contacts'], d['sorties'] = _cases(Image.open(chemin))
+    return d
+
+def lire_texte(section, entete=''):
+    """Ancien format texte de RacePulse : un bloc par pilote (« ## 🏁 Pilote — **P5** (Quali P4) »)."""
+    t = section; tout = entete + '\n' + section
+    g = lambda motif, f=str, txt=None: (lambda m: f(m.group(1)) if m else None)(re.search(motif, txt or t, re.I | re.M))
+    d = {'arrivee': g(r'\*\*P(\d+)\*\*', int), 'depart': g(r'Quali\s*P(\d+)', int),
+         'tours': g(r'Laps Completed:\s*(\d+)', int), 'mene': g(r'Laps Led:\s*(\d+)', int) or 0,
+         'voiture': g(r'Car:\s*(.+)'), 'meilleur': _temps2(g(r'Best Lap:\s*(\S+)')), 'moyen': _temps2(g(r'Average Lap:\s*(\S+)')),
+         'ecart': g(r'Gap to Leader:\s*(.+)'), 'incidents': g(r'Incident points:\s*(\d+)', int) or 0}
+    pit = g(r'Pitted:\s*(.+)'); d['arrets'] = len([x for x in re.findall(r'L(\d+)', pit or '') if x != '0']) if pit else 0
+    def nb(l):
+        if not l: return 0
+        tot = re.search(r'\[(\d+) total\]', l)
+        return int(tot.group(1)) if tot else len(re.findall(r'L\d+', l)) + sum(int(x) for x in re.findall(r'\+(\d+) more', l))
+    d['contacts'] = nb(g(r'Car Contact:\s*(.+)')); d['sorties'] = nb(g(r'Off Track:\s*(.+)'))
+    lien = re.search(r'\[([^\]]+?)\s*@\s*([^\]]+)\]\((https?://[^)]*subsessionid=(\d+))', tout)
+    if lien: d['serie'], d['circuit'], d['subsession'] = lien.group(1).strip(), lien.group(2).strip(), lien.group(4)
+    else: d['serie'] = d['circuit'] = d['subsession'] = None
+    ts = re.search(r'<t:(\d+)', tout)
+    if ts:
+        import datetime
+        dt = datetime.datetime.fromtimestamp(int(ts.group(1)), datetime.timezone.utc); d['date'], d['heure'] = dt.strftime('%Y-%m-%d'), dt.strftime('%H:%M')
+    d['duree_s'] = _duree(re.search(r'Race length:\s*(.+)', tout).group(1).replace('hour', 'h').replace('minute', 'min').replace('second', 's')) if re.search(r'Race length:', tout) else None
+    d['partants'] = (lambda m: int(m.group(1)) if m else None)(re.search(r'Entries:\s*(\d+)', tout))
+    d['sof'] = (lambda m: int(m.group(1)) if m else None)(re.search(r'SoF:\s*(\d+)', tout))
+    d['dans_le_tour'] = _dans_le_tour(d['ecart']); d['perdu_incidents'] = None
     return d
 
 if __name__ == '__main__':
