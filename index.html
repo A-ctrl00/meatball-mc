@@ -3264,6 +3264,8 @@
   .pr-voits img { width: 140px; height: auto; margin-left: -94px; filter: drop-shadow(0 6px 10px rgba(0,0,0,.55)); }
   .pr-voits img:first-child { margin-left: 0; position: relative; z-index: 5; }
   .pr-voits img:nth-child(2) { z-index: 4; position: relative; } .pr-voits img:nth-child(3) { z-index: 3; position: relative; }
+  .mc-cl-zone .pr-chip.pen { background: rgba(255,60,60,.18) !important; border-color: rgba(255,90,90,.7) !important; color: #ffd0d0 !important; }
+  .mc-cl-zone .pr-chip.pen b { color: #ff6b6b !important; }
   .mc-cl-zone .pr-chip.eq { background: rgba(255,255,255,.08) !important; border-color: rgba(255,255,255,.25) !important; }
   .mc-cl-zone .pr-table th:not(:first-child) { text-align: right; }
   .mc-cl-zone .pr-note { margin: 8px 0 0; font: 500 13px 'Saira Condensed', sans-serif; color: var(--text-dim); }
@@ -6572,7 +6574,7 @@ function mcClassementPR(lg) {
     const rg = num(r.Rang) || i + 1, pen = mcPenPilote(D, r.Pilote), moy = posMoy(r.Pilote), v = num(r.Victoires), c = num(r.Courses);
     const stats = (r['Équipe'] ? `<span class="pr-chip eq"><b>${mcEsc(r['Équipe'])}</b></span>` : '')
       + chip(v, v > 1 ? 'victoires' : 'victoire', true) + chip(num(r['Top 5']), 'top 5') + chip(num(r['Top 10']), 'top 10')
-      + chip(c, c > 1 ? 'courses' : 'course') + chip(moy === '' ? '–' : f1(moy), 'pos. moy.') + (pen ? chip('-' + pen, 'pénalité' + (pen > 1 ? 's' : '')) : '');
+      + chip(c, c > 1 ? 'courses' : 'course') + chip(moy === '' ? '–' : f1(moy), 'pos. moy.') + (pen ? `<span class="pr-chip pen"><b>−${pen}</b> pt${pen > 1 ? 's' : ''} de pénalité</span>` : '');
     const det = mc.map(m => `<tr><td>${lg === 'wcnl' ? wcnlLienManche(m, 'Manche ' + m) : gtaLienManche(m, 'Manche ' + m)}</td><td class="pr-num pr-tot">${mcEsc(r['M' + m] || '–')}</td></tr>`).join('');
     return `<div class="row pr-row${i === 0 ? ' leader' : ''}" ${ouvrir}>
       <div class="pos">${rg}${av ? mcEvoRang(rg, av[r.Pilote]) : ''}</div>
