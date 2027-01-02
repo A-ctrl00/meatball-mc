@@ -6545,12 +6545,13 @@ function gtaRendreClassement() {
 // Classements des ligues (pilotes et, en GTA, équipes) : même présentation que le Power Ranking
 // Points apportés à l'équipe par chaque pilote : à chaque manche, le mieux classé de l'équipe marque pour elle (comme mcEquipeBasculer)
 function mcContribEquipe(D, eq) {
-  const num = v => parseFloat(String(v || '').replace(',', '.')) || 0, pil = {};
-  (D.classement || []).filter(r => r['Équipe'] === eq).forEach(r => { pil[r.Pilote] = { nom: r.Pilote, m: [], pts: 0, total: num(r.Total) }; });
+  // même pilote écrit différemment (« Kevin » / « Kévin ») : une seule ligne, avec le nom du classement
+  const num = v => parseFloat(String(v || '').replace(',', '.')) || 0, pil = {}, k = n => mcCleNom(n);
+  (D.classement || []).filter(r => r['Équipe'] === eq).forEach(r => { pil[k(r.Pilote)] = { nom: r.Pilote, m: [], pts: 0, total: num(r.Total) }; });
   [...new Set((D.resultats || []).map(r => r.Manche).filter(Boolean))].sort((a, b) => num(a) - num(b)).forEach(m => {
     const rows = D.resultats.filter(r => r.Manche === m && r['Équipe'] === eq).sort((a, b) => num(a.Position) - num(b.Position));
-    rows.forEach(r => { if (!pil[r.Pilote]) pil[r.Pilote] = { nom: r.Pilote, m: [], pts: 0, total: 0 }; });
-    if (rows[0]) { const x = pil[rows[0].Pilote]; x.m.push(m); x.pts += num(rows[0].Total); }
+    rows.forEach(r => { if (!pil[k(r.Pilote)]) pil[k(r.Pilote)] = { nom: r.Pilote, m: [], pts: 0, total: 0 }; });
+    if (rows[0]) { const x = pil[k(rows[0].Pilote)]; x.m.push(m); x.pts += num(rows[0].Total); }
   });
   return Object.values(pil).sort((a, b) => b.pts - a.pts || b.total - a.total || a.nom.localeCompare(b.nom));
 }
