@@ -110,7 +110,20 @@ def lire(chemin):
             d['serie'], d['circuit'] = a.strip(' -·'), b; break
         mm = re.match(r'(.+?(?:by|Series|Cup|Challenge|Fixed|Open|Trophy|Meister|League).*?)\s+[-·•]\s+(.+)$', l)
         if mm and not re.search(r'Finish|Quali', l): d['serie'], d['circuit'] = mm.group(1), mm.group(2); break
+    if not d['circuit']:
+        # en-tête mal découpé : on relit le haut de la carte seul
+        im0 = Image.open(chemin).convert('RGB'); haut = _ocr_img(im0.crop((0, 0, im0.width, min(im0.height, 700))))
+        hl = [l.strip() for l in haut.splitlines() if l.strip()]
+        for k, l in enumerate(hl):
+            if '@' in l:
+                a, b = l.split('@', 1); b = b.strip() or (hl[k + 1] if k + 1 < len(hl) else '')
+                d['serie'], d['circuit'] = a.strip(' -·'), b; break
+        if d['arrivee'] is None: d['arrivee'] = g(r'Finish\s*P(\d+)', int, haut)
+        if d['depart'] is None: d['depart'] = g(r'Quali(?:fying)?\s*P(\d+)', int, haut)
     if d['circuit']:
+        c = re.sub(r'^(?:Fixed|Open|Americas|Legacy)\s*[:\-–—]\s*', '', d['circuit'].strip())
+        c = re.split(r'\s*[—»\\|“”]', c)[0]
+        d['circuit'] = c
         c = re.sub(r'\s+[^A-Za-z0-9()]*[a-z]{0,3}[^A-Za-z0-9()]*$', lambda x: '' if len(x.group(0).strip()) <= 4 else x.group(0), d['circuit'])
         c = re.sub(r'[^\w()\'.&-]+$', '', c).replace('Soeedway', 'Speedway').replace('Soeed', 'Speed')
         d['circuit'] = c.strip()

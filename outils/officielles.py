@@ -90,6 +90,8 @@ def main():
             if DEBUG and len(dbg['illisibles']) < 10: dbg['illisibles'].append({'id': m['id'], 'pilote': pilote, 'lu': d})
             return
         d.update({'message': m['id'], 'cle': k, 'pilote': pilote}); etat['courses'].append(d); vus.add(k); nouveaux += 1
+    from concurrent.futures import ThreadPoolExecutor
+    pool = ThreadPoolExecutor(max_workers=os.cpu_count() or 4); a_lire = []
     for m in messages(etat.get('dernier')):
         etat['dernier'] = m['id']
         auteur = m.get('author', {}); nom = ((auteur.get('username') or '') + ' ' + (auteur.get('global_name') or '')).lower()
@@ -113,13 +115,16 @@ def main():
             if not pilote:
                 membres_tag = [qui[i] for i in mentions if i in qui]
                 pilote = membres_tag[0] if len(membres_tag) == 1 and len(ims) == 1 else None
-            with tempfile.NamedTemporaryFile(suffix='.png', delete=False) as f: im.save(f.name)
-            try:
-                if not pilote:
-                    from officielles_lecture import _ocr_img
-                    pilote = par_nom(_ocr_img(im.crop((0, 0, im.width, min(im.height, 400)))), noms)
-                if pilote: ajouter(lire(f.name), m, pilote)
-            finally: os.unlink(f.name)
+            if not pilote:
+                from officielles_lecture import _ocr_img
+                pilote = par_nom(_ocr_img(im.crop((0, 0, im.width, min(im.height, 400)))), noms)
+            if pilote:
+                with tempfile.NamedTemporaryFile(suffix='.png', delete=False) as f: im.save(f.name)
+                a_lire.append((pool.submit(lire, f.name), f.name, m, pilote))
+    for fut, nomf, m, pilote in a_lire:
+        try: ajouter(fut.result(), m, pilote)
+        except Exception as e: print('Erreur de lecture', m['id'], e)
+        finally: os.unlink(nomf)
     print(nouveaux, 'nouvelle(s) course(s) au total.')
     if DEBUG: json.dump(dbg, open('debug.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     os.makedirs(os.path.dirname(FICHIER), exist_ok=True)
