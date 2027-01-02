@@ -146,6 +146,15 @@ def lire(chemin):
     d['circuit'] = normaliser(d['circuit'])
     d['dans_le_tour'] = _dans_le_tour(d['ecart'])
     d['contacts'], d['sorties'] = _cases(Image.open(chemin))
+    # lignes du panneau RACE INCIDENTS, plus fiables que le comptage des cases quand elles sont lues
+    def nb_l(motif):
+        m = re.search(motif + r'\s*:?\s*(.+)', t, re.I)
+        return len(re.findall(r'L\s?\d+', m.group(1))) if m else None
+    for cle, motif in (('contacts', r'Car Contact'), ('sorties', r'Off Track'), ('contacts_murs', r'(?:Wall|Contact)(?! *Car)')):
+        v = nb_l(motif)
+        if v is not None and cle in d: d[cle] = v
+    bf = nb_l(r'Black Flag')
+    if bf is not None: d['drapeaux_noirs'] = bf
     return d
 
 def lire_texte(section, entete=''):
