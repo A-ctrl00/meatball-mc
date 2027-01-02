@@ -3099,6 +3099,13 @@
   .mc-pan-fiche .mc-pan-liste .val { font: italic 800 18px 'Saira Condensed', sans-serif !important; text-transform: uppercase; }
   @media (max-width: 700px) { .mc-etape-fiche .mc-etape-img { margin: 16px 16px 0; min-height: 200px; } }
   /* Stats équipe : même style que les stats GTA / WCNL (verre arrondi, lueur), aux couleurs Meatball */
+  /* voiture dans le Power Ranking (équipe et ligues) */
+  .pr-row .pr-qui { display: flex; align-items: center; gap: 16px; min-width: 0; }
+  .pr-row .pr-txt { min-width: 0; }
+  .pr-voit { flex: 0 0 auto; width: 150px; height: 74px; display: flex; align-items: flex-end; justify-content: center; }
+  .pr-voit:empty { display: none; }
+  .pr-voit img { max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 6px 10px rgba(0,0,0,.55)); }
+  @media (max-width: 700px) { .pr-voit { width: 84px; height: 44px; } .pr-row .pr-qui { gap: 8px; } }
   .mc-st-sec { margin-bottom: 26px; }
   /* étiquette oblique des affiches (orange : courses de ligue, bleu : tout compris) */
   .mc-tag-ob { display: inline-block; transform: skewX(-12deg); background: linear-gradient(90deg, var(--orange), var(--btn)); box-shadow: 4px 4px 0 rgba(0,0,0,.4); padding: 3px 14px; margin: 2px 0 14px; }
@@ -5111,6 +5118,14 @@ function mcEnrichirRanking2(det) {
   const en = window.MC_LANG === 'en';
   document.querySelectorAll('#board .pr-row').forEach(el => {
     const d = det[el.dataset.nom];
+    // voiture de la dernière course du Power Ranking (avant de lire .pr-stats : le bloc est réécrit)
+    const qui = el.querySelector('.pr-qui');
+    if (d && qui && !qui.querySelector('.pr-voit')) {
+      const der = d.courses[0]; // courses triées de la plus récente à la plus ancienne
+      let img = '';
+      try { img = mcVoitureCap({ pilote: el.dataset.nom, ligue: der ? der.division : '' }); } catch (e) {}
+      qui.innerHTML = mcPrVoiture(img) + `<div class="pr-txt">${qui.innerHTML}</div>`;
+    }
     const stats = el.querySelector('.pr-stats');
     const panneau = el.nextElementSibling;
     if (!d || !stats || !panneau) return;
@@ -6237,7 +6252,7 @@ function mcPantheonPilote(lg, nom) {
 const MC_PAN = {};
 // Power Ranking d'une ligue (GTA, WCNL) : même calcul que celui de l'équipe, sur les 5 dernières courses de chaque pilote
 // fiabilité +50 (dans le tour du leader, à l'arrivée), discipline +20 (course propre : bonus sans pénalité), points de position, -2 par X
-function mcPowerLigue(lignes, num, lien) {
+function mcPowerLigue(lignes, num, lien, lg) {
   const parCourse = {};
   lignes.forEach(x => { const k = x.saison + '|' + x.manche; (parCourse[k] = parCourse[k] || []).push(x); });
   const bareme = pos => !pos ? 0 : pos === 1 ? 30 : pos <= 2 ? 28 : pos <= 3 ? 26 : pos <= 5 ? 25 : pos <= 10 ? 20 : 15;
@@ -6274,7 +6289,7 @@ function mcPowerLigue(lignes, num, lien) {
     const det = p.cinq.map(c => `<tr><td>${mcEsc(nomC(c))}</td><td class="pr-num">${c.pos ? 'P' + c.pos : '–'}</td><td class="pr-num ${c.fiab ? 'plus' : 'zero'}">${c.fiab ? '+50' : '0'}</td><td class="pr-num ${c.disc ? 'plus' : 'zero'}">${c.disc ? '+20' : '0'}</td><td class="pr-num plus">+${c.ptsPos}</td><td class="pr-num ${c.penX ? 'moins' : 'zero'}">${c.penX || 0}</td><td class="pr-num pr-tot">${c.total}</td></tr>`).join('');
     return `<div class="row pr-row${i === 0 ? ' leader' : ''}" onclick="const d=this.nextElementSibling;d.style.display=this.classList.toggle('pr-ouvert')?'block':'none'">
         <div class="pos">${rg}${mcEvoRang(rg, avant[p.n])}</div>
-        <div class="pr-qui"><div class="driver-name">${mcEsc(p.n)}</div><div class="pr-stats">${stats}</div></div>
+        <div class="pr-qui">${mcPrVoiture(lg === 'gta' ? (mcVoitureLigue(GTA_VOITURES, p.n) || mcVoitureCategorie(p.n, /gen\s*6|legacy/i)) : (mcVoitureLigue(WCNL_VOITURES, p.n) || mcVoitureCategorie(p.n, /gen\s*4|grand national/i)))}<div class="pr-txt"><div class="driver-name">${mcEsc(p.n)}</div><div class="pr-stats">${stats}</div></div></div>
         <div class="score">${p.total}<span class="pr-fleche" aria-hidden="true">▾</span></div>
       </div>
       <div class="pr-detail" style="display:none">
@@ -6441,6 +6456,8 @@ function mcColEvolution(rows, mc, cle) {
 }
 // Colonne « Voiture » des tableaux de résultats et de classement : image détourée, même taille pour tous
 function mcVoitCellule(img) { return `<span class="mc-voit-cel">${img ? mcImgVoitureLigue(img) : ''}</span>`; }
+// Voiture dans une ligne du Power Ranking (équipe et ligues)
+function mcPrVoiture(img) { return `<div class="pr-voit">${img ? mcImgVoitureLigue(img) : ''}</div>`; }
 function mcImgVoitureLigue(img) {
   const d = mcDetoure(img);
   return d !== img ? `<img class="detoure" src="${d}" alt="" loading="lazy" onerror="if(!this.dataset.e){this.dataset.e=1;this.classList.remove('detoure');this.src='${img}'}">` : `<img src="${img}" alt="" loading="lazy">`;
@@ -6819,7 +6836,7 @@ async function gtaRendreHisto() {
   tests.forEach(r => lignes.push({ saison: 'tests', manche: r.Manche, circuit: r.Circuit, ordre: -100000 + mTests.indexOf(r.Manche), horsSaison: true, r }));
   if (!lignes.length) { el.innerHTML = gtaVide(GTA_ATTENTE); return; }
   el.innerHTML = mcHistoriqueHTML(mcHistorique(lignes, v => gtaNum(v) || 0), gtaLienPilote, gtaFenetre, 'gta');
-  const pr = document.getElementById('gtaPower'); if (pr) pr.innerHTML = mcPowerLigue(lignes, v => gtaNum(v) || 0, gtaLienPilote);
+  const pr = document.getElementById('gtaPower'); if (pr) pr.innerHTML = mcPowerLigue(lignes, v => gtaNum(v) || 0, gtaLienPilote, 'gta');
 }
 function gtaRendreStats() {
   const el = document.getElementById('gtaStats'); if (!el) return;
@@ -7394,7 +7411,7 @@ async function wcnlRendreHisto() {
   tests.forEach(r => lignes.push({ saison: 'tests', manche: r.Manche, circuit: r.Circuit, ordre: -100000 + mTests.indexOf(r.Manche), horsSaison: true, r }));
   if (!lignes.length) { el.innerHTML = wcnlVide(WCNL_ATTENTE); return; }
   el.innerHTML = mcHistoriqueHTML(mcHistorique(lignes, v => wcnlNum(v) || 0), wcnlLienPilote, wcnlFenetre, 'wcnl');
-  const pr = document.getElementById('wcnlPower'); if (pr) pr.innerHTML = mcPowerLigue(lignes, v => wcnlNum(v) || 0, wcnlLienPilote);
+  const pr = document.getElementById('wcnlPower'); if (pr) pr.innerHTML = mcPowerLigue(lignes, v => wcnlNum(v) || 0, wcnlLienPilote, 'wcnl');
 }
 function wcnlRendreStats() {
   const el = document.getElementById('wcnlStats'); if (!el) return;
@@ -9167,7 +9184,7 @@ function mcStatsFun(km, ls, hub) {
     ['🐶', n(luckyDogs), 'Lucky Dog récupérés', 'assets/circuits/rockingham.jpg'],
     ['🏁', n(ls.filter(l => l.tour).length + off.filter(o => o.tourLeader).length), 'arrivées dans le tour du leader (' + Math.round((ls.filter(l => l.tour).length + off.filter(o => o.tourLeader).length) / Math.max(1, ls.length + off.length) * 100) + ' % des courses)', 'assets/circuits/indianapolis.jpg']
   ];
-  return `${(window._mcFun = f, '')}<div class="gta-kpis mc-histo-kpis mc-fun2">${f.map(([ic, v, t, im], i) => `<div class="img" role="button" tabindex="0" onclick="mcFunOuvrir(${i})" style="--im:url('${im}')"><span>${ic}</span><b>${v}</b><em>${t}</em></div>`).join('')}</div>`;
+  return `${(window._mcFun = f, '')}<div class="gta-kpis mc-histo-kpis mc-fun2">${f.map(([ic, v, t, im], i) => `<div class="img" role="button" tabindex="0" onclick="mcFunOuvrir(${i})" style="--im:url('${im}')"><b>${v}</b><em>${t}</em></div>`).join('')}</div>`;
 }
 const MC_FUN_INFO = [
   ['Paris → Marseille', "Le trajet Paris → Marseille par l'autoroute fait environ 775 km. Calcul : km de toute l'équipe ÷ 775."],
@@ -9404,8 +9421,8 @@ function mcRenderStats() {
   el.innerHTML = `
     ${mcVoyage(tout.reduce((s, l) => s + (l.km || 0), 0), tout, mcHubSansDoublon(tout))}
     <div class="mc-st-sec"><h3>Les chiffres de la ligue</h3><span class="mc-tag-ob"><b>Courses de ligue uniquement</b></span>${mcStatsKpis(a)}</div>
-    ${pantheon}
     ${pantheonG}
+    ${pantheon}
     <div class="mc-st-bloc"><div class="mc-st-tete"><h3>Classement par</h3>${_mcStGroupe === 'ligue' ? '' : '<span class="mc-tag-ob bleu mc-tag-cl"><b>Courses de ligue et courses officielles</b></span>'}<div class="mc-st-chips">${Object.entries(MC_ST_GROUPES).map(([k, t]) => `<button type="button" class="${k === _mcStGroupe ? 'active' : ''}" onclick="mcStatsGroupe('${k}')">${t}</button>`).join('')}</div></div>
 ${table}</div>
     ${rec ? `<div class="mc-st-sec"><h3>Meilleurs profils</h3><div class="mc-titres">${rec}</div></div>` : ''}
