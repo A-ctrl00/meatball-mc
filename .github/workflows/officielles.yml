@@ -10,7 +10,7 @@ on:
       apercu:
         description: "Aperçu : lire sans enregistrer sur le site"
         type: choice
-        options: ['oui', 'non', 'debug']
+        options: ['oui', 'non', 'debug', 'tout']
         default: 'oui'
       ids:
         description: "IDs de messages à examiner (debug)"
@@ -38,6 +38,7 @@ jobs:
           RACE_RESULTS_CHANNEL: ${{ vars.RACE_RESULTS_CHANNEL || secrets.RACE_RESULTS_CHANNEL }}
           DEBUG: ${{ inputs.apercu == 'debug' && 'oui' || 'non' }}
           OMP_THREAD_LIMIT: '1'
+          RELIRE: ${{ inputs.apercu == 'tout' && 'oui' || 'non' }}
           IDS_DEBUG: ${{ inputs.ids }}
         run: python3 outils/officielles.py
       - name: Aperçu (sur la branche apercus)
@@ -51,7 +52,7 @@ jobs:
           git checkout -q --orphan apercus && git rm -rqf . && cp /tmp/o.json officielles.json && cp /tmp/debug.json debug.json && cp -r /tmp/dimg debug_img
           git add -A && git commit -qm "Aperçu des courses officielles" && git push -qf origin apercus
       - name: Enregistrer
-        if: inputs.apercu == 'non' || github.event_name == 'schedule'
+        if: inputs.apercu == 'non' || inputs.apercu == 'tout' || github.event_name == 'schedule'
         run: |
           git config user.name "Meatball MC"
           git config user.email "actions@users.noreply.github.com"

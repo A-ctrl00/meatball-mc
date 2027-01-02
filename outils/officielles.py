@@ -59,7 +59,10 @@ def messages(apres):
         if apres: apres = max((m['id'] for m in lot), key=int)
         else: avant = min((m['id'] for m in lot), key=int)
         if len(lot) < 100: break
-    return sorted(tout, key=lambda m: int(m['id']))
+    # on laisse de côté les messages de moins de 3 minutes : une carte arrive en 6 messages, on attend qu'elle soit complète
+    import time
+    limite = (int(time.time() * 1000) - 180000 - 1420070400000) << 22
+    return sorted((m for m in tout if int(m['id']) < limite), key=lambda m: int(m['id']))
 
 def images_de(m):
     """Une image par pilote : [(nom du fichier, image)]."""
@@ -79,7 +82,7 @@ def main():
     except Exception: etat = {'dernier': None, 'courses': []}
     qui, par_ir, noms = membres(); vus = {c['cle'] for c in etat['courses'] if 'cle' in c} | {c['message'] for c in etat['courses'] if 'cle' not in c}
     DEBUG = os.environ.get('DEBUG') == 'oui'; dbg = {'illisibles': [], 'auteurs': {}}
-    if DEBUG: etat = {'dernier': None, 'courses': []}; vus = set()
+    if DEBUG or os.environ.get('RELIRE') == 'oui': etat = {'dernier': None, 'courses': []}; vus = set()
     nouveaux = 0
     def ajouter(d, m, pilote):
         nonlocal nouveaux
