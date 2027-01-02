@@ -9187,13 +9187,21 @@ function mcRenderStats() {
   if (!tout.length) { el.innerHTML = '<div class="mc-note">Chargement des résultats…</div>'; return; }
   // filtres (créés une fois, valeurs conservées)
   const box = document.getElementById('mcStFiltres');
+  // les listes sont refaites quand de nouveaux résultats arrivent (Sheet de l'équipe, GTA, WCNL chargés l'un après l'autre), en gardant les choix
+  const sigF = tout.length + '|' + new Set(tout.map(l => l.ligue)).size;
+  if (box && box.dataset.ok && box.dataset.sig !== sigF) {
+    const garde = {}; box.querySelectorAll('select').forEach(x => garde[x.id] = x.value);
+    box.dataset.ok = ''; box.dataset.garde = JSON.stringify(garde);
+  }
   if (box && !box.dataset.ok) {
     const opts = (id, lab, vals, fmt) => `<label>${lab}<select id="${id}" onchange="mcRenderStats()"><option value="">Tous</option>${vals.map(v => `<option value="${mcEsc(v)}">${mcEsc(fmt ? fmt(v) : v)}</option>`).join('')}</select></label>`;
     const u = k => [...new Set(tout.map(l => l[k]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr'));
     box.innerHTML = opts('mcStPilote', 'Pilote', u('pilote')) + opts('mcStLigue', 'Ligue', u('ligue'), mcNomLigue) + opts('mcStCircuit', 'Circuit', u('circuit'))
       + opts('mcStVoiture', 'Voiture', u('voiture')) + opts('mcStAnnee', 'Année', [...new Set(tout.map(l => String(l.date.getFullYear())))].sort().reverse())
       + `<button type="button" class="mc-st-raz" onclick="document.querySelectorAll('#mcStFiltres select').forEach(s=>s.value='');mcRenderStats()">Tout effacer</button>`;
-    box.dataset.ok = 1;
+    box.dataset.ok = 1; box.dataset.sig = sigF;
+    const garde = JSON.parse(box.dataset.garde || '{}');
+    Object.entries(garde).forEach(([id, v]) => { const x = document.getElementById(id); if (x && [...x.options].some(o => o.value === v)) x.value = v; });
   }
   const ls = mcStatsFiltre(tout);
   const a = mcStatsAgg(ls);
