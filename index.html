@@ -8859,7 +8859,9 @@ async function mcEtapesPourBot() {
 function mcVoyage(kmLigue, ls, hub) {
   hub = hub || [];
   try { window._mcFranchis = mcVoyageFranchis(ls, hub); } catch (e) { window._mcFranchis = {}; }
-  const kmHub = hub.reduce((s, h) => s + (h.km || 0), 0);
+  const kmOff = hub.filter(h => h.off).reduce((s, h) => s + (h.km || 0), 0);
+  const kmHub = hub.filter(h => !h.off).reduce((s, h) => s + (h.km || 0), 0);
+  kmLigue += kmOff;
   const km = kmLigue + kmHub; window._mcVoyKm = km;
   const n = mcKmNb;
   const tours = km / 40075;
@@ -8874,7 +8876,7 @@ function mcVoyage(kmLigue, ls, hub) {
     </div>
     ${cible ? `<div class="mc-voy-cap"><span>Prochaine étape : ${cible[1]} ${cible[0]}</span><b>${pctTxt} %</b></div>
     <div class="mc-voy-barre"><i style="width:${Math.max(kmLigue / cible[2] * 100, .6)}%"></i>${kmHub ? `<i class="hub" style="width:${kmHub / cible[2] * 100}%"></i>` : ''}</div>
-    <div class="mc-voy-leg"><span><i></i>Courses de ligue : ${n(kmLigue)} km</span><span class="hub"><i></i>Optima Hub (officielles, practices…) : ${n(kmHub)} km</span></div>
+    <div class="mc-voy-leg"><span><i></i>Courses de ligue et courses officielles : ${n(kmLigue)} km</span><span class="hub"><i></i>Optima Hub, tous les roulages des pilotes qui l'utilisent : ${n(kmHub)} km</span></div>
     <div class="mc-note">Encore ${mcKmReste(cible[2], km)} km avant la prochaine étape, et ${n(Math.max(0, 384400 - km))} km avant la Lune.</div>` : '<div class="mc-voy-cap"><span>Le système solaire est conquis 🚀</span></div>'}
     ${mcStatsFun(km, ls || [], hub)}
     <ol class="mc-voy-etapes">${MC_ETAPES.map((e, i) => { const im = (MC_ETAPES_INFO[e[1]] || [])[0]; return `<li class="${km >= e[2] ? 'ok' : cible && e === cible ? 'cours' : ''}${im ? ' img' : ''}${e[2] === Infinity ? ' infini' : ''}" onclick="mcEtapeOuvrir(${i})"${im ? ` style="--im:url('${im}');--imp:${(MC_ETAPES_CADRAGE[Object.keys(MC_ETAPES_INFO).indexOf(e[1])] || '50% 50%').replace('c', '50% 50%')}"` : ''}><span>${e[0]}</span><b>${e[1]}</b><i>${n(e[2])} km</i></li>`; }).join('')}</ol>
