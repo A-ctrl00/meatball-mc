@@ -8761,7 +8761,8 @@ function mcStatsAgg(ls) {
     x: moy(x, l => l.x), gain: moy(g, l => l.qual - l.pos), pts: ls.reduce((s, l) => s + (isNaN(l.pts) ? 0 : l.pts), 0),
     pilotes: new Set(ls.map(l => l.pilote)).size, circuits: new Set(ls.map(l => l.circuit)).size,
     km: ls.reduce((s, l) => s + (l.km || 0), 0), toursP: ls.reduce((s, l) => s + (l.tours2 || 0), 0),
-    zeroX: x.filter(l => l.x === 0).length, xTot: x.reduce((s, l) => s + l.x, 0)
+    zeroX: x.filter(l => l.x === 0).length, xTot: x.reduce((s, l) => s + l.x, 0),
+    sof: moy(ls.filter(l => l.sof > 0), l => l.sof)
   };
 }
 const mcF1 = v => v === null || v === undefined || isNaN(v) ? '–' : v.toFixed(1).replace('.', ',');
@@ -8796,6 +8797,7 @@ function mcStCourse(i) {
     { t: 'Dans le tour', num: 1, f: r => r.tour ? 'Oui' : 'Non' },
     ...(gta ? [{ t: 'En tête', num: 1, f: r => r.mene ?? '–' }, { t: 'Arrêts', num: 1, f: r => isNaN(r.arrets) ? '–' : r.arrets }] : []),
     { t: 'X', num: 1, f: r => isNaN(r.x) ? '–' : r.x, v: r => isNaN(r.x) ? '' : r.x },
+    { t: 'SoF', num: 1, f: r => r.sof ? r.sof.toLocaleString('fr-FR') : '–', v: r => r.sof ?? '' },
     { t: 'Voiture', f: r => mcEsc(r.voiture || '–') }
   ], rows, 'triable');
   let m = document.getElementById('mcEtapeModal');
@@ -8838,7 +8840,8 @@ function mcStDetail(k) {
     { t: 'Qualif moy.', num: 1, f: r => mcF1(r.moyQ), v: r => r.moyQ ?? '' },
     { t: 'Places +/-', num: 1, f: r => mcGainTxt(r.gain), v: r => r.gain ?? '' },
     { t: 'Dans le tour', num: 1, f: r => mcPct(r.tour), v: r => r.tour ?? '' },
-    { t: 'X moy.', num: 1, f: r => mcF1(r.x), v: r => r.x ?? '' }
+    { t: 'X moy.', num: 1, f: r => mcF1(r.x), v: r => r.x ?? '' },
+    { t: 'SoF moy.', num: 1, f: r => r.sof ? Math.round(r.sof).toLocaleString('fr-FR') : '–', v: r => r.sof ?? "" }
   ], rows, 'triable');
   let m = document.getElementById('mcEtapeModal');
   if (!m) { mcEtapeOuvrir(0); mcEtapeFermer(); m = document.getElementById('mcEtapeModal'); }
@@ -9284,6 +9287,7 @@ function mcRenderStats() {
     { t: 'Places +/-', num: 1, f: r => mcGainTxt(r.gain), v: r => r.gain ?? '' },
     { t: 'Dans le tour', num: 1, f: r => mcPct(r.tour), v: r => r.tour ?? '' },
     { t: 'X moy.', num: 1, f: r => mcF1(r.x), v: r => r.x ?? '' },
+    { t: 'SoF moy.', num: 1, f: r => r.sof ? Math.round(r.sof).toLocaleString('fr-FR') : '–', v: r => r.sof ?? '' },
     ...(_mcStGroupe !== 'pilote' ? [{ t: 'Pilotes', num: 1, f: r => r.pilotes, v: r => r.pilotes }] : [])
   ], lignes, 'triable');
   // Panthéon : top 3 de chaque catégorie (moyennes et pourcentages : au moins 5 courses)
