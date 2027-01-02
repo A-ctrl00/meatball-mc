@@ -79,14 +79,16 @@ def main():
         if not pilote: continue
         im = image_de(m)
         if im is None:
-            if DEBUG and len(dbg['sans_image']) < 6: dbg['sans_image'].append(m)
+            txt = (m.get('content') or '') + json.dumps(m.get('embeds') or [], ensure_ascii=False)
+            if DEBUG and len(dbg['sans_image']) < 8 and any(k in txt for k in ('Finish', 'Result', 'Laps', 'iRating', 'Incidents')): dbg['sans_image'].append(m)
             continue
         with tempfile.NamedTemporaryFile(suffix='.png', delete=False) as f: im.save(f.name)
         try:
             d = lire(f.name)
             if DEBUG and not d.get('circuit') and len(dbg['entete']) < 6:
                 from officielles_lecture import _ocr
-                dbg['entete'].append({'id': m['id'], 'texte': _ocr(f.name)[:900]})
+                from officielles_lecture import _ocr_img
+                im2 = Image.open(f.name); dbg['entete'].append({'id': m['id'], 'taille': im2.size, 'haut': _ocr_img(im2.crop((0, 0, im2.width, min(im2.height, 700)))), 'pj': [a.get('filename') for a in m.get('attachments', [])]})
         finally: os.unlink(f.name)
         if not d.get('tours') or not d.get('arrivee') or not d.get('date'):
             print('Carte illisible, ignorée :', m['id'], pilote); continue
