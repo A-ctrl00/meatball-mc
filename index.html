@@ -3183,6 +3183,59 @@
   .mc-race-main h2, .mc-race-main h3 { font-style: italic; }
   .mc-panel h2, .mc-panel h3, .mc-race h2, .mc-race h3, .board h2 { font-style: italic; }
   @media (prefers-reduced-motion: reduce) { .mb-fond canvas { transition: none; } }
+  /* Power Ranking des ligues : même présentation que celui de l'équipe, aux couleurs de la ligue */
+  :is(#tab-gta, #tab-wcnl) .mc-lpr-zone { --mb-or: var(--lpr-c); --mb-or2: var(--lpr-c2); --mb-bl: #4DA3FF; --mb-nuit: #0b1a30; }
+  :is(#tab-gta, #tab-wcnl) .mc-lpr-zone .stats-legend { position: relative; gap: 10px; padding: 16px; border-radius: 18px; border: 1px solid rgba(77,163,255,.3);
+    background: radial-gradient(90% 120% at 0% 0%, rgba(var(--lpr-rgb),.16), transparent 55%), linear-gradient(160deg, rgba(255,255,255,.05), rgba(255,255,255,.012)), rgba(10,20,40,.6);
+    box-shadow: inset 3px 0 0 var(--mb-or), 0 18px 40px rgba(0,0,0,.3); }
+  :is(#tab-gta, #tab-wcnl) .mc-lpr-zone .stats-legend-item { padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid rgba(77,163,255,.14); box-shadow: inset 2px 0 0 var(--mb-bl); }
+  :is(#tab-gta, #tab-wcnl) .mc-lpr-zone .stats-legend-item strong { color: var(--mb-or); font: 800 14px 'Outfit', sans-serif; }
+  :is(#tab-gta, #tab-wcnl) .mc-lpr-zone .board { border-radius: 18px; padding: 10px 14px; border: 1px solid rgba(77,163,255,.3);
+    background: radial-gradient(70% 60% at 0% 0%, rgba(var(--lpr-rgb),.14), transparent 60%), linear-gradient(160deg, rgba(255,255,255,.05), rgba(255,255,255,.012)), rgba(10,20,40,.6);
+    box-shadow: inset 3px 0 0 var(--mb-or), 0 18px 40px rgba(0,0,0,.3); }
+  :is(#tab-gta, #tab-wcnl) .mc-lpr-zone .row.pr-row { border-top: 0; border-radius: 14px; margin: 6px 0; padding: 14px 16px; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.06); transition: background .15s, border-color .15s, transform .15s; }
+  :is(#tab-gta, #tab-wcnl) .mc-lpr-zone .row.pr-row:hover { background: rgba(77,163,255,.08); border-color: rgba(77,163,255,.35); transform: translateX(2px); }
+  :is(#tab-gta, #tab-wcnl) .mc-lpr-zone .row.pr-row.pr-ouvert { border-color: rgba(var(--lpr-rgb),.5); background: rgba(var(--lpr-rgb),.06); }
+  :is(#tab-gta, #tab-wcnl) .mc-lpr-zone .row.pr-row .pos { font: italic 900 30px 'Outfit', sans-serif; color: var(--mb-bl); text-shadow: 0 0 12px rgba(77,163,255,.35); }
+  :is(#tab-gta, #tab-wcnl) .mc-lpr-zone .row.pr-row:nth-of-type(1) .pos { color: #FFC83A; text-shadow: 0 0 14px rgba(255,200,58,.55); }
+  :is(#tab-gta, #tab-wcnl) .mc-lpr-zone .row.pr-row.leader { background: radial-gradient(80% 140% at 0% 50%, rgba(var(--lpr-rgb),.28), transparent 70%), rgba(255,255,255,.03); border-color: rgba(var(--lpr-rgb),.55); box-shadow: inset 3px 0 0 var(--mb-or), 0 0 24px rgba(var(--lpr-rgb),.18); }
+  :is(#tab-gta, #tab-wcnl) .mc-lpr-zone .row.pr-row.leader .pos { color: #FFC83A; }
+  :is(#tab-gta, #tab-wcnl) .mc-lpr-zone .driver-name { font: 800 19px 'Outfit', sans-serif; letter-spacing: -.01em; }
+  :is(#tab-gta, #tab-wcnl) .mc-lpr-zone .row.pr-row .score { font: 900 30px 'Outfit', sans-serif; color: var(--lpr-c); text-shadow: 0 0 14px rgba(var(--lpr-rgb),.55), 0 0 2px rgba(255,160,100,.8); opacity: 1; }
+  :is(#tab-gta, #tab-wcnl) .mc-lpr-zone .row.pr-row.leader .score { color: #FFB020; text-shadow: 0 0 16px rgba(255,176,32,.6); }
+  :is(#tab-gta, #tab-wcnl) .mc-lpr-zone .row.pr-row .pr-fleche { color: var(--mb-bl); text-shadow: none; }
+  :is(#tab-gta, #tab-wcnl) .mc-lpr-zone .pr-chip { background: rgba(77,163,255,.1); border: 1px solid rgba(77,163,255,.18); color: #b9cbe2; }
+  :is(#tab-gta, #tab-wcnl) .mc-lpr-zone .pr-chip.fort { background: rgba(var(--lpr-rgb),.18); border-color: rgba(var(--lpr-rgb),.4); }
+  :is(#tab-gta, #tab-wcnl) .mc-lpr-zone .pr-chip.fort b { color: var(--lpr-c2); }
+  :is(#tab-gta, #tab-wcnl) .mc-lpr-zone .pr-evo.nouveau { color: var(--mb-bl); background: rgba(77,163,255,.14); }
+  :is(#tab-gta, #tab-wcnl) .mc-lpr-zone .pr-detail { margin: -2px 0 8px; padding: 14px 16px 18px 70px; border-radius: 0 0 14px 14px; background: rgba(10,20,40,.55); border: 1px solid rgba(var(--lpr-rgb),.25); border-top: 0; }
+  :is(#tab-gta, #tab-wcnl) .mc-lpr-zone .pr-table th { color: var(--mb-bl); }
+  :is(#tab-gta, #tab-wcnl) .mc-lpr-zone .pr-somme .pr-egal b { color: var(--mb-or); }
+  :is(#tab-gta, #tab-wcnl) .mc-lpr-zone .stats-legend.pr-legende { margin-top: 18px; }
+  :is(#tab-gta, #tab-wcnl) .mc-lpr-zone .pr-fleche { color: var(--orange) !important; }
+  :is(#tab-gta, #tab-wcnl) .mc-lpr-zone .stats-legend { border-radius: 4px; background: var(--mb-coin) right 22px top 0 / 14px 30px no-repeat, var(--mb-coin) right 38px top 0 / 10px 20px no-repeat, var(--mb-fond); border: 1px solid rgba(var(--lpr-rgb),.85); box-shadow: 0 0 14px rgba(var(--lpr-rgb),.2), inset 0 0 18px rgba(var(--lpr-rgb),.05); }
+  :is(#tab-gta, #tab-wcnl) .mc-lpr-zone .stats-legend-item { border-radius: 0; background: rgba(0,13,28,.75); border: 1px solid rgba(var(--lpr-rgb),.45); box-shadow: none; font-family: 'Saira Condensed', sans-serif; font-size: 16px; letter-spacing: .02em; color: #e6dcd5; }
+  :is(#tab-gta, #tab-wcnl) .mc-lpr-zone .stats-legend-item strong { display: inline-block; transform: skewX(-12deg); background: linear-gradient(90deg, var(--orange), var(--btn)); box-shadow: 3px 3px 0 rgba(0,0,0,.35); padding: 1px 9px; margin-right: 4px;
+    color: #fff; font: 700 15px 'Saira Condensed', sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+  :is(#tab-gta, #tab-wcnl) .mc-lpr-zone .board { border-radius: 4px; background: var(--mb-coin) right 22px top 0 / 14px 30px no-repeat, var(--mb-coin) right 38px top 0 / 10px 20px no-repeat, linear-gradient(180deg, rgba(0,13,28,.6), rgba(0,13,28,.9)), #000d1c url(assets/fond-affiche-meatball-bleu.jpg) center / cover;
+    border: 1px solid rgba(var(--lpr-rgb),.85); box-shadow: 0 0 14px rgba(var(--lpr-rgb),.2); }
+  :is(#tab-gta, #tab-wcnl) .mc-lpr-zone .row.pr-row { border-radius: 0; background: rgba(0,13,28,.7); border: 1px solid rgba(var(--lpr-rgb),.25); }
+  :is(#tab-gta, #tab-wcnl) .mc-lpr-zone .row.pr-row:hover { background: rgba(var(--lpr-rgb),.08); border-color: rgba(var(--lpr-rgb),.6); }
+  :is(#tab-gta, #tab-wcnl) .mc-lpr-zone .row.pr-row.leader { background: radial-gradient(80% 140% at 0% 50%, rgba(var(--lpr-rgb),.25), transparent 70%), rgba(0,13,28,.7); box-shadow: 0 0 18px rgba(var(--lpr-rgb),.2); }
+  :is(#tab-gta, #tab-wcnl) .mc-lpr-zone .row.pr-row .pos { font: italic 800 36px 'Saira Condensed', sans-serif; color: var(--orange); text-shadow: 0 0 10px rgba(var(--lpr-rgb),.35); }
+  :is(#tab-gta, #tab-wcnl) .mc-lpr-zone .driver-name { display: inline-block; transform: skewX(-12deg); background: linear-gradient(90deg, var(--orange), var(--btn)); box-shadow: 3px 3px 0 rgba(0,0,0,.35); padding: 2px 12px; margin-bottom: 6px;
+    font: 700 19px 'Saira Condensed', sans-serif; letter-spacing: .05em; text-transform: uppercase; color: #fff; }
+  :is(#tab-gta, #tab-wcnl) .mc-lpr-zone .row.pr-row .score { font: italic 800 36px 'Saira Condensed', sans-serif; color: #fff; text-shadow: 0 0 12px rgba(var(--lpr-rgb),.5); }
+  :is(#tab-gta, #tab-wcnl) .mc-lpr-zone .row.pr-row.leader .score { color: #fff; }
+  :is(#tab-gta, #tab-wcnl) .mc-lpr-zone .pr-chip { transform: skewX(-12deg); border-radius: 0; background: rgba(0,13,28,.8); border: 1px solid rgba(var(--lpr-rgb),.6); color: #ffd9c2; font: 600 14px 'Saira Condensed', sans-serif; letter-spacing: .05em; text-transform: uppercase; padding: 2px 9px; }
+  :is(#tab-gta, #tab-wcnl) .mc-lpr-zone .pr-chip.fort { background: linear-gradient(90deg, var(--orange), var(--btn)); border-color: transparent; color: #fff; box-shadow: 2px 2px 0 rgba(0,0,0,.35); }
+  :is(#tab-gta, #tab-wcnl) .mc-lpr-zone .pr-chip b, :is(#tab-gta, #tab-wcnl) .mc-lpr-zone .pr-chip.fort b { color: #fff; }
+  :is(#tab-gta, #tab-wcnl) .mc-lpr-zone .pr-detail { border-radius: 0; background: rgba(0,13,28,.8); }
+  :is(#tab-gta, #tab-wcnl) .mc-lpr-zone .pr-table { font-family: 'Saira Condensed', sans-serif; font-size: 15px; }
+  :is(#tab-gta, #tab-wcnl) .mc-lpr-zone .pr-table th { color: var(--orange); letter-spacing: .1em; text-transform: uppercase; }
+  .mc-lpr-zone { --lpr-rgb: 236,7,196; --lpr-c: #EC07C4; --lpr-c2: #FF8AD8; --orange: #EC07C4; --btn: #FF4FA0; --mb-or: #EC07C4; --mb-or2: #FF8AD8; }
+  body.mc-theme-wcnl .mc-lpr-zone { --lpr-rgb: 30,168,255; --lpr-c: #1EA8FF; --lpr-c2: #8FD3FF; --orange: #1EA8FF; --btn: #FB6204; --mb-or: #1EA8FF; --mb-or2: #8FD3FF; }
+  @media (max-width: 640px) { :is(#tab-gta, #tab-wcnl) .mc-lpr-zone .pr-detail { padding-left: 12px; } :is(#tab-gta, #tab-wcnl) .mc-lpr-zone .row.pr-row { padding: 12px 10px; } }
 </style>
 </head>
 <body>
@@ -6208,18 +6261,36 @@ function mcPowerLigue(lignes, num, lien) {
   if (!liste.length) return '<div class="gta-vide">Le Power Ranking arrivera après la première course.</div>';
   const nomC = c => c.x.saison === 'tests' ? 'Test · ' + (c.x.circuit || c.x.manche) : 'M' + c.x.manche + (c.x.circuit ? ' · ' + c.x.circuit : '');
   let rg = 0;
+  const chip = (v, t, fort) => `<span class="pr-chip${fort && v ? ' fort' : ''}"><b>${v}</b> ${t}</span>`;
+  const sg = n => n > 0 ? '+' + n : String(n);
   const lignesHTML = liste.map((p, i) => {
     if (i === 0 || p.total !== liste[i - 1].total) rg = i + 1;
-    const a = avant[p.n], evo = !a ? '<span class="pr-evo nouveau">NEW</span>' : a === rg ? '<span class="pr-evo stable"><i>=</i></span>' : `<span class="pr-evo ${a > rg ? 'monte' : 'descend'}"><i>${a > rg ? '▲ ' + (a - rg) : '▼ ' + (rg - a)}</i></span>`;
-    const pos = p.cinq.map(c => c.pos).filter(Boolean);
-    const chips = `${p.cinq.length} course${p.cinq.length > 1 ? 's' : ''} · ${pos.filter(v => v <= 3).length} podium${pos.filter(v => v <= 3).length > 1 ? 's' : ''} · ${p.cinq.filter(c => c.fiab).length}/${p.cinq.length} dans le tour · ${p.cinq.reduce((s, c) => s + c.inc, 0)} X`;
-    return `<li class="mc-lpr"><details><summary><b class="rg r${rg}">${rg}</b><span class="pil">${lien(p.n)}${evo}<small class="det">${chips}</small></span><span class="val">${p.total} pts</span></summary>
-      <table class="mc-lpr-det"><thead><tr><th>Course</th><th>Arrivée</th><th>Fiabilité</th><th>Discipline</th><th>Position</th><th>X</th><th>Total</th></tr></thead><tbody>
-      ${p.cinq.map(c => `<tr><td>${mcEsc(nomC(c))}</td><td>${c.pos ? 'P' + c.pos : '–'}</td><td class="${c.fiab ? 'plus' : ''}">${c.fiab ? '+50' : '0'}</td><td class="${c.disc ? 'plus' : ''}">${c.disc ? '+20' : '0'}</td><td class="plus">+${c.ptsPos}</td><td class="${c.penX ? 'moins' : ''}">${c.penX || 0}</td><td><b>${c.total}</b></td></tr>`).join('')}</tbody></table></details></li>`;
+    const pos = p.cinq.map(c => c.pos).filter(Boolean), n = p.cinq.length;
+    const vic = pos.filter(v => v === 1).length, pod = pos.filter(v => v <= 3).length, t5 = pos.filter(v => v <= 5).length;
+    const moy = pos.length ? (pos.reduce((a, b) => a + b, 0) / pos.length).toFixed(1).replace('.', ',') : '–';
+    const som = k => p.cinq.reduce((s, c) => s + c[k], 0);
+    const stats = chip(n, n > 1 ? 'courses' : 'course') + chip(vic, vic > 1 ? 'victoires' : 'victoire', true) + chip(pod, pod > 1 ? 'podiums' : 'podium', true)
+      + chip(t5, 'top 5') + chip(p.cinq.filter(c => c.fiab).length + '/' + n, 'dans le tour') + chip(moy, 'pos. moy.') + chip(som('inc'), 'X');
+    const det = p.cinq.map(c => `<tr><td>${mcEsc(nomC(c))}</td><td class="pr-num">${c.pos ? 'P' + c.pos : '–'}</td><td class="pr-num ${c.fiab ? 'plus' : 'zero'}">${c.fiab ? '+50' : '0'}</td><td class="pr-num ${c.disc ? 'plus' : 'zero'}">${c.disc ? '+20' : '0'}</td><td class="pr-num plus">+${c.ptsPos}</td><td class="pr-num ${c.penX ? 'moins' : 'zero'}">${c.penX || 0}</td><td class="pr-num pr-tot">${c.total}</td></tr>`).join('');
+    return `<div class="row pr-row${i === 0 ? ' leader' : ''}" onclick="const d=this.nextElementSibling;d.style.display=this.classList.toggle('pr-ouvert')?'block':'none'">
+        <div class="pos">${rg}${mcEvoRang(rg, avant[p.n])}</div>
+        <div class="pr-qui"><div class="driver-name">${mcEsc(p.n)}</div><div class="pr-stats">${stats}</div></div>
+        <div class="score">${p.total}<span class="pr-fleche" aria-hidden="true">▾</span></div>
+      </div>
+      <div class="pr-detail" style="display:none">
+        <div class="pr-somme"><span><b>${sg(som('fiab'))}</b> fiabilité</span><span><b>${sg(som('disc'))}</b> discipline</span><span><b>${sg(som('ptsPos'))}</b> position</span><span><b>${som('penX')}</b> pénalité X</span><span class="pr-egal">= <b>${p.total}</b> pts</span></div>
+        <div class="pr-table-wrap"><table class="pr-table"><thead><tr><th>Course</th><th>Arrivée</th><th>Dans le tour</th><th>Course propre</th><th>Position</th><th>X</th><th>Total</th></tr></thead><tbody>${det}</tbody></table></div>
+      </div>`;
   }).join('');
-  return `<h3 class="gta-h3">Power Ranking</h3><p class="gta-note">Les 5 dernières courses de chaque pilote, courses test comprises. Clique sur un pilote pour voir le détail de ses points. La flèche compare avec le classement d'avant la dernière course.</p>
-    <ol class="mc-pan-liste mc-lpr-liste">${lignesHTML}</ol>
-    <div class="stats-legend pr-legende"><div class="stats-legend-item"><strong>Fiabilité (+50)</strong> — À l'arrivée, dans le tour du leader.</div><div class="stats-legend-item"><strong>Discipline (+20)</strong> — Course propre : bonus de la ligue sans pénalité.</div><div class="stats-legend-item"><strong>Position</strong> — 30 pts pour la victoire, 28 pour la 2e, 26 pour la 3e, 25 dans le top 5, 20 dans le top 10, 15 au-delà.</div><div class="stats-legend-item"><strong>Pénalité X</strong> — 2 points retirés par incident.</div></div>`;
+  return `<div class="mc-lpr-zone"><h3 class="gta-h3">Power Ranking</h3><p class="pr-astuce">Clique sur un pilote pour voir le détail de ses 5 dernières courses et comment ses points sont calculés. La flèche compare avec le classement d'avant la dernière course.</p>
+    <div class="board">${lignesHTML}</div>
+    <div class="stats-legend pr-legende">
+      <div class="stats-legend-item"><strong>Fenêtre de calcul</strong> — Ce classement se base uniquement sur les 5 derniers résultats de chaque pilote, courses test comprises.</div>
+      <div class="stats-legend-item"><strong>Fiabilité (+50)</strong> — À l'arrivée, dans le tour du leader.</div>
+      <div class="stats-legend-item"><strong>Discipline (+20)</strong> — Course propre : bonus de la ligue sans pénalité.</div>
+      <div class="stats-legend-item"><strong>Position (variable)</strong> — 30 pts pour la victoire, 28 pour la 2e, 26 pour la 3e, 25 dans le top 5, 20 dans le top 10, 15 au-delà.</div>
+      <div class="stats-legend-item"><strong>Pénalité X</strong> — 2 points retirés par incident.</div>
+    </div></div>`;
 }
 function mcHistoriqueHTML(st, lien, fenetre, lg) {
   const pan = lg ? (MC_PAN[lg] = { st: Object.fromEntries(st.map(o => [o.Pilote, o])), titres: {} }) : null;
