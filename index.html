@@ -9396,15 +9396,15 @@ function mcRenderStats() {
   const top = (arr, f, asc) => arr.filter(p => f(p) !== null && !isNaN(f(p))).sort((x, y) => asc ? f(x) - f(y) : f(y) - f(x))[0];
   const rem = ls.filter(l => l.pos !== null && l.qual !== null).sort((x, y) => (y.qual - y.pos) - (x.qual - x.pos))[0];
   const rec = [
-    ['Le plus de victoires', top(P, p => p.v || null), p => `${p.v} victoire${p.v > 1 ? 's' : ''}`],
-    ['Le plus de podiums', top(P, p => p.pod || null), p => `${p.pod} podiums`],
-    ['Le plus régulier', top(P3, p => p.moyPos, true), p => `arrivée moy. ${mcF1(p.moyPos)}`],
-    ['Le plus rapide en qualif', top(P3, p => p.moyQ, true), p => `qualif moy. ${mcF1(p.moyQ)}`],
-    ['Le roi de la remontée', top(P3, p => p.gain), p => `${mcGainTxt(p.gain)} places / course`],
-    ['Le plus propre', top(P3, p => p.x, true), p => `${mcF1(p.x)} X / course`],
-    ['Toujours dans le tour', top(P3, p => p.tour), p => `${mcPct(p.tour)} des courses`],
-    ['Le plus présent', top(P, p => p.n), p => `${p.n} courses`]
-  ].filter(r => r[1]).map(([t, p, f]) => `<div class="mc-titre" style="cursor:pointer" onclick="mcOuvrirPilote(${mcEsc(JSON.stringify(p.k))})"><div class="t">${t}</div><div class="gagnant" style="margin-top:10px"><span class="nom">${mcEsc(p.k)}</span><em>${f(p)}</em></div></div>`).join('')
+    ['🏆', 'Le plus de victoires', top(P, p => p.v || null), p => `${p.v} victoire${p.v > 1 ? 's' : ''}`],
+    ['🍾', 'Le plus de podiums', top(P, p => p.pod || null), p => `${p.pod} podiums`],
+    ['🎯', 'Le plus régulier', top(P3, p => p.moyPos, true), p => `arrivée moy. ${mcF1(p.moyPos)}`],
+    ['⏱️', 'Le plus rapide en qualif', top(P3, p => p.moyQ, true), p => `qualif moy. ${mcF1(p.moyQ)}`],
+    ['📈', 'Le roi de la remontée', top(P3, p => p.gain), p => `${mcGainTxt(p.gain)} places / course`],
+    ['🧼', 'Le plus propre', top(P3, p => p.x, true), p => `${mcF1(p.x)} X / course`],
+    ['🫡', 'Toujours dans le tour', top(P3, p => p.tour), p => `${mcPct(p.tour)} des courses`],
+    ['🎟️', 'Le plus présent', top(P, p => p.n), p => `${p.n} courses`]
+  ].filter(r => r[2]).map(([ic, t, p, f]) => `<div class="mc-titre" style="cursor:pointer" onclick="mcOuvrirPilote(${mcEsc(JSON.stringify(p.k))})"><div class="ico">${ic}</div><div class="t">${t}</div><div class="gagnant" style="margin-top:10px"><span class="nom">${mcEsc(p.k)}</span><em>${f(p)}</em></div></div>`).join('')
     + (rem && rem.qual - rem.pos > 0 ? `<div class="mc-titre" style="cursor:pointer" onclick="mcOuvrirPilote(${mcEsc(JSON.stringify(rem.pilote))})"><div class="ico">🚀</div><div class="t">Plus grosse remontée</div><div class="m">${mcEsc(rem.circuit)}</div><div class="gagnant"><span class="nom">${mcEsc(rem.pilote)}</span><em>P${rem.qual} → P${rem.pos}</em></div></div>` : '');
   // derniers résultats
   const der = [...ls].sort((x, y) => y.date - x.date).slice(0, 15);
