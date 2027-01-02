@@ -90,6 +90,7 @@ def main():
             if DEBUG and len(dbg['illisibles']) < 10: dbg['illisibles'].append({'id': m['id'], 'pilote': pilote, 'lu': d})
             return
         d.update({'message': m['id'], 'cle': k, 'pilote': pilote}); etat['courses'].append(d); vus.add(k); nouveaux += 1
+    IDS_DEBUG = set(filter(None, os.environ.get('IDS_DEBUG', '').split(',')))
     from concurrent.futures import ThreadPoolExecutor
     pool = ThreadPoolExecutor(max_workers=os.cpu_count() or 4); a_lire = []
     for m in messages(etat.get('dernier')):
@@ -118,6 +119,11 @@ def main():
             if not pilote:
                 from officielles_lecture import _ocr_img
                 pilote = par_nom(_ocr_img(im.crop((0, 0, im.width, min(im.height, 400)))), noms)
+            if m['id'] in IDS_DEBUG:
+                from officielles_lecture import _ocr_img, _panneaux
+                os.makedirs('debug_img', exist_ok=True)
+                im.save(f"debug_img/{m['id']}_{len(os.listdir('debug_img'))}.png")
+                open(f"debug_img/{m['id']}.txt", 'a').write('\n=====\n'.join(_ocr_img(p) for p in _panneaux(im)))
             if pilote:
                 with tempfile.NamedTemporaryFile(suffix='.png', delete=False) as f: im.save(f.name)
                 a_lire.append((pool.submit(lire, f.name), f.name, m, pilote))
