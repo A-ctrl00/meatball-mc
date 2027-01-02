@@ -3103,6 +3103,7 @@
   .mc-serie { display: block; font: 600 12px 'Saira Condensed', sans-serif; letter-spacing: .04em; text-transform: none; font-style: normal; color: var(--text-dim); }
   .mc-serie.en-cours { color: #3DDC97; }
   .mc-titre .pil, .mc-titre .gagnant .nom { flex-wrap: wrap; }
+  .mc-pan-liste .val .mc-serie { text-transform: none !important; font: 600 13px 'Saira Condensed', sans-serif !important; letter-spacing: .03em; text-align: right; margin-top: 2px; }
   .mc-titre .pil .mc-serie, .mc-pan-liste .pil .mc-serie { flex-basis: 100%; margin-top: -2px; }
   .mc-serie.en-cours::before { content: '● '; animation: mcSeriePulse 1.6s ease-in-out infinite; }
   @keyframes mcSeriePulse { 50% { opacity: .3; } }
@@ -8722,6 +8723,8 @@ function mcFusionOfficielles(ls) {
       if (lie.pos === null && o.pos) lie.pos = o.pos;
       if (!lie.voiture && o.voiture) lie.voiture = o.voiture;
       if (!lie.sorties && o.sorties) lie.sorties = o.sorties;
+      if (!lie.sof && o.sof) lie.sof = o.sof;
+      if (!lie.serie && o.serie) lie.serie = o.serie;
       window._mcOffLies.add(i); return;
     }
     const hOff = o.date.getHours() * 60 + o.date.getMinutes();
@@ -8735,7 +8738,7 @@ function mcFusionOfficielles(ls) {
     const code = cal ? cal[1] : null;
     if (code && !ls.concat(extra).some(l => mcCleNom(l.pilote) === k && l.ligue === code && jour(l.date) === jour(o.date) && (!l.circuit || !o.circuit || mcMemeCircuitNom(l.circuit, o.circuit)))) {
       extra.push({ date: o.date, dateTxt: o.date.toLocaleDateString('fr-FR'), pilote: o.pilote, ligue: code, pos: o.pos, qual: o.qual, nq: false,
-        tour: o.tourLeader, x: o.x, circuit: cal ? cal[3] : o.circuit, voiture: o.voiture, pts: NaN, km: o.km, tours2: o.tours, kmEst: false, sec: o.sec || null, sorties: o.sorties || 0, source: 'RacePulse' });
+        tour: o.tourLeader, x: o.x, circuit: cal ? cal[3] : o.circuit, voiture: o.voiture, pts: NaN, km: o.km, tours2: o.tours, kmEst: false, sec: o.sec || null, sorties: o.sorties || 0, sof: o.sof, serie: o.serie, source: 'RacePulse' });
       window._mcOffLies.add(i);
     }
   });
@@ -8797,7 +8800,7 @@ function mcChargerOfficielles() {
       const date = c.date ? new Date(c.date + 'T' + (c.heure || '12:00') + ':00Z') : null, lg = mcLongueurKm(c.circuit, c.moyen), t = c.tours || 0;
       return { off: true, date, pilote: c.pilote, type: 'Course officielle', serie: c.serie || '', circuit: c.circuit || '', voiture: c.voiture || '', tours: t,
         km: lg ? t * lg : (c.moyen ? t * c.moyen / 3600 * 150 : 0), mt: c.moyen ? c.moyen / 1.04 : (c.meilleur || 0), x: c.incidents || 0, pos: c.arrivee || null, qual: c.depart || null,
-        tourLeader: !!c.dans_le_tour, contacts: c.contacts || 0, sorties: c.sorties || 0, arrets: c.arrets, perdu: c.perdu_incidents || 0, sec: c.duree_s || null, meatball: c.meatball || 0, noir: c.noirs || 0, eol: c.eol || 0, luckyDog: c.lucky_dog || 0 };
+        tourLeader: !!c.dans_le_tour, contacts: c.contacts || 0, sorties: c.sorties || 0, arrets: c.arrets, perdu: c.perdu_incidents || 0, sec: c.duree_s || null, meatball: c.meatball || 0, noir: c.noirs || 0, eol: c.eol || 0, luckyDog: c.lucky_dog || 0, sof: c.sof || null };
     }).filter(c => c.date && !isNaN(c.date));
     try { mcRenderStats(); } catch (e) {}
   }).catch(() => { _mcOff = []; });
@@ -9038,6 +9041,23 @@ function mcFunOuvrir(i) {
       <div class="mc-etape-eq">Calculé sur les km de toute l'équipe : courses de ligue et sessions Optima Hub.</div></div></div>`;
   m.classList.add('open'); document.body.style.overflow = 'hidden';
 }
+// Catégorie d'une course d'après le circuit et la série : oval, road, dirt oval, dirt road
+function mcCategorie(l) {
+  const t = (String(l.circuit || '') + ' ' + String(l.serie || '')).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  if (/rallycross|rally ?x|dirt road|lankebanen|wild horse|crandon|bark river|off.?road/.test(t)) return 'dirt road';
+  if (/dirt|eldora|knoxville|lanier|williams grove|volusia|fairbury|cedar lake|kokomo|lincoln speedway|port royal|limaland|us ?36|weedsport|chili bowl|federated|huset|boone/.test(t)) return 'dirt oval';
+  if (/road|roval|glen|sonoma|le mans|sarthe|nurburg|nordschleife|spa|monza|barcelona|catalunya|suzuka|silverstone|brands|imola|interlagos|cota|americas|laguna|sebring|virginia int|mid-ohio|lime rock|mosport|canadian tire|bathurst|mount panorama|zandvoort|hungaroring|red bull ring|spielberg|hockenheim|paul ricard|portimao|algarve|fuji|tsukuba|okayama|oulton|donington|snetterton|knockhill|zolder|magny|phillip island|winton|sandown|navarra|ledenon|oschersleben|rudskogen|summit point|detroit|belle isle|long beach|petersburg|miami int|jeddah|gilles villeneuve|chicago street|street|new orleans|thruxton|misano|mugello|valencia|jerez|aragon|estoril|kyalami|vallelunga/.test(t)) return 'road';
+  return 'oval';
+}
+// Détail des victoires : SoF moyen (quand il est connu) et victoires par catégorie (catégories sans victoire non affichées)
+function mcDetailVictoires(ls) {
+  const w = ls.filter(l => l.pos === 1); if (!w.length) return '';
+  const sofs = w.map(l => l.sof).filter(v => v > 0), cat = {};
+  w.forEach(l => { const c = mcCategorie(l); cat[c] = (cat[c] || 0) + 1; });
+  const parts = ['oval', 'road', 'dirt oval', 'dirt road'].filter(c => cat[c]).map(c => `${cat[c]} en ${c}`);
+  if (sofs.length) parts.unshift(`SoF moyen ${Math.round(sofs.reduce((a, b) => a + b, 0) / sofs.length).toLocaleString('fr-FR')}`);
+  return `<small class="mc-serie">${parts.join(' · ')}</small>`;
+}
 function mcSerieCour(ls, test) {
   let c = 0; [...ls].sort((a, b) => a.date - b.date).forEach(l => { c = test(l) ? c + 1 : 0; }); return c;
 }
@@ -9070,7 +9090,7 @@ function mcPantheon(ls, opt) {
       serieTour: mcSerieMax(g, l => l.tour), serieT10: mcSerieMax(g, l => l.pos !== null && l.pos <= 10), serie0X: mcSerieMax(g, l => l.x === 0),
       courTour: mcSerieCour(g, l => l.tour), courT10: mcSerieCour(g, l => l.pos !== null && l.pos <= 10), cour0X: mcSerieCour(g, l => l.x === 0),
       gainTot: g.filter(l => l.pos !== null && l.qual !== null).reduce((s, l) => s + (l.qual - l.pos), 0),
-      sorties: g.reduce((s, l) => s + (l.sorties || 0), 0),
+      sorties: g.reduce((s, l) => s + (l.sorties || 0), 0), detV: mcDetailVictoires(g),
       premiere: Math.min(...g.map(l => l.date.getTime())), mene: gta.reduce((s, l) => s + (l.mene || 0), 0),
       arrets: gta.filter(l => !isNaN(l.arrets)).reduce((s, l) => s + l.arrets, 0), nGta: gta.length,
       moyArrets: gta.filter(l => !isNaN(l.arrets)).length ? gta.filter(l => !isNaN(l.arrets)).reduce((s, l) => s + l.arrets, 0) / gta.filter(l => !isNaN(l.arrets)).length : null };
@@ -9078,7 +9098,7 @@ function mcPantheon(ls, opt) {
   const cat = [
     ['🛣️', 'Les globe-trotters', 'km parcourus', p => p.km, p => `${mcKm(p.km)} · ${Math.round(p.toursP).toLocaleString('fr-FR')} tours`],
     ['🏁', 'Les fidèles', 'courses disputées', p => p.n, p => `${p.n} courses`],
-    ['🏆', 'Les vainqueurs', 'victoires', p => p.v || null, p => `${p.v} victoire${p.v > 1 ? 's' : ''}`],
+    ['🏆', 'Les vainqueurs', 'victoires', p => p.v || null, p => `${p.v} victoire${p.v > 1 ? 's' : ''}${p.detV || ''}`],
     ['🥇', 'Les habitués du podium', 'podiums', p => p.pod || null, p => `${p.pod} podiums`],
     ['⭐', 'Le top 5', 'top 5', p => p.t5 || null, p => `${p.t5} top 5`],
     ['🔟', 'Le top 10', 'top 10', p => p.t10 || null, p => `${p.t10} top 10`],
@@ -9169,7 +9189,7 @@ function mcRenderStats() {
   // Panthéon global : ligue + courses officielles RacePulse + sessions Optima Hub
   const hubG = mcHubSansDoublon(tout);
   const offG = mcStatsFiltre(hubG.filter(h => h.off).map(o => ({ pilote: o.pilote, date: o.date, dateTxt: o.date.toLocaleDateString('fr-FR'), ligue: 'Courses officielles', circuit: o.circuit, voiture: o.voiture,
-    pos: o.pos, qual: o.qual, x: o.x, tour: o.tourLeader, km: o.km, tours2: o.tours, sorties: o.sorties || 0, pts: NaN })));
+    pos: o.pos, qual: o.qual, x: o.x, tour: o.tourLeader, km: o.km, tours2: o.tours, sorties: o.sorties || 0, sof: o.sof, serie: o.serie, pts: NaN })));
   const hubS = mcStatsFiltre(hubG.filter(h => !h.off).map(h => ({ ...h, ligue: 'Optima Hub' })));
   const pantheonG = mcPantheon(ls.concat(offG), { global: true, hub: hubS });
   // records (au moins 5 courses pour les moyennes)
