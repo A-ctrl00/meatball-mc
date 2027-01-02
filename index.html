@@ -9268,7 +9268,7 @@ function mcRenderStats() {
   ], der, 'triable');
   el.innerHTML = `
     ${mcVoyage(tout.reduce((s, l) => s + (l.km || 0), 0), tout, mcHubSansDoublon(tout))}
-    <div class="mc-st-sec"><h3>Les chiffres de la ligue</h3><span class="mc-tag-ob"><b>Courses de ligue uniquement</b></span>${mcStatsKpis(a)}<p class="mc-note">Seulement les résultats des courses de ligue. Les courses officielles et les sessions Optima Hub n'y sont pas : elles comptent dans le voyage de l'équipe et dans le Panthéon global.</p></div>
+    <div class="mc-st-sec"><h3>Les chiffres de la ligue</h3><span class="mc-tag-ob"><b>Courses de ligue uniquement</b></span>${mcStatsKpis(a)}</div>
     ${pantheon}
     ${pantheonG}
     <div class="mc-st-bloc"><div class="mc-st-tete"><h3>Classement par</h3><div class="mc-st-chips">${Object.entries(MC_ST_GROUPES).map(([k, t]) => `<button type="button" class="${k === _mcStGroupe ? 'active' : ''}" onclick="mcStatsGroupe('${k}')">${t}</button>`).join('')}</div></div>
