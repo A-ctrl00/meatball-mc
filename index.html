@@ -9175,7 +9175,7 @@ function mcPantheon(ls, opt) {
       ${top.length > 1 ? `<ol>${top.slice(1).map((p, i) => `<li><b class="rg">${i + 2}</b><div><span class="nom">${lien(p)}</span><span class="val">${txt(p)}</span></div></li>`).join('')}</ol>` : ''}</div>`;
   }).join('');
   const tag = opt.global ? '<span class="mc-tag-ob bleu"><b>Toutes les courses : ligue, officielles et sessions Optima Hub</b></span>' : '<span class="mc-tag-ob"><b>Courses de ligue uniquement</b></span>';
-  const note = opt.global ? '<p class="mc-note">Courses de ligue, courses officielles (RacePulse) et, pour les km et les tours, tous les roulages des pilotes qui utilisent Optima Hub.</p>' : '';
+  const note = '';
   return cartes ? `<div class="mc-st-sec"><h3>${opt.global ? 'Le Panthéon global' : 'Le Panthéon des courses de ligue'}</h3>${tag}${note}<div class="mc-titres">${cartes}</div></div>` : '';
 }
 function mcRenderStats() {
