@@ -92,7 +92,20 @@ def main():
         d.update({'message': m['id'], 'cle': k, 'pilote': pilote}); etat['courses'].append(d); vus.add(k); nouveaux += 1
     IDS_DEBUG = set(filter(None, os.environ.get('IDS_DEBUG', '').split(',')))
     from concurrent.futures import ThreadPoolExecutor
-    pool = ThreadPoolExecutor(max_workers=os.cpu_count() or 4); a_lire = []
+    pool = ThreadPoolExecutor(max_workers=os.cpu_count() or 4); a_lire = []; en_cours = {}
+    def terminer(r):
+        if not r['pilote']: return
+        parts = [r['parts'][k] for k in sorted(r['parts'])]
+        w = max(p.width for p in parts); h = sum(p.height for p in parts)
+        im = Image.new('RGB', (w, h), parts[0].getpixel((2, 2))); y = 0
+        for p in parts: im.paste(p, (0, y)); y += p.height
+        m = r['m']
+        if m['id'] in IDS_DEBUG:
+            from officielles_lecture import _ocr
+            os.makedirs('debug_img', exist_ok=True); im.save(f"debug_img/{m['id']}.png")
+        with tempfile.NamedTemporaryFile(suffix='.png', delete=False) as f: im.save(f.name)
+        if m['id'] in IDS_DEBUG: open(f"debug_img/{m['id']}.txt", 'w').write(_ocr(f.name))
+        a_lire.append((pool.submit(lire, f.name), f.name, m, r['pilote']))
     liste = []
     for i in IDS_DEBUG:
         if i.startswith('apres'): liste += sorted(json.loads(http(f'https://discord.com/api/v10/channels/{SALON}/messages?after={i[5:]}&limit=8')), key=lambda m: int(m['id']))
@@ -117,25 +130,26 @@ def main():
             ids = re.findall(r'<@!?(\d+)>', tete)
             pilote = next((qui[i] for i in ids if i in qui), None) or par_nom(re.sub(r'<@!?\d+>', '', tete), noms)
             if pilote: ajouter(lire_texte(b, entete), m, pilote)
-        # format image : une carte par pilote (race_report_<ID iRacing>_N.png)
+        # format image : une carte par pilote, en plusieurs messages à la suite (race_report_1.png … race_report_6.png),
+        # ou race_report_<ID iRacing>_<partie>.png quand plusieurs pilotes sont dans le même message
         ims = images_de(m) if m.get('attachments') or any((e.get('image') or {}).get('url') for e in m.get('embeds', [])) else []
         for fichier, im in ims:
-            cid = re.search(r'race_report_(\d+)', fichier)
-            pilote = par_ir.get(cid.group(1)) if cid else None
-            if not pilote:
-                membres_tag = [qui[i] for i in mentions if i in qui]
-                pilote = membres_tag[0] if len(membres_tag) == 1 and len(ims) == 1 else None
-            if not pilote:
-                from officielles_lecture import _ocr_img
-                pilote = par_nom(_ocr_img(im.crop((0, 0, im.width, min(im.height, 400)))), noms)
-            if m['id'] in IDS_DEBUG:
-                from officielles_lecture import _ocr_img, _panneaux
-                os.makedirs('debug_img', exist_ok=True)
-                im.save(f"debug_img/{m['id']}_{len(os.listdir('debug_img'))}.png")
-                open(f"debug_img/{m['id']}.txt", 'a').write('\n=====\n'.join(_ocr_img(p) for p in _panneaux(im)))
-            if pilote:
-                with tempfile.NamedTemporaryFile(suffix='.png', delete=False) as f: im.save(f.name)
-                a_lire.append((pool.submit(lire, f.name), f.name, m, pilote))
+            f_ = re.search(r'race_report_(?:(\d{3,})_)?(\d+)', fichier)
+            cid, partie = (f_.group(1), int(f_.group(2))) if f_ else (None, 1)
+            cle_r = cid or 'seul'
+            if partie == 1 or cle_r not in en_cours:
+                if cle_r in en_cours: terminer(en_cours.pop(cle_r))
+                pilote = par_ir.get(cid) if cid else None
+                if not pilote:
+                    membres_tag = [qui[i] for i in mentions if i in qui]
+                    pilote = membres_tag[0] if len(membres_tag) == 1 else None
+                if not pilote and partie == 1:
+                    from officielles_lecture import _ocr_img
+                    pilote = par_nom(_ocr_img(im.crop((0, 0, im.width, min(im.height, 400)))), noms)
+                en_cours[cle_r] = {'m': m, 'pilote': pilote, 'parts': {partie: im}, 't': m['timestamp']}
+            else:
+                en_cours[cle_r]['parts'][partie] = im
+    for r in list(en_cours.values()): terminer(r)
     for fut, nomf, m, pilote in a_lire:
         try: ajouter(fut.result(), m, pilote)
         except Exception as e: print('Erreur de lecture', m['id'], e)

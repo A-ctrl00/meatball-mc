@@ -71,9 +71,16 @@ def _duree(s):
     return t or None
 
 def _temps2(s):
-    """« 2:06.462 », « 0:21,1 », « 1:05.8834 » en secondes."""
-    m = re.search(r'(\d+):(\d{2})[.,](\d+)', s or '')
-    return int(m.group(1)) * 60 + int(m.group(2)) + float('0.' + m.group(3)) if m else None
+    """« 2:06.462 », « 0:21,1 », « 22.519 » en secondes."""
+    s = _chiffres(s or '')
+    m = re.search(r'(\d+):(\d{2})[.,](\d+)', s)
+    if m: return int(m.group(1)) * 60 + int(m.group(2)) + float('0.' + m.group(3))
+    m = re.search(r'(?<![\d:])(\d{1,3})[.,](\d{2,4})(?!\d)', s)
+    return float(m.group(1) + '.' + m.group(2)) if m else None
+
+def _chiffres(s):
+    """Corrige les confusions de l'OCR dans les nombres ($ -> 3, O -> 0, l/I/i -> 1, S -> 5)."""
+    return re.sub(r'(?<=\d)[$OoIliS]|[$OoIliS](?=\d)', lambda m: {'$': '3', 'O': '0', 'o': '0', 'I': '1', 'l': '1', 'i': '1', 'S': '5'}[m.group(0)], s)
 
 def _dans_le_tour(ecart):
     if not ecart: return None
@@ -81,6 +88,7 @@ def _dans_le_tour(ecart):
 
 def lire(chemin):
     t = _ocr(chemin)
+    t = '\n'.join((l.split(':', 1)[0] + ':' + _chiffres(l.split(':', 1)[1])) if ':' in l and re.match(r'\s*(Split|Entries|Length|SoF|Laps|Result|Gap|Best|Pace|Avg|iRating|Incident)', l) else l for l in t.splitlines())
     g = lambda motif, f=str, txt=None: (lambda m: f(m.group(1)) if m else None)(re.search(motif, txt or t, re.I | re.M))
     d = {
         'arrivee': g(r'Finish\s*P(\d+)', int), 'depart': g(r'Quali(?:fying)?\s*P(\d+)', int),
@@ -127,6 +135,13 @@ def lire(chemin):
         c = re.sub(r'\s+[^A-Za-z0-9()]*[a-z]{0,3}[^A-Za-z0-9()]*$', lambda x: '' if len(x.group(0).strip()) <= 4 else x.group(0), d['circuit'])
         c = re.sub(r'[^\w()\'.&-]+$', '', c).replace('Soeedway', 'Speedway').replace('Soeed', 'Speed')
         d['circuit'] = c.strip()
+    # pénalités (bloc RACE INCIDENTS) : meatball = réparations obligatoires, Lucky Dog, renvoi en fond de peloton, drapeaux noirs
+    pen = re.findall(r'Penalty:\s*(.+)', t)
+    d['meatball'] = sum(1 for x in pen if re.search(r'repair', x, re.I))
+    d['lucky_dog'] = sum(1 for x in pen if re.search(r'lucky', x, re.I))
+    d['eol'] = sum(1 for x in pen if re.search(r'end of|\beol\b|back of|tail', x, re.I))
+    d['noirs'] = sum(1 for x in pen if re.search(r'drive|stop|speed|black|time', x, re.I) and not re.search(r'repair|lucky', x, re.I))
+    if d['tours'] and d['duree_s'] and d['tours'] > 20 and d['duree_s'] / d['tours'] < 8: d['tours'] = int(str(d['tours'])[:-1])
     from circuits_connus import normaliser
     d['circuit'] = normaliser(d['circuit'])
     d['dans_le_tour'] = _dans_le_tour(d['ecart'])
