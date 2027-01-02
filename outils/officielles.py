@@ -93,11 +93,15 @@ def main():
     IDS_DEBUG = set(filter(None, os.environ.get('IDS_DEBUG', '').split(',')))
     from concurrent.futures import ThreadPoolExecutor
     pool = ThreadPoolExecutor(max_workers=os.cpu_count() or 4); a_lire = []
-    liste = [json.loads(http(f'https://discord.com/api/v10/channels/{SALON}/messages/{i}')) for i in IDS_DEBUG] if IDS_DEBUG else messages(etat.get('dernier'))
+    liste = []
+    for i in IDS_DEBUG:
+        if i.startswith('apres'): liste += sorted(json.loads(http(f'https://discord.com/api/v10/channels/{SALON}/messages?after={i[5:]}&limit=8')), key=lambda m: int(m['id']))
+        else: liste.append(json.loads(http(f'https://discord.com/api/v10/channels/{SALON}/messages/{i}')))
+    if not IDS_DEBUG: liste = messages(etat.get('dernier'))
     if IDS_DEBUG:
         etat = {'dernier': etat.get('dernier'), 'courses': []}; vus = set()
         os.makedirs('debug_img', exist_ok=True)
-        json.dump([{k: m.get(k) for k in ('id', 'content', 'attachments', 'embeds', 'components', 'message_snapshots', 'flags')} for m in liste], open('debug_img/messages.json', 'w'), ensure_ascii=False, indent=1)
+        json.dump([{k: m.get(k) for k in ('id', 'content', 'attachments', 'embeds', 'components', 'flags', 'author', 'thread', 'message_reference')} for m in liste], open('debug_img/messages.json', 'w'), ensure_ascii=False, indent=1)
     for m in liste:
         if not IDS_DEBUG: etat['dernier'] = m['id']
         auteur = m.get('author', {}); nom = ((auteur.get('username') or '') + ' ' + (auteur.get('global_name') or '')).lower()
