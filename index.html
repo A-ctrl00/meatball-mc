@@ -8613,13 +8613,17 @@ function mcStatsLignes() {
 const MC_MOTS_VIDES = new Set(['international', 'speedway', 'motor', 'raceway', 'circuit', 'superspeedway', 'park', 'race', 'course', 'the', 'de', 'du', 'la', 'of', 'grand', 'prix', 'gp', 'road', 'oval', 'international', 'speedweek']);
 function mcMotsCircuit(c) { return String(c || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\(\d{4}\)/g, '').split(/[^a-z0-9]+/).filter(m => m.length > 2 && !MC_MOTS_VIDES.has(m)); }
 function mcMemeCircuitNom(a, b) { const A = mcMotsCircuit(a), B = new Set(mcMotsCircuit(b)); return A.some(m => B.has(m)); }
+// Séries RacePulse qui sont des courses de ligue (nom de la série dans la carte -> code de la ligue dans LIGUES)
+const MC_SERIES_LIGUE = { 'Cup Series': 'Ifrn 1', 'Access Series': 'Ifrn 2', 'Ignite Series': 'Ifrn 3', 'Rookie Series': 'Ifrn 4' };
 function mcFusionOfficielles(ls) {
   window._mcOffLies = new Set();
   if (!_mcOff || !_mcOff.length) return [];
   const extra = [], jour = d => d.toDateString();
   _mcOff.forEach((o, i) => {
     const k = mcCleNom(o.pilote);
-    const lie = ls.find(l => mcCleNom(l.pilote) === k && jour(l.date) === jour(o.date) && (!l.circuit || mcMemeCircuitNom(l.circuit, o.circuit)));
+    const ligueSerie = MC_SERIES_LIGUE[String(o.serie || '').trim()] || null;
+    const lie = ls.find(l => mcCleNom(l.pilote) === k && ((jour(l.date) === jour(o.date) && (!l.circuit || !o.circuit || mcMemeCircuitNom(l.circuit, o.circuit)))
+      || (ligueSerie && l.ligue === ligueSerie && o.circuit && mcMemeCircuitNom(l.circuit, o.circuit) && Math.abs(l.date - o.date) < 4 * 864e5)));
     if (lie) {
       const estime = lie.kmEst || !['GTA', 'WCNL'].includes(lie.ligue);
       if ((lie.kmEst || !lie.tours2) && o.tours) { lie.km = o.km; lie.tours2 = o.tours; lie.kmEst = false; }
@@ -8636,9 +8640,10 @@ function mcFusionOfficielles(ls) {
       if (!c[6]) return true;
       const [h, m] = c[6].split(':').map(Number); return Math.abs(h * 60 + m - hOff) <= 150;
     });
-    if (cal && !ls.some(l => mcCleNom(l.pilote) === k && l.ligue === cal[1] && jour(l.date) === jour(o.date))) {
-      extra.push({ date: o.date, dateTxt: o.date.toLocaleDateString('fr-FR'), pilote: o.pilote, ligue: cal[1], pos: o.pos, qual: o.qual, nq: false,
-        tour: o.tourLeader, x: o.x, circuit: cal[3], voiture: o.voiture, pts: NaN, km: o.km, tours2: o.tours, kmEst: false, sec: o.sec || null, source: 'RacePulse' });
+    const code = cal ? cal[1] : ligueSerie;
+    if (code && !ls.concat(extra).some(l => mcCleNom(l.pilote) === k && l.ligue === code && jour(l.date) === jour(o.date) && (!l.circuit || !o.circuit || mcMemeCircuitNom(l.circuit, o.circuit)))) {
+      extra.push({ date: o.date, dateTxt: o.date.toLocaleDateString('fr-FR'), pilote: o.pilote, ligue: code, pos: o.pos, qual: o.qual, nq: false,
+        tour: o.tourLeader, x: o.x, circuit: cal ? cal[3] : o.circuit, voiture: o.voiture, pts: NaN, km: o.km, tours2: o.tours, kmEst: false, sec: o.sec || null, source: 'RacePulse' });
       window._mcOffLies.add(i);
     }
   });

@@ -127,6 +127,8 @@ def lire(chemin):
         c = re.sub(r'\s+[^A-Za-z0-9()]*[a-z]{0,3}[^A-Za-z0-9()]*$', lambda x: '' if len(x.group(0).strip()) <= 4 else x.group(0), d['circuit'])
         c = re.sub(r'[^\w()\'.&-]+$', '', c).replace('Soeedway', 'Speedway').replace('Soeed', 'Speed')
         d['circuit'] = c.strip()
+    from circuits_connus import normaliser
+    d['circuit'] = normaliser(d['circuit'])
     d['dans_le_tour'] = _dans_le_tour(d['ecart'])
     d['contacts'], d['sorties'] = _cases(Image.open(chemin))
     return d
