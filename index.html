@@ -3258,6 +3258,28 @@
     :is(#tab-ranking, #tab-gta, #tab-wcnl) .board .row.pr-row .pr-qui { gap: 26px; }
   }
   @media (min-width: 1500px) { :is(#tab-ranking, #tab-gta, #tab-wcnl) .board .row.pr-row .pr-voit { width: 290px; height: 130px; } }
+
+  /* Classement équipes : toutes les voitures de l'équipe, de celle qui a apporté le plus de points à la moins utile */
+  .pr-voits { display: flex; align-items: flex-end; flex: 0 0 auto; width: calc(150px + (var(--n, 1) - 1) * 46px); max-width: 360px; height: 80px; }
+  .pr-voits img { width: 140px; height: auto; margin-left: -94px; filter: drop-shadow(0 6px 10px rgba(0,0,0,.55)); }
+  .pr-voits img:first-child { margin-left: 0; position: relative; z-index: 5; }
+  .pr-voits img:nth-child(2) { z-index: 4; position: relative; } .pr-voits img:nth-child(3) { z-index: 3; position: relative; }
+  .mc-cl-zone .pr-chip.eq { background: rgba(255,255,255,.08) !important; border-color: rgba(255,255,255,.25) !important; }
+  .mc-cl-zone .pr-table th:not(:first-child) { text-align: right; }
+  .mc-cl-zone .pr-note { margin: 8px 0 0; font: 500 13px 'Saira Condensed', sans-serif; color: var(--text-dim); }
+  /* Power Ranking et classements sur téléphone : version resserrée (voiture au-dessus du nom, pastilles serrées) */
+  @media (max-width: 700px) {
+    :is(#tab-ranking, #tab-gta, #tab-wcnl) .board .row.pr-row { grid-template-columns: 50px 1fr auto !important; gap: 8px; padding: 10px 10px !important; align-items: center; }
+    :is(#tab-ranking, #tab-gta, #tab-wcnl) .board .row.pr-row .pos { font-size: 36px !important; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    :is(#tab-ranking, #tab-gta, #tab-wcnl) .board .row.pr-row .pr-qui { flex-direction: column; align-items: flex-start; gap: 4px !important; }
+    :is(#tab-ranking, #tab-gta, #tab-wcnl) .board .row.pr-row .pr-voit { width: 120px; height: 52px; justify-content: flex-start; }
+    .pr-voits { height: 50px; width: calc(90px + (var(--n, 1) - 1) * 28px); }
+    .pr-voits img { width: 84px; margin-left: -56px; }
+    :is(#tab-ranking, #tab-gta, #tab-wcnl) .board .row.pr-row .driver-name { font-size: 15px !important; padding: 2px 10px !important; margin-bottom: 4px !important; white-space: normal; }
+    :is(#tab-ranking, #tab-gta, #tab-wcnl) .board .row.pr-row .pr-stats { gap: 3px !important; margin-top: 2px; }
+    :is(#tab-ranking, #tab-gta, #tab-wcnl) .board .row.pr-row .pr-chip { font-size: 11px !important; padding: 1px 6px !important; }
+    :is(#tab-ranking, #tab-gta, #tab-wcnl) .board .row.pr-row .score { font-size: 28px !important; }
+  }
 </style>
 </head>
 <body>
@@ -6511,38 +6533,77 @@ function gtaPosMoy(nom) {
 function gtaRendreClassement() {
   const el = document.getElementById('gtaClassement'), eq = document.getElementById('gtaEquipes');
   if (!el) return;
-  const mc = gtaManchesCourues();
-  const cl = GTA.classement.filter(r => gtaNum(r.Courses) > 0 || gtaNum(r.Total) > 0);
-  const prov = mcBandeauProvisoire(GTA.calendrier, mc);
-  el.innerHTML = cl.length ? prov + gtaTable([
-    { t: '#', num: 1, f: r => `<b>${mcEsc(r.Rang)}</b>` },
-    ...mcColEvolution(cl, mc, 'Pilote'),
-    { v: () => '', t: window.MC_LANG === 'en' ? 'Car' : 'Voiture', f: r => mcVoitCellule(mcVoitureLigue(GTA_VOITURES, r.Pilote) || mcVoitureCategorie(r.Pilote, /gen\s*6|legacy/i)) },
-    { t: 'Pilote', v: r => r.Pilote, f: r => gtaLienPilote(r.Pilote) },
-    { t: 'Équipe', f: r => mcEsc(r['Équipe']) },
-    { t: 'Pts', num: 1, f: r => `<b class="gta-pts">${mcEsc(r.Total)}</b>` },
-    { t: window.MC_LANG === 'en' ? 'Pen.' : 'Pén.', num: 1, v: r => mcPenPilote(GTA, r.Pilote), f: r => mcPenCellule(mcPenPilote(GTA, r.Pilote)) },
-    { t: window.MC_LANG === 'en' ? 'W' : 'V', num: 1, f: r => mcEsc(r.Victoires) },
-    { t: 'Top 5', num: 1, f: r => mcEsc(r['Top 5']) },
-    { t: 'Top 10', num: 1, f: r => mcEsc(r['Top 10'] || '0') },
-    { t: 'Courses', num: 1, f: r => mcEsc(r.Courses) },
-    { t: window.MC_LANG === 'en' ? 'Avg pos.' : 'Pos. moy.', num: 1, v: r => gtaPosMoy(r.Pilote), f: r => { const m = gtaPosMoy(r.Pilote); return m === '' ? '–' : String(m).replace('.', window.MC_LANG === 'en' ? '.' : ','); } },
-    ...mc.map(m => ({ t: gtaLienManche(m, 'M' + m), num: 1, f: r => mcEsc(r['M' + m] || '–') })),
-  ], cl, 'classement triable') : gtaVide(GTA_ATTENTE);
-  // les « Indépendants Ford / Chevrolet » et « Sans équipe » ne sont pas de vraies équipes : hors classement, rangs renumérotés
-  const ce = GTA.equipes.filter(r => (gtaNum(r.Courses) > 0 || gtaNum(r.Total) > 0) && !/^(ind[ée]pendants?\b|sans [ée]quipe|no team)/i.test(String(r['Équipe'] || '').trim()))
-    .sort((a, b) => gtaNum(a.Rang) - gtaNum(b.Rang)).map((r, i) => Object.assign({}, r, { Rang: String(i + 1) }));
-  if (eq) eq.innerHTML = ce.length ? prov + gtaTable([
-    { t: '#', num: 1, f: r => `<b>${mcEsc(r.Rang)}</b>` },
-    ...mcColEvolution(ce, mc, 'Équipe'),
-    { t: 'Équipe', v: r => r['Équipe'], f: r => `<button type="button" class="mc-eq-btn" data-eq="${mcEsc(r['Équipe'])}" onclick="mcEquipeBasculer(this, 'gta')"><b>${mcEsc(r['Équipe'])}</b><span class="mc-eq-fl">▾</span></button>` },
-    { t: 'Pts', num: 1, f: r => `<b class="gta-pts">${mcEsc(r.Total)}</b>` },
-    { t: window.MC_LANG === 'en' ? 'W' : 'V', num: 1, f: r => mcEsc(r.Victoires) },
-    { t: 'Top 5', num: 1, f: r => mcEsc(r['Top 5']) },
-    ...mc.map(m => ({ t: 'M' + m, num: 1, f: r => mcEsc(r['M' + m] || '–') })),
-  ], ce, 'triable') : gtaVide(GTA_ATTENTE);
+  const mc = gtaManchesCourues(), prov = mcBandeauProvisoire(GTA.calendrier, mc), r = mcClassementPR('gta');
+  el.innerHTML = r.pilotes ? prov + r.pilotes : gtaVide(GTA_ATTENTE);
+  if (eq) eq.innerHTML = r.equipes ? prov + r.equipes : gtaVide(GTA_ATTENTE);
 }
 
+// Classements des ligues (pilotes et, en GTA, équipes) : même présentation que le Power Ranking
+// Points apportés à l'équipe par chaque pilote : à chaque manche, le mieux classé de l'équipe marque pour elle (comme mcEquipeBasculer)
+function mcContribEquipe(D, eq) {
+  const num = v => parseFloat(String(v || '').replace(',', '.')) || 0, pil = {};
+  (D.classement || []).filter(r => r['Équipe'] === eq).forEach(r => { pil[r.Pilote] = { nom: r.Pilote, m: [], pts: 0, total: num(r.Total) }; });
+  [...new Set((D.resultats || []).map(r => r.Manche).filter(Boolean))].sort((a, b) => num(a) - num(b)).forEach(m => {
+    const rows = D.resultats.filter(r => r.Manche === m && r['Équipe'] === eq).sort((a, b) => num(a.Position) - num(b.Position));
+    rows.forEach(r => { if (!pil[r.Pilote]) pil[r.Pilote] = { nom: r.Pilote, m: [], pts: 0, total: 0 }; });
+    if (rows[0]) { const x = pil[rows[0].Pilote]; x.m.push(m); x.pts += num(rows[0].Total); }
+  });
+  return Object.values(pil).sort((a, b) => b.pts - a.pts || b.total - a.total || a.nom.localeCompare(b.nom));
+}
+function mcClassementPR(lg) {
+  const D = lg === 'wcnl' ? WCNL : GTA, num = lg === 'wcnl' ? wcnlNum : gtaNum, lien = lg === 'wcnl' ? wcnlLienPilote : gtaLienPilote;
+  const carte = lg === 'wcnl' ? WCNL_VOITURES : GTA_VOITURES, re = lg === 'wcnl' ? /gen\s*4|grand national/i : /gen\s*6|legacy/i;
+  const voit = n => mcVoitureLigue(carte, n) || mcVoitureCategorie(n, re);
+  const mc = lg === 'wcnl' ? wcnlManchesCourues() : gtaManchesCourues();
+  const posMoy = n => lg === 'wcnl' ? wcnlPosMoy(n) : gtaPosMoy(n);
+  const f1 = v => String(v).replace('.', window.MC_LANG === 'en' ? '.' : ',');
+  const chip = (v, t, fort) => `<span class="pr-chip${fort && +v ? ' fort' : ''}"><b>${v}</b> ${t}</span>`;
+  const pl = (n, a, b) => `${n} ${n > 1 ? b : a}`;
+  const ouvrir = `onclick="if(event.target.closest('a'))return;const d=this.nextElementSibling;d.style.display=this.classList.toggle('pr-ouvert')?'block':'none'"`;
+  const avant = (rows, cle) => { // rang d'avant la dernière manche
+    if (mc.length < 2) return null;
+    const der = 'M' + mc[mc.length - 1], o = {};
+    rows.map(r => ({ n: r[cle], t: num(r.Total) - (num(r[der]) || 0) })).sort((a, b) => b.t - a.t).forEach((x, i) => o[x.n] = i + 1);
+    return o;
+  };
+  const cl = D.classement.filter(r => num(r.Courses) > 0 || num(r.Total) > 0);
+  const av = avant(cl, 'Pilote');
+  const pilotes = cl.map((r, i) => {
+    const rg = num(r.Rang) || i + 1, pen = mcPenPilote(D, r.Pilote), moy = posMoy(r.Pilote), v = num(r.Victoires), c = num(r.Courses);
+    const stats = (r['Équipe'] ? `<span class="pr-chip eq"><b>${mcEsc(r['Équipe'])}</b></span>` : '')
+      + chip(v, v > 1 ? 'victoires' : 'victoire', true) + chip(num(r['Top 5']), 'top 5') + chip(num(r['Top 10']), 'top 10')
+      + chip(c, c > 1 ? 'courses' : 'course') + chip(moy === '' ? '–' : f1(moy), 'pos. moy.') + (pen ? chip('-' + pen, 'pénalité' + (pen > 1 ? 's' : '')) : '');
+    const det = mc.map(m => `<tr><td>${lg === 'wcnl' ? wcnlLienManche(m, 'Manche ' + m) : gtaLienManche(m, 'Manche ' + m)}</td><td class="pr-num pr-tot">${mcEsc(r['M' + m] || '–')}</td></tr>`).join('');
+    return `<div class="row pr-row${i === 0 ? ' leader' : ''}" ${ouvrir}>
+      <div class="pos">${rg}${av ? mcEvoRang(rg, av[r.Pilote]) : ''}</div>
+      <div class="pr-qui">${mcPrVoiture(voit(r.Pilote))}<div class="pr-txt"><div class="driver-name">${mcEsc(r.Pilote)}</div><div class="pr-stats">${stats}</div></div></div>
+      <div class="score">${mcEsc(r.Total)}<span class="pr-fleche" aria-hidden="true">▾</span></div></div>
+      <div class="pr-detail" style="display:none"><div class="pr-somme"><span>${lien(r.Pilote)}</span><span class="pr-egal">= <b>${mcEsc(r.Total)}</b> pts</span></div>
+      <div class="pr-table-wrap"><table class="pr-table"><thead><tr><th>Manche</th><th>Points</th></tr></thead><tbody>${det}</tbody></table></div></div>`;
+  }).join('');
+  let equipes = '';
+  if (lg !== 'wcnl') { // pas de classement équipes en WCNL
+    const ce = D.equipes.filter(r => (num(r.Courses) > 0 || num(r.Total) > 0) && !/^(ind[ée]pendants?\b|sans [ée]quipe|no team)/i.test(String(r['Équipe'] || '').trim()))
+      .sort((a, b) => num(a.Rang) - num(b.Rang));
+    const ave = avant(ce, 'Équipe');
+    equipes = ce.map((r, i) => {
+      const mem = mcContribEquipe(D, r['Équipe']);
+      const imgs = mem.map(p => voit(p.nom)).filter(Boolean);
+      const cars = `<div class="pr-voits" style="--n:${imgs.length}">${imgs.map(im => mcImgVoitureLigue(im)).join('')}</div>`;
+      const v = num(r.Victoires);
+      const stats = chip(v, v > 1 ? 'victoires' : 'victoire', true) + chip(num(r['Top 5']), 'top 5') + chip(mem.length, mem.length > 1 ? 'pilotes' : 'pilote');
+      const det = mem.map(p => `<tr><td>${lien(p.nom)}</td><td class="pr-num">${p.m.length ? p.m.map(m => 'M' + m).join(', ') : '–'}</td><td class="pr-num pr-tot">${f1(p.pts)}</td><td class="pr-num">${f1(p.total)}</td></tr>`).join('');
+      return `<div class="row pr-row${i === 0 ? ' leader' : ''}" ${ouvrir}>
+        <div class="pos">${i + 1}${ave ? mcEvoRang(i + 1, ave[r['Équipe']]) : ''}</div>
+        <div class="pr-qui">${cars}<div class="pr-txt"><div class="driver-name">${mcEsc(r['Équipe'])}</div><div class="pr-stats">${stats}</div></div></div>
+        <div class="score">${mcEsc(r.Total)}<span class="pr-fleche" aria-hidden="true">▾</span></div></div>
+        <div class="pr-detail" style="display:none"><div class="pr-table-wrap"><table class="pr-table"><thead><tr><th>Pilote</th><th>Manches comptées</th><th>Points pour l'équipe</th><th>Points au championnat</th></tr></thead><tbody>${det}</tbody></table></div>
+        <p class="pr-note">À chaque manche, seul le pilote de l'équipe le mieux classé marque pour elle.</p></div>`;
+    }).join('');
+  }
+  const boite = h => `<div class="mc-lpr-zone mc-cl-zone"><div class="board">${h}</div></div>`;
+  return { pilotes: cl.length ? boite(pilotes) : '', equipes: equipes ? boite(equipes) : '' };
+}
 // Classement par équipe : un clic sur une équipe affiche en dessous les pilotes qui ont marqué pour elle
 function mcEquipeBasculer(btn, ligue) {
   const tr = btn.closest('tr'), suiv = tr.nextElementSibling;
@@ -7262,36 +7323,10 @@ function wcnlPosMoy(nom) {
   return p.length ? Math.round(p.reduce((a, b) => a + b, 0) / p.length * 10) / 10 : '';
 }
 function wcnlRendreClassement() {
-  const el = document.getElementById('wcnlClassement'), eq = document.getElementById('wcnlEquipes');
+  const el = document.getElementById('wcnlClassement');
   if (!el) return;
-  const mc = wcnlManchesCourues();
-  const cl = WCNL.classement.filter(r => wcnlNum(r.Courses) > 0 || wcnlNum(r.Total) > 0);
-  const prov = mcBandeauProvisoire(WCNL.calendrier, mc);
-  el.innerHTML = cl.length ? prov + wcnlTable([
-    { t: '#', num: 1, f: r => `<b>${mcEsc(r.Rang)}</b>` },
-    ...mcColEvolution(cl, mc, 'Pilote'),
-    { v: () => '', t: window.MC_LANG === 'en' ? 'Car' : 'Voiture', f: r => mcVoitCellule(mcVoitureLigue(WCNL_VOITURES, r.Pilote) || mcVoitureCategorie(r.Pilote, /gen\s*4|grand national/i)) },
-    { t: 'Pilote', v: r => r.Pilote, f: r => wcnlLienPilote(r.Pilote) },
-    { t: 'Pts', num: 1, f: r => `<b class="gta-pts">${mcEsc(r.Total)}</b>` },
-    { t: window.MC_LANG === 'en' ? 'Pen.' : 'Pén.', num: 1, v: r => mcPenPilote(WCNL, r.Pilote), f: r => mcPenCellule(mcPenPilote(WCNL, r.Pilote)) },
-    { t: window.MC_LANG === 'en' ? 'W' : 'V', num: 1, f: r => mcEsc(r.Victoires) },
-    { t: 'Top 5', num: 1, f: r => mcEsc(r['Top 5']) },
-    { t: 'Top 10', num: 1, f: r => mcEsc(r['Top 10'] || '0') },
-    { t: 'Courses', num: 1, f: r => mcEsc(r.Courses) },
-    { t: window.MC_LANG === 'en' ? 'Avg pos.' : 'Pos. moy.', num: 1, v: r => wcnlPosMoy(r.Pilote), f: r => { const m = wcnlPosMoy(r.Pilote); return m === '' ? '–' : String(m).replace('.', window.MC_LANG === 'en' ? '.' : ','); } },
-    ...mc.map(m => ({ t: wcnlLienManche(m, 'M' + m), num: 1, f: r => mcEsc(r['M' + m] || '–') })),
-  ], cl, 'classement triable') : wcnlVide(WCNL_ATTENTE);
-  const ce = WCNL.equipes.filter(r => (wcnlNum(r.Courses) > 0 || wcnlNum(r.Total) > 0) && !/^(ind[ée]pendants?\b|sans [ée]quipe|no team)/i.test(String(r['Équipe'] || '').trim()))
-    .sort((a, b) => wcnlNum(a.Rang) - wcnlNum(b.Rang)).map((r, i) => Object.assign({}, r, { Rang: String(i + 1) }));
-  if (eq) eq.innerHTML = ce.length ? prov + wcnlTable([
-    { t: '#', num: 1, f: r => `<b>${mcEsc(r.Rang)}</b>` },
-    ...mcColEvolution(ce, mc, 'Équipe'),
-    { t: 'Équipe', v: r => r['Équipe'], f: r => `<button type="button" class="mc-eq-btn" data-eq="${mcEsc(r['Équipe'])}" onclick="mcEquipeBasculer(this, 'wcnl')"><b>${mcEsc(r['Équipe'])}</b><span class="mc-eq-fl">▾</span></button>` },
-    { t: 'Pts', num: 1, f: r => `<b class="gta-pts">${mcEsc(r.Total)}</b>` },
-    { t: window.MC_LANG === 'en' ? 'W' : 'V', num: 1, f: r => mcEsc(r.Victoires) },
-    { t: 'Top 5', num: 1, f: r => mcEsc(r['Top 5']) },
-    ...mc.map(m => ({ t: 'M' + m, num: 1, f: r => mcEsc(r['M' + m] || '–') })),
-  ], ce, 'triable') : wcnlVide(WCNL_ATTENTE);
+  const mc = wcnlManchesCourues(), prov = mcBandeauProvisoire(WCNL.calendrier, mc), r = mcClassementPR('wcnl');
+  el.innerHTML = r.pilotes ? prov + r.pilotes : wcnlVide(WCNL_ATTENTE);
 }
 
 let _wcnlManche = null;
