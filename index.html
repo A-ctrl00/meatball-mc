@@ -8878,7 +8878,12 @@ function mcChargerHub() {
 let _mcOff = null, _mcOffDemande = false;
 function mcChargerOfficielles() {
   if (_mcOffDemande) return; _mcOffDemande = true;
-  fetch('data/officielles.json?' + Date.now()).then(r => r.ok ? r.json() : { courses: [] }).then(j => {
+  // cartes RacePulse + courses ajoutées à la main (captures iRacing), sans doublon de subsession
+  const lire = f => fetch(f + '?' + Date.now()).then(r => r.ok ? r.json() : { courses: [] }).catch(() => ({ courses: [] }));
+  Promise.all([lire('data/officielles.json'), lire('data/officielles-manuelles.json')]).then(([a, b]) => {
+    const vus = new Set((a.courses || []).map(c => c.subsession && c.subsession + '|' + c.pilote).filter(Boolean));
+    return { courses: (a.courses || []).concat((b.courses || []).filter(c => !vus.has(c.subsession + '|' + c.pilote))) };
+  }).then(j => {
     _mcOff = (j.courses || []).map(c => {
       const date = c.date ? new Date(c.date + 'T' + (c.heure || '12:00') + ':00Z') : null, lg = mcLongueurKm(c.circuit, c.moyen), t = c.tours || 0;
       return { off: true, date, pilote: c.pilote, type: 'Course officielle', serie: c.serie || '', circuit: c.circuit || '', voiture: c.voiture || '', tours: t,

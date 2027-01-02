@@ -1,0 +1,11 @@
+{
+  "note": "Courses officielles ajoutées à la main (captures des résultats iRacing), en plus des cartes RacePulse. Heures en GMT.",
+  "courses": [
+    { "pilote": "Sebastien Lorant", "date": "2026-12-23", "heure": "21:30", "serie": "Rookie Street Stock Series by Fanatec", "circuit": "Langley Speedway", "voiture": "Street Stock",
+      "subsession": "90966078", "sof": 895, "arrivee": 4, "depart": 7, "tours": 38, "ecart": "-2L", "dans_le_tour": false, "incidents": 0, "moyen": 18.270, "meilleur": 17.012, "cle": "90966078|Sebastien Lorant" },
+    { "pilote": "Sebastien Lorant", "date": "2026-12-23", "heure": "21:00", "serie": "Rookie Street Stock Series by Fanatec", "circuit": "Langley Speedway", "voiture": "Street Stock",
+      "subsession": "90965590", "sof": 1049, "arrivee": 7, "depart": 8, "tours": 39, "ecart": "-1L", "dans_le_tour": false, "incidents": 4, "moyen": 18.318, "meilleur": 17.153, "cle": "90965590|Sebastien Lorant" },
+    { "pilote": "Sebastien Lorant", "date": "2026-12-23", "heure": "20:30", "serie": "Rookie Street Stock Series by Fanatec", "circuit": "Langley Speedway", "voiture": "Street Stock",
+      "subsession": "90964449", "sof": 1027, "arrivee": 10, "depart": 5, "tours": 28, "ecart": "-12L", "dans_le_tour": false, "incidents": 12, "moyen": 21.238, "meilleur": 17.295, "statut": "Disconnected", "cle": "90964449|Sebastien Lorant" }
+  ]
+}
