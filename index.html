@@ -3243,6 +3243,21 @@
   .mc-lpr-zone { --lpr-rgb: 236,7,196; --lpr-c: #EC07C4; --lpr-c2: #FF8AD8; --orange: #EC07C4; --btn: #FF4FA0; --mb-or: #EC07C4; --mb-or2: #FF8AD8; }
   body.mc-theme-wcnl .mc-lpr-zone { --lpr-rgb: 30,168,255; --lpr-c: #1EA8FF; --lpr-c2: #8FD3FF; --orange: #1EA8FF; --btn: #FB6204; --mb-or: #1EA8FF; --mb-or2: #8FD3FF; }
   @media (max-width: 640px) { :is(#tab-gta, #tab-wcnl) .mc-lpr-zone .pr-detail { padding-left: 12px; } :is(#tab-gta, #tab-wcnl) .mc-lpr-zone .row.pr-row { padding: 12px 10px; } }
+
+  /* Power Ranking (équipe et ligues) : rangs plus gros ; sur écran large, nom en grand et infos à sa droite */
+  :is(#tab-ranking, #tab-gta, #tab-wcnl) .board .row.pr-row .pos { font-size: 50px !important; line-height: 1; }
+  :is(#tab-ranking, #tab-gta, #tab-wcnl) .board .row.pr-row .pos .pr-evo { font-size: 12px; }
+  @media (min-width: 1100px) {
+    :is(#tab-ranking, #tab-gta, #tab-wcnl) .board .row.pr-row { grid-template-columns: 140px 1fr 150px; }
+    :is(#tab-ranking, #tab-gta, #tab-wcnl) .board .row.pr-row .pos { font-size: 64px !important; }
+    :is(#tab-ranking, #tab-gta, #tab-wcnl) .board .row.pr-row .pr-txt { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+    :is(#tab-ranking, #tab-gta, #tab-wcnl) .board .row.pr-row .driver-name { font-size: 30px !important; padding: 4px 18px !important; margin: 0 !important; }
+    :is(#tab-ranking, #tab-gta, #tab-wcnl) .board .row.pr-row .pr-stats { margin-top: 0; }
+    :is(#tab-ranking, #tab-gta, #tab-wcnl) .board .row.pr-row .score { font-size: 44px !important; }
+    :is(#tab-ranking, #tab-gta, #tab-wcnl) .board .row.pr-row .pr-voit { width: 230px; height: 110px; }
+    :is(#tab-ranking, #tab-gta, #tab-wcnl) .board .row.pr-row .pr-qui { gap: 26px; }
+  }
+  @media (min-width: 1500px) { :is(#tab-ranking, #tab-gta, #tab-wcnl) .board .row.pr-row .pr-voit { width: 290px; height: 130px; } }
 </style>
 </head>
 <body>
