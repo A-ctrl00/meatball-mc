@@ -33,6 +33,7 @@ jobs:
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
           RACE_RESULTS_CHANNEL: ${{ vars.RACE_RESULTS_CHANNEL || secrets.RACE_RESULTS_CHANNEL }}
           DEBUG: ${{ inputs.apercu == 'debug' && 'oui' || 'non' }}
+          OMP_THREAD_LIMIT: '1'
         run: python3 outils/officielles.py
       - name: Aperçu (sur la branche apercus)
         if: inputs.apercu == 'oui' || inputs.apercu == 'debug'
