@@ -106,6 +106,7 @@ def main():
         if m['id'] in IDS_DEBUG:
             from officielles_lecture import _ocr
             os.makedirs('debug_img', exist_ok=True); im.save(f"debug_img/{m['id']}.png")
+            for k, part in r['parts'].items(): part.save(f"debug_img/{m['id']}_p{k}.png")
         with tempfile.NamedTemporaryFile(suffix='.png', delete=False) as f: im.save(f.name)
         if m['id'] in IDS_DEBUG: open(f"debug_img/{m['id']}.txt", 'w').write(_ocr(f.name))
         a_lire.append((pool.submit(lire, f.name), f.name, m, r['pilote']))
