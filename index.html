@@ -8640,7 +8640,9 @@ function mcFusionOfficielles(ls) {
       if (!c[6]) return true;
       const [h, m] = c[6].split(':').map(Number); return Math.abs(h * 60 + m - hOff) <= 150;
     });
-    const code = cal ? cal[1] : ligueSerie;
+    // série d'une ligue (IFRN) sans course correspondante dans le Sheet : ni ajoutée, ni comptée en officielle (décision d'Alexis)
+    if (ligueSerie && !cal) { window._mcOffLies.add(i); return; }
+    const code = cal ? cal[1] : null;
     if (code && !ls.concat(extra).some(l => mcCleNom(l.pilote) === k && l.ligue === code && jour(l.date) === jour(o.date) && (!l.circuit || !o.circuit || mcMemeCircuitNom(l.circuit, o.circuit)))) {
       extra.push({ date: o.date, dateTxt: o.date.toLocaleDateString('fr-FR'), pilote: o.pilote, ligue: code, pos: o.pos, qual: o.qual, nq: false,
         tour: o.tourLeader, x: o.x, circuit: cal ? cal[3] : o.circuit, voiture: o.voiture, pts: NaN, km: o.km, tours2: o.tours, kmEst: false, sec: o.sec || null, source: 'RacePulse' });
