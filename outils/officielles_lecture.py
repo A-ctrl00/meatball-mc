@@ -86,6 +86,30 @@ def _dans_le_tour(ecart):
     if not ecart: return None
     return not re.search(r'lap|tour', ecart, re.I)
 
+def _jaunes(im, tours):
+    """Tours sous drapeau jaune : repères jaunes de la bande « Events » sous le graphique des positions (un repère par tour)."""
+    if not tours: return set()
+    im = im.convert('RGB'); W, H = im.size; px = im.load()
+    jaune = lambda p: p[0] > 200 and p[1] > 170 and p[2] < 140
+    fond = lambda p: abs(p[0] - 34) < 8 and abs(p[1] - 28) < 8 and abs(p[2] - 39) < 8
+    for y in range(H // 4, H - 20, 3):
+        xs = [x for x in range(0, W, 2) if jaune(px[x, y])]
+        # un repère : trait jaune vertical d'au moins 30 px, dans une ligne au fond sombre sur plus de la moitié de la largeur
+        xs = [x for x in xs if all(jaune(px[x, yy]) for yy in range(y, y + 30, 5))]
+        if not xs: continue
+        cols = [x for x in range(W) if fond(px[x, y + 15]) or jaune(px[x, y + 15])]
+        if len(cols) < W * .5: continue
+        yy = y + 15; x0, x1 = cols[0], cols[-1] + 1
+        larg = (x1 - x0) / tours; res = set(); x = x0
+        while x < x1:
+            if jaune(px[x, yy]):
+                d = x
+                while x < x1 and jaune(px[x, yy]): x += 1
+                res.add(int(((d + x) / 2 - x0) / larg) + 1)
+            x += 1
+        return res
+    return set()
+
 def lire(chemin):
     t = _ocr(chemin)
     t = '\n'.join((l.split(':', 1)[0] + ':' + _chiffres(l.split(':', 1)[1])) if ':' in l and re.match(r'\s*(Split|Entries|Length|SoF|Laps|Result|Gap|Best|Pace|Avg|iRating|Incident)', l) else l for l in t.splitlines())
@@ -136,11 +160,23 @@ def lire(chemin):
         c = re.sub(r'[^\w()\'.&-]+$', '', c).replace('Soeedway', 'Speedway').replace('Soeed', 'Speed')
         d['circuit'] = c.strip()
     # pénalités (bloc RACE INCIDENTS) : meatball = réparations obligatoires, Lucky Dog, renvoi en fond de peloton, drapeaux noirs
+    # règles d'Alexis : Repairs needed = meatball ; Lucky Dog ; Passing on the inside = drapeau noir ;
+    # excès de vitesse aux stands ou sortie des stands dangereuse = drapeau noir, ou renvoi en fond de peloton (EOL) si c'est sous drapeau jaune ;
+    # Post-race (tours retirés après l'arrivée) : pas un drapeau
     pen = re.findall(r'Penalty:\s*(.+)', t)
-    d['meatball'] = sum(1 for x in pen if re.search(r'repair', x, re.I))
-    d['lucky_dog'] = sum(1 for x in pen if re.search(r'lucky', x, re.I))
-    d['eol'] = sum(1 for x in pen if re.search(r'end of|\beol\b|back of|tail', x, re.I))
-    d['noirs'] = sum(1 for x in pen if re.search(r'drive|stop|speed|black|time', x, re.I) and not re.search(r'repair|lucky', x, re.I))
+    jaunes = _jaunes(Image.open(chemin), d.get('tours'))
+    d['tours_jaunes'] = sorted(jaunes)
+    d['meatball'] = d['lucky_dog'] = d['eol'] = d['noirs'] = 0
+    for x in pen:
+        if re.search(r'repair', x, re.I): d['meatball'] += 1
+        elif re.search(r'lucky', x, re.I): d['lucky_dog'] += 1
+        elif re.search(r'post.?race', x, re.I): continue
+        elif re.search(r'end of|\beol\b|back of|tail|drop', x, re.I): d['eol'] += 1
+        elif re.search(r'pit', x, re.I):
+            tl = re.search(r'L\s?(\d+)', x)
+            if tl and any(abs(int(tl.group(1)) - j) <= 2 for j in jaunes): d['eol'] += 1
+            else: d['noirs'] += 1
+        else: d['noirs'] += 1
     if d['tours'] and d['duree_s'] and d['tours'] > 20 and d['duree_s'] / d['tours'] < 8: d['tours'] = int(str(d['tours'])[:-1])
     from circuits_connus import normaliser
     d['circuit'] = normaliser(d['circuit'])
@@ -149,7 +185,9 @@ def lire(chemin):
     # lignes du panneau RACE INCIDENTS, plus fiables que le comptage des cases quand elles sont lues
     def nb_l(motif):
         m = re.search(motif + r'\s*:?\s*(.+)', t, re.I)
-        return len(re.findall(r'L\s?\d+', m.group(1))) if m else None
+        if not m: return None
+        plus = re.search(r'\+\s?(\d+)\s*more', m.group(1))
+        return len(re.findall(r'L\s?\d+', m.group(1))) + (int(plus.group(1)) if plus else 0)
     for cle, motif in (('contacts', r'Car Contact'), ('sorties', r'Off Track'), ('contacts_murs', r'(?:Wall|Contact)(?! *Car)')):
         v = nb_l(motif)
         if v is not None and cle in d: d[cle] = v

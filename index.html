@@ -6085,7 +6085,7 @@ function mcHistorique(lignes, num) {
     const o = s[n] = s[n] || { Pilote: n, saisons: new Set(), courses: 0, v: 0, p2: 0, p3: 0, p5: 0, p10: 0, pos: [], tours: 0, tet: 0, km: 0, kmTete: 0, inc: 0, dnf: 0,
       propres: 0, mt: 0, pts: 0, serieTop10: 0, maxTop10: 0, sansVic: 0, maxSansVic: 0, pires: 0, gagnees: 0, perdues: 0,
       parPos: {}, milieu: 0, diesel: 0, holdup: 0, douche: 0, voleur: null, margeMin: null, margeMax: null, chronoInutile: 0, serieTour: 0, comptable: 0,
-      serie0: 0, saint: 0, carnage: 0, miracule: null, miraculeX: 0, circ: {}, pits: 0, num: '', temps: 0, poles: 0, fondGrille: 0 };
+      serie0: 0, saint: 0, carnage: 0, sorties: 0, miracule: null, miraculeX: 0, circ: {}, pits: 0, num: '', temps: 0, poles: 0, fondGrille: 0 };
     const pos = num(r.Position), km = mcKmCircuit(x.circuit), tours = num(r.Tours) || 0, tet = num(r['Tours en tête']) || 0;
     if (!x.horsSaison) o.saisons.add(x.saison); o.courses++;
     if (pos) {
@@ -6095,6 +6095,7 @@ function mcHistorique(lignes, num) {
     o.serieTop10 = pos && pos <= 10 ? o.serieTop10 + 1 : 0; o.maxTop10 = Math.max(o.maxTop10, o.serieTop10);
     // série sans victoire comptée seulement après une première victoire (o.v = victoires déjà acquises)
     o.sansVic = pos === 1 ? 0 : (o.v > 0 ? o.sansVic + 1 : 0); o.maxSansVic = Math.max(o.maxSansVic, o.sansVic);
+    o.sorties += mcSortiesParTour(r['Incidents par tour']);
     o.tours += tours; o.tet += tet; o.km += tours * km; o.kmTete += tet * km; o.inc += num(r['Incidents (x)']) || 0;
     if (r.Statut && !/running|en course|termin/i.test(r.Statut)) o.dnf++;
     if (num(r.Bonus) > 0 && !num(r['Pénalités'])) o.propres++;
@@ -6244,6 +6245,7 @@ function mcHistoriqueHTML(st, lien, fenetre, lg) {
     ['😇', 'L\'enfant de chœur', 'le plus de courses propres', 'propres', false, o => pl(o.propres, 'course propre', 'courses propres')],
     ['🌈', 'L\'éternel optimiste', 'le plus de courses sans jamais avoir gagné', 'sansVictoire', false, o => pl(o.sansVictoire, 'course', 'courses') + ' sans gagner', 1, o => o.v === 0],
     ['🏜️', 'La traversée du désert', 'le plus de courses depuis sa dernière victoire', 'sansVic', false, o => pl(o.sansVic, 'course') + ' depuis sa dernière victoire', 1, o => o.v > 0],
+    ['🚜', 'Le tout-terrain', 'le plus de sorties de piste (1x) cumulées', 'sorties', false, o => pl(o.sorties, 'sortie de piste', 'sorties de piste')],
     ['🛡️', 'L\'ami des assureurs', 'le plus de X au total', 'inc', false, o => `${o.inc} x`],
     ['💥', 'Le kamikaze', 'le plus de X par course (2 courses minimum)', 'xParCourse', false, o => `${f1(o.xParCourse)} x par course`, 2],
     ['🔧', 'Le client préféré du garage', 'le plus d\'abandons', 'dnf', false, o => pl(o.dnf, 'abandon')],
@@ -8625,7 +8627,7 @@ function mcDistanceCourse(l) {
     const r = m && L.resultats.find(x => String(x.Manche) === String(m.Manche) && mcCleNom(x.Pilote) === mcCleNom(l.pilote));
     if (r) {
       const t = parseInt(r.Tours, 10);
-      l.mene = parseInt(r['Tours en tête'], 10) || 0; l.arrets = parseInt(r['Arrêts'], 10); l.statut = String(r.Statut || '').trim();
+      l.mene = parseInt(r['Tours en tête'], 10) || 0; l.arrets = parseInt(r['Arrêts'], 10); l.sorties = mcSortiesParTour(r['Incidents par tour']); l.statut = String(r.Statut || '').trim();
       l.posTours = String(r['Positions par tour'] || '').split(',').map(v => parseInt(v, 10) || null);
       const nm = v => parseFloat(String(v || '').replace(',', '.')) || 0;
       const tm = nm(r['Tour moyen (s)']) || nm(r['Meilleur tour (s)']) * 1.04;
@@ -8644,6 +8646,13 @@ function mcDistanceCourse(l) {
 const mcKm = v => v === null || isNaN(v) ? '–' : Math.round(v).toLocaleString('fr-FR') + ' km';
 
 // ===== Stats de l'équipe : tous les résultats de RESULTATS LIGUE, filtrables et regroupables =====
+// Sorties de piste (1x) dans « Incidents par tour » des ligues : « 12:+1 » (Optima Control) ou « 11:sortie de piste » (repris d'iRacing)
+function mcSortiesParTour(v) {
+  let n = 0;
+  String(v || '').split(';').forEach(x => { const m = x.match(/^\s*\d+\s*:\s*(.+)$/); if (!m) return;
+    const e = m[1].trim(); if (/^\+?1\s*x?$/i.test(e)) n++; else n += (e.match(/sortie de piste|off track/gi) || []).length; });
+  return n;
+}
 function mcStatsLignesFeuille() {
   const nb = v => { const n = parseInt(String(v || '').trim(), 10); return isNaN(n) ? null : n; };
   return mcLigneRows().map(r => {
@@ -8681,7 +8690,7 @@ function mcStatsLignes() {
       ajout.push({ date, dateTxt: r.Date, pilote, ligue: code, pos: parseInt(r.Position, 10) || null, qual: parseInt(r['Départ'], 10) || null, nq: false,
         tour: t > 0 && t >= (maxTours[r.Manche + '|' + r.Date] || 0), x: nm(r['Incidents (x)']), circuit, voiture: '', pts: NaN,
         km: lg ? t * lg : 0, tours2: t, kmEst: false, sec: tm > 0 ? t * tm : (lg ? t * mcTourEstime(lg) : 0),
-        posTours: String(r['Positions par tour'] || '').split(',').map(v => parseInt(v, 10) || null), mene: parseInt(r['Tours en tête'], 10) || 0, arrets: parseInt(r['Arrêts'], 10), statut: String(r.Statut || '').trim(), test: /^-?\d+$/.test(String(r.Manche)) ? Number(r.Manche) < 1 : true });
+        posTours: String(r['Positions par tour'] || '').split(',').map(v => parseInt(v, 10) || null), mene: parseInt(r['Tours en tête'], 10) || 0, arrets: parseInt(r['Arrêts'], 10), sorties: mcSortiesParTour(r['Incidents par tour']), statut: String(r.Statut || '').trim(), test: /^-?\d+$/.test(String(r.Manche)) ? Number(r.Manche) < 1 : true });
     });
   });
   const tous = ls.concat(ajout);
@@ -8712,6 +8721,7 @@ function mcFusionOfficielles(ls) {
       if (lie.qual === null && o.qual) lie.qual = o.qual;
       if (lie.pos === null && o.pos) lie.pos = o.pos;
       if (!lie.voiture && o.voiture) lie.voiture = o.voiture;
+      if (!lie.sorties && o.sorties) lie.sorties = o.sorties;
       window._mcOffLies.add(i); return;
     }
     const hOff = o.date.getHours() * 60 + o.date.getMinutes();
@@ -8725,7 +8735,7 @@ function mcFusionOfficielles(ls) {
     const code = cal ? cal[1] : null;
     if (code && !ls.concat(extra).some(l => mcCleNom(l.pilote) === k && l.ligue === code && jour(l.date) === jour(o.date) && (!l.circuit || !o.circuit || mcMemeCircuitNom(l.circuit, o.circuit)))) {
       extra.push({ date: o.date, dateTxt: o.date.toLocaleDateString('fr-FR'), pilote: o.pilote, ligue: code, pos: o.pos, qual: o.qual, nq: false,
-        tour: o.tourLeader, x: o.x, circuit: cal ? cal[3] : o.circuit, voiture: o.voiture, pts: NaN, km: o.km, tours2: o.tours, kmEst: false, sec: o.sec || null, source: 'RacePulse' });
+        tour: o.tourLeader, x: o.x, circuit: cal ? cal[3] : o.circuit, voiture: o.voiture, pts: NaN, km: o.km, tours2: o.tours, kmEst: false, sec: o.sec || null, sorties: o.sorties || 0, source: 'RacePulse' });
       window._mcOffLies.add(i);
     }
   });
@@ -9060,6 +9070,7 @@ function mcPantheon(ls, opt) {
       serieTour: mcSerieMax(g, l => l.tour), serieT10: mcSerieMax(g, l => l.pos !== null && l.pos <= 10), serie0X: mcSerieMax(g, l => l.x === 0),
       courTour: mcSerieCour(g, l => l.tour), courT10: mcSerieCour(g, l => l.pos !== null && l.pos <= 10), cour0X: mcSerieCour(g, l => l.x === 0),
       gainTot: g.filter(l => l.pos !== null && l.qual !== null).reduce((s, l) => s + (l.qual - l.pos), 0),
+      sorties: g.reduce((s, l) => s + (l.sorties || 0), 0),
       premiere: Math.min(...g.map(l => l.date.getTime())), mene: gta.reduce((s, l) => s + (l.mene || 0), 0),
       arrets: gta.filter(l => !isNaN(l.arrets)).reduce((s, l) => s + l.arrets, 0), nGta: gta.length,
       moyArrets: gta.filter(l => !isNaN(l.arrets)).length ? gta.filter(l => !isNaN(l.arrets)).reduce((s, l) => s + l.arrets, 0) / gta.filter(l => !isNaN(l.arrets)).length : null };
@@ -9078,6 +9089,7 @@ function mcPantheon(ls, opt) {
     ['🧼', 'Les plus propres', 'X par course', p => p.n >= 5 ? p.x : null, p => `${mcF1(p.x)} X / course`, 1],
     ['😇', 'Les sans-faute', 'courses à 0 X', p => p.zeroX || null, p => `${p.zeroX} course${p.zeroX > 1 ? 's' : ''} à 0 X`],
     ['💥', 'Les casse-cous', 'X au total', p => p.xTot || null, p => `${p.xTot} X`],
+    ['🚜', 'Les tout-terrain', 'sorties de piste (1x) cumulées', p => p.sorties || null, p => `${p.sorties} sortie${p.sorties > 1 ? 's' : ''} de piste`],
     ['🫡', 'Toujours là à la fin', '% dans le tour', p => p.n >= 5 ? p.tour : null, p => mcPct(p.tour)],
     ['🔗', 'Les séries dans le tour', 'courses d\'affilée dans le tour', p => p.serieTour || null, p => `${p.serieTour} d'affilée${mcSerieEtat(p.serieTour, p.courTour)}`],
     ['🔥', 'Les séries top 10', 'top 10 d\'affilée', p => p.serieT10 || null, p => `${p.serieT10} d'affilée${mcSerieEtat(p.serieT10, p.courT10)}`],
@@ -9090,8 +9102,8 @@ function mcPantheon(ls, opt) {
     ['🕰️', 'Les anciens', 'première course', p => -p.premiere, p => `depuis le ${new Date(p.premiere).toLocaleDateString('fr-FR')}`]
   ];
   if (opt.hub) { // Panthéon global : les km et tours des sessions Optima Hub (practices, qualifs…) en plus
-    opt.hub.forEach(h => { let p = P.find(x => x.k === h.pilote); if (!p) { p = { k: h.pilote, km: 0, toursP: 0, n: null, circuits: null, ligues: null, voitures: 0, premiere: h.date.getTime() }; P.push(p); }
-      p.km += h.km || 0; p.toursP += h.tours || 0; p.premiere = Math.min(p.premiere, h.date.getTime()); });
+    opt.hub.forEach(h => { let p = P.find(x => x.k === h.pilote); if (!p) { p = { k: h.pilote, km: 0, toursP: 0, n: null, circuits: null, ligues: null, voitures: 0, sorties: 0, premiere: h.date.getTime() }; P.push(p); }
+      p.km += h.km || 0; p.sorties = (p.sorties || 0) + (h.sorties || 0); p.toursP += h.tours || 0; p.premiere = Math.min(p.premiere, h.date.getTime()); });
   }
   const catOk = opt.global ? cat.filter(c => !['Les comptables', 'Les meneurs', 'Les abonnés des stands'].includes(c[1])) : cat;
   const kicker = opt.global ? 'Panthéon global' : 'Panthéon des courses de ligue';
@@ -9157,7 +9169,7 @@ function mcRenderStats() {
   // Panthéon global : ligue + courses officielles RacePulse + sessions Optima Hub
   const hubG = mcHubSansDoublon(tout);
   const offG = mcStatsFiltre(hubG.filter(h => h.off).map(o => ({ pilote: o.pilote, date: o.date, dateTxt: o.date.toLocaleDateString('fr-FR'), ligue: 'Courses officielles', circuit: o.circuit, voiture: o.voiture,
-    pos: o.pos, qual: o.qual, x: o.x, tour: o.tourLeader, km: o.km, tours2: o.tours, pts: NaN })));
+    pos: o.pos, qual: o.qual, x: o.x, tour: o.tourLeader, km: o.km, tours2: o.tours, sorties: o.sorties || 0, pts: NaN })));
   const hubS = mcStatsFiltre(hubG.filter(h => !h.off).map(h => ({ ...h, ligue: 'Optima Hub' })));
   const pantheonG = mcPantheon(ls.concat(offG), { global: true, hub: hubS });
   // records (au moins 5 courses pour les moyennes)
