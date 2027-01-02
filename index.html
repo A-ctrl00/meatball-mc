@@ -3067,6 +3067,10 @@
   /* Stats équipe : classement complet d'une catégorie du Panthéon */
 
   .mc-pan-fiche { width: min(640px, 100%); flex-direction: column; padding: 26px 24px 22px; }
+  .mc-st-fiche { width: min(1240px, 100%); }
+  .mc-st-fiche .gta-scroll { max-height: 70vh; overflow: auto; }
+  #mcStats .gta-table tbody tr:has(.mc-st-det) { cursor: pointer; }
+  #mcStats .gta-table tbody tr:has(.mc-st-det):hover td { background: rgba(255,109,26,.12); }
   .mc-pan-fiche .mc-pan-tete h2 { margin: 2px 0 0; font: italic 900 30px/1.05 'Outfit', sans-serif; background: linear-gradient(90deg, #FF8A3D, #FF6D1A); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .mc-pan-fiche .mc-pan-liste { max-height: 62vh; padding-right: 4px !important; }
   .mc-pan-fiche .mc-pan-liste li { border: 1px solid rgba(255,255,255,.06); }
@@ -8768,6 +8772,39 @@ function mcStatsKpis(a) {
 }
 let _mcStGroupe = 'pilote';
 const MC_ST_GROUPES = { pilote: 'Pilote', circuit: 'Circuit', voiture: 'Voiture', ligue: 'Ligue' };
+// Classement par circuit, voiture ou ligue : un clic sur la ligne ouvre le détail des pilotes (même DA que les affiches)
+document.addEventListener('click', e => {
+  const tr = e.target.closest('#mcStats .gta-table tbody tr'); if (!tr || e.target.closest('a')) return;
+  const a = tr.querySelector('.mc-st-det'); if (a) a.click();
+});
+function mcStDetail(k) {
+  const g = (window._mcStGroupesData || {})[k]; if (!g) return;
+  const parP = {}; g.forEach(l => (parP[l.pilote] = parP[l.pilote] || []).push(l));
+  const rows = Object.entries(parP).map(([n, ls]) => ({ k: n, ...mcStatsAgg(ls) })).sort((a, b) => b.n - a.n || (a.moyPos ?? 99) - (b.moyPos ?? 99));
+  const t = gtaTable([
+    { t: 'Pilote', f: r => `<a class="gta-lien" href="#" onclick="mcEtapeFermer();mcOuvrirPilote(${mcEsc(JSON.stringify(r.k))});return false">${mcEsc(r.k)}</a>`, v: r => r.k },
+    { t: 'Courses', num: 1, f: r => r.n, v: r => r.n },
+    { t: 'Km', num: 1, f: r => mcKm(r.km), v: r => r.km },
+    { t: 'Tours', num: 1, f: r => Math.round(r.toursP).toLocaleString('fr-FR'), v: r => r.toursP },
+    { t: 'Vict.', num: 1, f: r => r.v || '–', v: r => r.v },
+    { t: 'Podiums', num: 1, f: r => r.pod || '–', v: r => r.pod },
+    { t: 'Top 5', num: 1, f: r => r.t5 || '–', v: r => r.t5 },
+    { t: 'Top 10', num: 1, f: r => r.t10 || '–', v: r => r.t10 },
+    { t: 'Meilleur', num: 1, f: r => r.best ? 'P' + r.best : '–', v: r => r.best ?? '' },
+    { t: 'Arrivée moy.', num: 1, f: r => mcF1(r.moyPos), v: r => r.moyPos ?? '' },
+    { t: 'Qualif moy.', num: 1, f: r => mcF1(r.moyQ), v: r => r.moyQ ?? '' },
+    { t: 'Places +/-', num: 1, f: r => mcGainTxt(r.gain), v: r => r.gain ?? '' },
+    { t: 'Dans le tour', num: 1, f: r => mcPct(r.tour), v: r => r.tour ?? '' },
+    { t: 'X moy.', num: 1, f: r => mcF1(r.x), v: r => r.x ?? '' }
+  ], rows, 'triable');
+  let m = document.getElementById('mcEtapeModal');
+  if (!m) { mcEtapeOuvrir(0); mcEtapeFermer(); m = document.getElementById('mcEtapeModal'); }
+  const nom = _mcStGroupe === 'ligue' ? mcNomLigue(k) : k, ic = { circuit: '🏁', voiture: '🏎️', ligue: '🏆' }[_mcStGroupe] || '📊';
+  m.innerHTML = `<div class="mc-cal-modal-in mc-etape-fiche mc-pan-fiche mc-st-fiche" role="dialog" aria-modal="true"><button type="button" class="mc-cal-modal-x" aria-label="Fermer" onclick="mcEtapeFermer()">×</button>
+    <div class="mc-pan-tete"><span class="ico">${ic}</span><div><span class="mc-voy-k">Classement par ${MC_ST_GROUPES[_mcStGroupe].toLowerCase()} · courses de ligue</span><h2>${mcEsc(nom)}</h2><p>${g.length} course${g.length > 1 ? 's' : ''} · ${rows.length} pilote${rows.length > 1 ? 's' : ''} · clique sur un titre pour trier</p></div></div>
+    ${t}</div>`;
+  m.classList.add('open'); document.body.style.overflow = 'hidden';
+}
 function mcStatsFiltre(ls) {
   const v = id => (document.getElementById(id) || {}).value || '';
   const f = { pilote: v('mcStPilote'), ligue: v('mcStLigue'), circuit: v('mcStCircuit'), voiture: v('mcStVoiture'), annee: v('mcStAnnee') };
@@ -9164,8 +9201,9 @@ function mcRenderStats() {
   const groupes = {};
   ls.forEach(l => { const k = l[_mcStGroupe] || '–'; (groupes[k] = groupes[k] || []).push(l); });
   const lignes = Object.entries(groupes).map(([k, g]) => ({ k, ...mcStatsAgg(g) })).sort((x, y) => y.n - x.n);
+  window._mcStGroupesData = groupes;
   const nomG = k => _mcStGroupe === 'pilote' ? `<a class="gta-lien" href="#" onclick="mcOuvrirPilote(${mcEsc(JSON.stringify(k))});return false">${mcEsc(k)}</a>`
-    : _mcStGroupe === 'ligue' ? mcEsc(mcNomLigue(k)) : mcEsc(k);
+    : `<a class="gta-lien mc-st-det" href="#" onclick="mcStDetail(${mcEsc(JSON.stringify(k))});return false">${mcEsc(_mcStGroupe === 'ligue' ? mcNomLigue(k) : k)}</a>`;
   const table = gtaTable([
     { t: MC_ST_GROUPES[_mcStGroupe], f: r => nomG(r.k), v: r => r.k },
     { t: 'Courses', num: 1, f: r => r.n, v: r => r.n },
