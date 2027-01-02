@@ -1,0 +1,69 @@
+= Thomas Daries
+
+Finish P18 - Qualifying P15
+NASCAR Class A Series - Rockingham Speedway es
+2027-01-01 22:30 GMT - Clear * 18 °C * Wind 15 km/h<N
+
+EVENT PERFORMANCE
+
+Split: 1/2 Result: P15 > P18 (-3)
+Entries: 22 Gap: +G Laps
+
+Length: 5im 40s Best lap: 22.519
+
+SoF: $535 Pace: 24.582
+
+Laps: 119 Avg lap: 26.100
+
+Car: Mustang NG Q lap: a
+
+RATINGS
+
+iRating: 5308 > 5213 (-95)
+Safety: A 4.99 > A 4.82 (-0.17)
+Incidents: 10
+
+Consistency: 24.46%
+
+Variation: +6.052s
+
+Grade: Poor
+
+RACE INCIDENTS
+
+Incident points: 10
+
+Car Contact: L2, L98, L118
+Contact: L98
+
+Black Flag: L112
+
+Invalid: L112
+
+Penalty: Lucky Dog L28
+Penalty: Repairs needed L112
+
+POSITION OVER LAPS @ Pit stop
+
+Lap 1 yA0) 40 60 80 100 119
+
+LAP TIME TREND @Pit Contact W@Caution [\Nolaptime
+
+Lap 1 yA0) 40 60 80 100 119
+
+RACE ANALYSIS
+
+CONSISTENCY PACE TREND LOST TO INCIDENTS PIT STOPS
+
++0.36 s 0.3 s slower 9.9s x2
+
+spread of clean laps 2nd half vs 1st half over 2 laps 1m 11s in the pits
+
+BIGGEST LOSSES vs the laps around it
+
+® Lap 116  slowlap, no incident recorded +38.1 5S
+
+@® Lap 117  slowlap, no incident recorded +38.0 5S
+
+® Lap 16 © slowlap, no incident recorded +11.5 Ss
++3 more laps lost time 11.2 s in total
