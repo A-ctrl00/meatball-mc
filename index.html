@@ -8714,7 +8714,7 @@ function mcChargerOfficielles() {
       const date = c.date ? new Date(c.date + 'T' + (c.heure || '12:00') + ':00Z') : null, lg = mcLongueurKm(c.circuit, c.moyen), t = c.tours || 0;
       return { off: true, date, pilote: c.pilote, type: 'Course officielle', serie: c.serie || '', circuit: c.circuit || '', voiture: c.voiture || '', tours: t,
         km: lg ? t * lg : (c.moyen ? t * c.moyen / 3600 * 150 : 0), mt: c.moyen ? c.moyen / 1.04 : (c.meilleur || 0), x: c.incidents || 0, pos: c.arrivee || null, qual: c.depart || null,
-        tourLeader: !!c.dans_le_tour, contacts: c.contacts || 0, sorties: c.sorties || 0, arrets: c.arrets, perdu: c.perdu_incidents || 0, sec: c.duree_s || null, meatball: 0, noir: 0, eol: 0 };
+        tourLeader: !!c.dans_le_tour, contacts: c.contacts || 0, sorties: c.sorties || 0, arrets: c.arrets, perdu: c.perdu_incidents || 0, sec: c.duree_s || null, meatball: c.meatball || 0, noir: c.noirs || 0, eol: c.eol || 0, luckyDog: c.lucky_dog || 0 };
     }).filter(c => c.date && !isNaN(c.date));
     try { mcRenderStats(); } catch (e) {}
   }).catch(() => { _mcOff = []; });
@@ -8890,6 +8890,11 @@ function mcStatsFun(km, ls, hub) {
   // temps réellement passé à rouler : tours × tour moyen (GTA, WCNL), tours × meilleur tour (Optima Hub), sinon tours × temps au tour estimé
   const secHub = h => h.sec ? h.sec : h.tours && h.mt ? h.tours * h.mt * 1.04 : (h.km || 0) / 190 * 3600;
   const off = hub.filter(h => h.off);
+  // drapeaux : ceux comptés par Optima Hub, plus ceux des cartes RacePulse des courses qu'Optima Hub n'a pas vues
+  const vuHub = new Set((_mcHub || []).filter(h => /course|race/i.test(h.type)).map(h => mcCleNom(h.pilote) + '|' + h.date.toDateString()));
+  const offSeul = (_mcOff || []).filter(o => !vuHub.has(mcCleNom(o.pilote) + '|' + o.date.toDateString()));
+  const drap = k => (_mcHub || []).reduce((s, h) => s + (h[k] || 0), 0) + offSeul.reduce((s, o) => s + (o[k] || 0), 0);
+  const luckyDogs = (_mcOff || []).reduce((s, o) => s + (o.luckyDog || 0), 0);
   const heures = (ls.reduce((s, l) => s + (l.sec || 0), 0) + hub.reduce((s, h) => s + secHub(h), 0)) / 3600;
   const xTot = ls.reduce((s, l) => s + (isNaN(l.x) ? 0 : l.x), 0) + hub.reduce((s, h) => s + h.x, 0);
   const essence = km / 1.9; // une NASCAR consomme environ 1 litre tous les 1,9 km
@@ -8906,14 +8911,15 @@ function mcStatsFun(km, ls, hub) {
     ['⏱️', n(heures), 'heures passées à rouler pour ' + n(tours) + ' tours bouclés (' + n(heures / 24) + ' jours non-stop)', 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Stopwatch%2C_1810201155%2C_ako.jpg/960px-Stopwatch%2C_1810201155%2C_ako.jpg'],
     ['⛽', n(essence), 'litres d\'essence virtuelle', 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/Jim_Beam_Pit_Stop_%28395563737%29.jpg/960px-Jim_Beam_Pit_Stop_%28395563737%29.jpg'],
     ['🛞', n(pneus), 'pneus usés jusqu\'à la corde', 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/NASCAR_Goodyear_Eagles_%287160044492%29.jpg/960px-NASCAR_Goodyear_Eagles_%287160044492%29.jpg'],
-    ['🟠', n((_mcHub || []).reduce((s, h) => s + h.meatball, 0)), 'drapeaux meatball reçus', 'assets/stats/drapeau-meatball.jpg'],
-    ['🏴', n((_mcHub || []).reduce((s, h) => s + h.noir, 0)), 'drapeaux noirs (drive-through, stop and go)', 'assets/stats/drapeau-noir.jpg'],
-    ['🔙', n((_mcHub || []).reduce((s, h) => s + h.eol, 0)), 'renvois en fond de peloton (EOL)', 'assets/circuits/bowman-gray.jpg'],
+    ['🟠', n(drap('meatball')), 'drapeaux meatball reçus', 'assets/stats/drapeau-meatball.jpg'],
+    ['🏴', n(drap('noir')), 'drapeaux noirs (drive-through, stop and go)', 'assets/stats/drapeau-noir.jpg'],
+    ['🔙', n(drap('eol')), 'renvois en fond de peloton (EOL)', 'assets/circuits/bowman-gray.jpg'],
     ['💥', n(xTot), 'X récoltés', 'assets/gta-news-auto-club-accrochage.jpg'],
     ['📈', n(gain), 'places gagnées en course', 'assets/circuits/michigan.jpg'],
     ['🍝', n(km * 1000 / 0.25 / 500), 'paquets de spaghettis de 500 g (' + n(km * 1000 / 0.25 / 1e6) + ' millions de spaghettis de 25 cm mis bout à bout)', 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Spaghetti2.jpg/960px-Spaghetti2.jpg'],
     ['🍾', n(podiums), 'bouteilles de champagne sabrées (une par podium, dont ' + n(victoires) + ' pour une victoire)', 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/TSM_-_Kyle_Busch_-_2015_-_Stierch_-_06.jpg/960px-TSM_-_Kyle_Busch_-_2015_-_Stierch_-_06.jpg'],
     ['☕', n(cafes), 'cafés avalés par Alexis Joube pendant ses courses', 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/be/Close-up_of_espresso_machine_with_two_brown_coffee_cups.jpg/960px-Close-up_of_espresso_machine_with_two_brown_coffee_cups.jpg'],
+    ['🐶', n(luckyDogs), 'Lucky Dog récupérés', 'assets/circuits/rockingham.jpg'],
     ['🏁', n(ls.filter(l => l.tour).length + off.filter(o => o.tourLeader).length), 'arrivées dans le tour du leader (' + Math.round((ls.filter(l => l.tour).length + off.filter(o => o.tourLeader).length) / Math.max(1, ls.length + off.length) * 100) + ' % des courses)', 'assets/circuits/indianapolis.jpg']
   ];
   return `${(window._mcFun = f, '')}<div class="gta-kpis mc-histo-kpis mc-fun2">${f.map(([ic, v, t, im], i) => `<div class="img" role="button" tabindex="0" onclick="mcFunOuvrir(${i})" style="--im:url('${im}')"><span>${ic}</span><b>${v}</b><em>${t}</em></div>`).join('')}</div>`;
@@ -8923,10 +8929,10 @@ const MC_FUN_INFO = [
   ['Les 24 Heures du Mans', "Les 24 Heures du Mans se courent sur le circuit de la Sarthe (13,6 km par tour). La voiture gagnante parcourt environ 5 400 km en une journée. Calcul : km ÷ 5 400."],
   ['Le Tour de France', "Le Tour de France cycliste représente environ 3 400 km en trois semaines de course. Calcul : km ÷ 3 400."],
   ['Tours de piste', "Tous les tours bouclés par les pilotes du club en course de ligue, plus ceux envoyés par Optima Hub (officielles, practices…)."],
-  ['Heures passées à rouler', "Le temps passé en piste par tous les pilotes du club : tours bouclés × tour moyen du pilote en GTA et WCNL, tours × meilleur tour pour les sessions Optima Hub, et tours × temps au tour type du circuit pour les autres ligues."],
+  ['Heures passées à rouler', "Le temps passé en piste par tous les pilotes du club : tours bouclés × tour moyen du pilote en GTA et WCNL, tours × meilleur tour pour les sessions Optima Hub, durée réelle de la course (Length) sur les cartes RacePulse des courses officielles, et tours × temps au tour type du circuit pour les autres ligues."],
   ["Litres d'essence", "Une NASCAR consomme environ 1 litre tous les 1,9 km, soit à peu près 4,5 miles par gallon. Calcul : km ÷ 1,9."],
   ['Pneus usés', "On compte un train de 4 pneus tous les 120 km environ, la durée type d'un relais sur ovale. Calcul : km ÷ 120 × 4."],
-  ['Drapeaux meatball', "Le drapeau noir avec un rond orange : iRacing le montre quand la voiture est trop abîmée et doit passer au stand pour réparer. Compté par Optima Hub pendant les sessions des membres."],
+  ['Drapeaux meatball', "Le drapeau noir avec un rond orange : iRacing le montre quand la voiture est trop abîmée et doit passer au stand pour réparer. Compté par Optima Hub pendant les sessions des membres, et relevé sur les cartes RacePulse des courses officielles (Repairs needed)."],
   ['Drapeaux noirs', "Le vrai drapeau noir : une pénalité à purger en course, drive-through (traversée des stands) ou stop and go (arrêt au stand), par exemple pour excès de vitesse dans les stands ou coupure de piste. Compté par Optima Hub pendant les sessions des membres."],
   ['Renvois en fond de peloton', "Sous drapeau jaune, la pénalité ne se purge pas par un passage aux stands : le pilote est renvoyé à la fin de la file (End Of Line) avant la relance. Compté à part des vrais drapeaux noirs par Optima Hub."],
   ['X récoltés', "Tous les incidents (X) récoltés en course dans les résultats de l'équipe, plus ceux des sessions envoyées par Optima Hub."],
@@ -8934,6 +8940,7 @@ const MC_FUN_INFO = [
   ['Spaghettis', "Un spaghetti mesure environ 25 cm et un paquet de 500 g en contient à peu près 500. Calcul : km en mètres ÷ 0,25 pour les spaghettis, puis ÷ 500 pour les paquets."],
   ['Champagne', "Une bouteille sabrée à chaque podium d'un pilote du club en course de ligue. Les victoires, elles, méritent la plus grosse bouteille."],
   ['Les cafés d\'Alexis', "Grand buveur de café devant l'éternel, Alexis Joube carbure à deux cafés par heure de course. Calcul : son temps passé à rouler (tours bouclés × temps au tour, ligue et Optima Hub) × 2 cafés par heure."],
+  ['Lucky Dog', "Sous drapeau jaune, le premier pilote à un tour du leader récupère son tour perdu : c'est le Lucky Dog. Relevé sur les cartes RacePulse des courses officielles."],
   ['Dans le tour du leader', "Le nombre de courses de ligue terminées dans le même tour que le vainqueur, sans prendre de tour de retard. La meilleure mesure de la régularité de l'équipe."]
 ];
 function mcFunOuvrir(i) {
